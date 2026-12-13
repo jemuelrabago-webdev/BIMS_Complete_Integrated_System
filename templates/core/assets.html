@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Asset Inventory{% endblock %}
+{% block content %}
+<style>
+.asset-page{max-width:1500px;margin:0 auto;padding:8px 0 34px;color:#26384d}.asset-page *{box-sizing:border-box}.asset-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}.asset-eyebrow{margin-bottom:6px;color:#a17b28;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}.asset-head h1{margin:0;color:#173451;font-size:clamp(24px,3vw,30px);font-weight:850;letter-spacing:-.5px}.asset-head p{margin:6px 0 0;color:#718096;font-size:13px}.asset-actions{display:flex;gap:8px;flex-wrap:wrap}.asset-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:9px 13px;border:1px solid #d9e3ed;border-radius:9px;background:#fff;color:#294762!important;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}.asset-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.asset-btn.primary{border-color:#173451;background:#173451;color:#fff!important}.asset-btn.gold{border-color:#c8a65e;background:#c8a65e;color:#122c47!important}.asset-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}.asset-stat{min-width:0;padding:15px 17px;border:1px solid #e2e9f0;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(20,43,74,.035)}.asset-stat-label{display:flex;align-items:center;gap:8px;color:#718096;font-size:10px;font-weight:850;letter-spacing:.055em;text-transform:uppercase}.asset-stat-label svg{width:16px;height:16px;color:#96762e;fill:none;stroke:currentColor;stroke-width:1.8}.asset-stat-value{display:block;margin-top:8px;color:#173451;font-size:23px;font-weight:850;line-height:1.2}.asset-stat small{display:block;margin-top:4px;color:#8a97a7;font-size:10px}.asset-filters,.asset-table-card{overflow:hidden;border:1px solid #e1e8ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(20,43,74,.035)}.asset-filters{margin-bottom:14px}.asset-filter-head,.asset-table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #e9eef3}.asset-filter-head strong,.asset-table-head strong{color:#1d3a57;font-size:13px;font-weight:850}.asset-filter-head span,.asset-table-head span{color:#8492a3;font-size:11px}.asset-filter-grid{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(145px,1fr)) auto auto;gap:9px;align-items:end;padding:13px 15px}.asset-field label{display:block;margin-bottom:5px;color:#68798c;font-size:10px;font-weight:800;text-transform:uppercase}.asset-field input,.asset-field select{width:100%;min-height:38px;padding:8px 10px;border:1px solid #d6e0e9;border-radius:8px;background:#fff;color:#31465d;font:inherit;font-size:12px}.asset-field input:focus,.asset-field select:focus{outline:none;border-color:#6685a5;box-shadow:0 0 0 3px rgba(49,91,131,.1)}.asset-filter-grid .asset-btn{min-height:38px}.asset-table-wrap{overflow:auto}.asset-table{width:100%;min-width:1000px;border-collapse:collapse}.asset-table th{padding:11px 13px;background:#f3f6fa;color:#66778c;text-align:left;font-size:9px;font-weight:850;letter-spacing:.055em;text-transform:uppercase;white-space:nowrap}.asset-table td{padding:12px 13px;border-top:1px solid #edf1f5;color:#43566c;font-size:12px;vertical-align:middle}.asset-code{display:block;color:#1c4266;font-weight:850;text-decoration:none}.asset-name{display:block;margin-top:2px;color:#64758a;font-size:10px}.asset-muted{color:#8b97a6;font-size:11px}.asset-status,.asset-condition{display:inline-flex;align-items:center;padding:4px 8px;border-radius:99px;background:#eef3f8;color:#52677d;font-size:10px;font-weight:850;white-space:nowrap}.asset-status.available{background:#eaf7ef;color:#23744a}.asset-status.in-use{background:#eaf2ff;color:#315f98}.asset-status.repair{background:#fff4dd;color:#8e6715}.asset-status.disposed,.asset-condition.unserviceable,.asset-condition.poor{background:#fff0ed;color:#a34b3f}.asset-condition.good{background:#eaf7ef;color:#23744a}.asset-row-actions{display:flex;gap:6px;white-space:nowrap}.asset-row-actions a{padding:6px 8px;border:1px solid #dce5ee;border-radius:7px;color:#315879;text-decoration:none;font-size:10px;font-weight:800}.asset-row-actions a:hover{background:#f3f7fb}.asset-empty{padding:34px 18px;text-align:center;color:#77869a}.asset-empty strong{display:block;color:#324b66;font-size:14px}.asset-empty span{display:block;margin-top:5px;font-size:11px}.asset-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border-top:1px solid #edf1f5;color:#76869a;font-size:11px}.asset-pagination nav{display:flex;gap:6px}.asset-pagination a{padding:6px 9px;border:1px solid #dbe4ed;border-radius:7px;color:#315879;text-decoration:none;font-weight:750}.asset-footnote{margin:9px 2px 0;color:#8492a3;font-size:10px;line-height:1.5}
+.asset-scope-note{margin:-8px 0 14px;padding:9px 12px;border:1px solid #e2e9f0;border-radius:8px;background:#f8fafc;color:#687a8e;font-size:10px;line-height:1.45}
+@media(max-width:1100px){.asset-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.asset-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.asset-filter-grid .search-field{grid-column:span 2}}
+@media(max-width:700px){.asset-head{flex-direction:column}.asset-actions{width:100%}.asset-actions .asset-btn{flex:1}.asset-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.asset-stat{padding:12px}.asset-stat-value{font-size:20px}.asset-filter-grid{grid-template-columns:1fr 1fr}.asset-filter-grid .search-field{grid-column:1/-1}.asset-filter-grid .asset-btn{width:100%}}
+@media(max-width:420px){.asset-filter-grid{grid-template-columns:1fr}.asset-filter-grid .search-field{grid-column:auto}.asset-actions{display:grid;grid-template-columns:1fr 1fr}.asset-actions .asset-btn{width:100%}}
+</style>
+<main class="asset-page">
+    <header class="asset-head">
+        <div>
+            <div class="asset-eyebrow">Property and Accountability</div>
+            <h1>Asset Inventory</h1>
+            <p>Register durable barangay equipment, track custody and condition, and prepare for physical counts.</p>
+        </div>
+        <div class="asset-actions">
+            <a class="asset-btn" href="{% url 'asset_count_list' %}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>Physical counts</a>
+            <a class="asset-btn" href="{% url 'asset_inventory_export' %}?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;category={{ category|urlencode }}&amp;location={{ location|urlencode }}"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 17v3h14v-3"/></svg>Export CSV</a>
+            <a class="asset-btn" href="{% url 'asset_inventory_print' %}?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;category={{ category|urlencode }}&amp;location={{ location|urlencode }}"><svg viewBox="0 0 24 24"><path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6H7z"/></svg>Print register</a>
+            {% if can_manage_assets %}<a class="asset-btn primary" href="{% url 'asset_create' %}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add asset</a>{% endif %}
+        </div>
+    </header>
+    <p class="asset-scope-note">Use this register for durable equipment and accountable property. Consumable supplies should be tracked separately from assets.</p>
+
+    <section class="asset-stats" aria-label="Asset inventory summary">
+        <article class="asset-stat"><span class="asset-stat-label">Registered assets</span><strong class="asset-stat-value">{{ total_assets }}</strong><small>Items not marked disposed</small></article>
+        <article class="asset-stat"><span class="asset-stat-label">Units in register</span><strong class="asset-stat-value">{{ total_units }}</strong><small>Recorded equipment quantity</small></article>
+        <article class="asset-stat"><span class="asset-stat-label">In use</span><strong class="asset-stat-value">{{ in_use_count }}</strong><small>Asset records assigned or deployed</small></article>
+        <article class="asset-stat"><span class="asset-stat-label">Under repair</span><strong class="asset-stat-value">{{ repair_count }}</strong><small>Requires follow-up</small></article>
+        <article class="asset-stat"><span class="asset-stat-label">Recorded value estimate</span><strong class="asset-stat-value">₱{{ recorded_value|floatformat:2 }}</strong><small>Quantity × unit value; not book value</small></article>
+    </section>
+
+    <section class="asset-filters">
+        <div class="asset-filter-head"><strong>Find an asset</strong><span>{{ result_count }} matching record{{ result_count|pluralize }}</span></div>
+        <form method="get" action="{% url 'assets' %}" class="asset-filter-grid">
+            <div class="asset-field search-field"><label for="asset-q">Search</label><input id="asset-q" type="search" name="q" value="{{ q }}" placeholder="Code, name, serial, custodian, location"></div>
+            <div class="asset-field"><label for="asset-status">Status</label><select id="asset-status" name="status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="asset-field"><label for="asset-category">Category</label><select id="asset-category" name="category"><option value="">All categories</option>{% for value in categories %}<option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+            <div class="asset-field"><label for="asset-location">Location</label><select id="asset-location" name="location"><option value="">All locations</option>{% for value in locations %}<option value="{{ value }}" {% if location == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+            <button class="asset-btn primary" type="submit"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Search</button>
+            <a class="asset-btn" href="{% url 'assets' %}">Clear</a>
+        </form>
+    </section>
+
+    <section class="asset-table-card">
+        <div class="asset-table-head"><strong>Barangay property register</strong><span>Open a record to see its custody and activity history.</span></div>
+        <div class="asset-table-wrap">
+            <table class="asset-table">
+                <thead><tr><th>Asset</th><th>Category</th><th>Qty</th><th>Recorded cost</th><th>Location / custodian</th><th>Status</th><th>Condition</th><th>Acquired</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for asset in items %}
+                    <tr>
+                        <td><a class="asset-code" href="{% url 'asset_detail' asset.pk %}">{{ asset.asset_code }}</a><span class="asset-name">{{ asset.name }}</span></td>
+                        <td>{{ asset.category|default:"—" }}</td>
+                        <td>{{ asset.quantity }}</td>
+                        <td>₱{{ asset.recorded_value|floatformat:2 }}</td>
+                        <td>{{ asset.location|default:"—" }}<span class="asset-name">{{ asset.custodian|default:"No custodian assigned" }}</span></td>
+                        <td><span class="asset-status {% if asset.status == 'AVAILABLE' %}available{% elif asset.status == 'IN_USE' %}in-use{% elif asset.status == 'REPAIR' %}repair{% else %}disposed{% endif %}">{{ asset.get_status_display }}</span></td>
+                        <td><span class="asset-condition {% if asset.condition == 'GOOD' %}good{% elif asset.condition == 'POOR' or asset.condition == 'UNSERVICEABLE' %}poor{% endif %}">{{ asset.get_condition_display }}</span></td>
+                        <td>{% if asset.acquired_date %}{{ asset.acquired_date|date:"M j, Y" }}{% else %}<span class="asset-muted">—</span>{% endif %}</td>
+                        <td><div class="asset-row-actions"><a href="{% url 'asset_detail' asset.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg> View</a>{% if can_manage_assets %}<a href="{% url 'asset_edit' asset.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="m4 16.5-.8 4.3 4.3-.8L19 8.5 15.5 5 4 16.5Z"/><path d="m13.5 7 3.5 3.5"/></svg> Edit</a>{% endif %}</div></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="9" class="asset-empty"><strong>No assets found</strong><span>{% if q or status or category or location %}Clear the filters or try another search.{% elif can_manage_assets %}Add the barangay’s first asset to start the register.{% else %}No assets have been recorded in the register yet.{% endif %}</span></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <footer class="asset-pagination"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><nav aria-label="Asset pages">{% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;category={{ category|urlencode }}&amp;location={{ location|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}{% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;category={{ category|urlencode }}&amp;location={{ location|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}</nav></footer>
+        {% endif %}
+    </section>
+    <p class="asset-footnote">The recorded-value estimate is for quick reference only. Confirm official accounting values with the barangay’s accounting and property records.</p>
+</main>
+{% endblock %}

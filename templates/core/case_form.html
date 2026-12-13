@@ -1,0 +1,599 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================================
+   BIMS | PROFESSIONAL CASE REGISTRATION FORM
+   Scoped styles only; existing Django form logic preserved.
+========================================================= */
+.case-form-page {
+    --cf-navy: #142b49;
+    --cf-navy-2: #1e426b;
+    --cf-gold: #c49a3d;
+    --cf-text: #24364b;
+    --cf-muted: #748398;
+    --cf-border: #e3eaf2;
+    --cf-soft: #f5f8fc;
+    --cf-green: #247b53;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding-bottom: 28px;
+    color: var(--cf-text);
+    animation: cfFadeIn .28s ease-out;
+}
+
+@keyframes cfFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.case-form-page * { box-sizing: border-box; }
+
+.case-form-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 15px;
+    color: var(--cf-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+.case-form-breadcrumb .current { color: var(--cf-navy); }
+
+.case-form-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding: 25px 28px;
+    background: linear-gradient(135deg, #fff 0%, #f7faff 100%);
+    border: 1px solid var(--cf-border);
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(20,43,73,.045);
+}
+
+.case-form-heading-main { display: flex; align-items: flex-start; gap: 15px; }
+.case-form-heading-icon {
+    display: flex;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #edf3fa;
+    color: var(--cf-navy-2);
+    font-size: 21px;
+}
+.case-form-eyebrow {
+    display: inline-block;
+    margin: 1px 0 7px;
+    color: #a17c28;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .9px;
+    text-transform: uppercase;
+}
+.case-form-heading h1 {
+    margin: 0;
+    color: var(--cf-navy);
+    font-size: clamp(22px, 2.4vw, 28px);
+    font-weight: 800;
+    letter-spacing: -.55px;
+    line-height: 1.2;
+}
+.case-form-heading p {
+    max-width: 680px;
+    margin: 8px 0 0;
+    color: var(--cf-muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+.case-form-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 39px;
+    padding: 9px 14px;
+    border: 1px solid #d8e3ef;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--cf-navy-2) !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .18s ease;
+}
+.case-form-back:hover { background: #edf4fb; border-color: #c7d7e8; transform: translateY(-1px); }
+
+.case-form-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin: 0 0 20px;
+    padding: 14px 16px;
+    border: 1px solid #dce7f2;
+    border-left: 4px solid var(--cf-gold);
+    border-radius: 10px;
+    background: #fbfdff;
+    color: #53667c;
+    font-size: 12px;
+    line-height: 1.65;
+}
+.case-form-notice i { margin-top: 1px; color: #a17c28; font-size: 16px; }
+.case-form-notice strong { color: var(--cf-navy); }
+
+.case-form-card {
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid var(--cf-border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(20,43,73,.035);
+}
+.case-form-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 19px 23px;
+    border-bottom: 1px solid #edf1f6;
+    background: #fcfdff;
+}
+.case-form-section-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.case-form-section-icon {
+    display: flex;
+    flex: 0 0 39px;
+    width: 39px;
+    height: 39px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #edf3fa;
+    color: var(--cf-navy-2);
+    font-size: 17px;
+}
+.case-form-section-icon.gold { background: #fff5df; color: #a17c28; }
+.case-form-section-title h2 {
+    margin: 0;
+    color: var(--cf-navy);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+.case-form-section-title p {
+    margin: 4px 0 0;
+    color: var(--cf-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.case-form-step {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border: 1px solid #dce5ef;
+    border-radius: 30px;
+    background: #f2f6fb;
+    color: #526981;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.case-form-card-body { padding: 23px; }
+
+.case-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+}
+.case-form-grid > .field { min-width: 0; margin: 0; }
+.case-form-grid > .field:has(textarea),
+.case-form-grid > .field:has(input[type="file"]),
+.case-form-grid > .field:has(.helptext) { grid-column: 1 / -1; }
+
+.case-form-page .field label {
+    display: block;
+    margin: 0 0 7px;
+    color: #43566d;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .25px;
+}
+.case-form-page .field label .required,
+.case-form-page .field label:has(+ input[required]) { color: #43566d; }
+.case-form-page .field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.case-form-page .field select,
+.case-form-page .field textarea {
+    display: block;
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #d8e1eb;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #26394f;
+    font: inherit;
+    font-size: 12px;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.case-form-page .field textarea { min-height: 108px; resize: vertical; line-height: 1.6; }
+.case-form-page .field input[type="file"] {
+    display: block;
+    width: 100%;
+    padding: 9px;
+    border: 1px dashed #cbd7e4;
+    border-radius: 8px;
+    background: #f9fbfd;
+    color: #526174;
+    font-size: 12px;
+}
+.case-form-page .field input:focus,
+.case-form-page .field select:focus,
+.case-form-page .field textarea:focus {
+    border-color: #7895b6;
+    box-shadow: 0 0 0 3px rgba(44,91,139,.10);
+    background: #fff;
+}
+.case-form-page .field input[type="checkbox"],
+.case-form-page .field input[type="radio"] { accent-color: var(--cf-navy-2); }
+.case-form-page .field .muted,
+.case-form-page .field .helptext,
+.case-form-page .muted {
+    display: block;
+    margin-top: 6px;
+    color: #8492a4;
+    font-size: 11px;
+    line-height: 1.55;
+}
+.case-form-page .errorlist {
+    margin: 7px 0 0;
+    padding: 8px 10px 8px 27px;
+    border: 1px solid #f1d1d1;
+    border-radius: 7px;
+    background: #fff7f7;
+    color: #ae3d3d;
+    font-size: 11px;
+    line-height: 1.5;
+}
+.case-form-page .field:has(.errorlist) input,
+.case-form-page .field:has(.errorlist) select,
+.case-form-page .field:has(.errorlist) textarea { border-color: #d98d8d; }
+.case-form-page .non-field-errors,
+.case-form-page .field > .errorlist:first-child {
+    margin-bottom: 16px;
+}
+
+.case-form-intro {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border: 1px solid #e0e9f2;
+    border-radius: 9px;
+    background: #f7faff;
+    color: #65768a;
+    font-size: 12px;
+    line-height: 1.65;
+}
+.case-form-intro strong { color: var(--cf-navy); }
+.case-party-card {
+    margin: 0 0 15px;
+    padding: 18px 19px 20px;
+    border: 1px solid #e4eaf1;
+    border-radius: 11px;
+    background: #fff;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+.case-party-card:last-child { margin-bottom: 0; }
+.case-party-card:focus-within { border-color: #c6d5e5; box-shadow: 0 3px 12px rgba(20,43,73,.045); }
+.case-party-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 17px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #edf1f5;
+}
+.case-party-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 8px;
+    background: #edf3fa;
+    color: var(--cf-navy-2);
+    font-size: 11px;
+    font-weight: 800;
+}
+.case-party-card-heading h3 { margin: 0; color: var(--cf-navy); font-size: 13px; font-weight: 800; }
+.case-party-remove { margin-left:auto; padding:6px 9px; border:1px solid #efd5d5; border-radius:7px; background:#fff8f8; color:#9a4444; font-size:10px; font-weight:750; cursor:pointer; }
+.case-party-add { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:39px; margin-top:8px; padding:9px 13px; border:1px dashed #bdcad8; border-radius:8px; background:#f8fafc; color:#385775; font-size:11px; font-weight:800; cursor:pointer; }
+.case-party-add:hover { background:#edf3fa; border-color:#8ea7c2; }
+.case-party-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.case-party-fields > .field { min-width: 0; margin: 0; }
+.case-party-fields > .field:has(textarea),
+.case-party-fields > .field:has(input[type="file"]) { grid-column: 1 / -1; }
+
+.case-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 19px;
+    border-top: 1px solid #edf1f5;
+}
+.case-form-submit,
+.case-form-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 11px 17px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .18s ease;
+}
+.case-form-submit {
+    background: var(--cf-navy);
+    border-color: var(--cf-navy);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(20,43,73,.12);
+}
+.case-form-submit:hover { background: var(--cf-navy-2); border-color: var(--cf-navy-2); color: #fff; transform: translateY(-1px); }
+.case-form-cancel { background: #fff; border-color: #d8e2ec; color: #53677e !important; }
+.case-form-cancel:hover { background: #f4f7fa; border-color: #c6d4e2; }
+.case-form-submit:focus-visible,
+.case-form-cancel:focus-visible,
+.case-form-back:focus-visible { outline: 3px solid rgba(196,154,61,.30); outline-offset: 2px; }
+
+@media (max-width: 768px) {
+    .case-form-heading { padding: 20px; }
+    .case-form-section-header { padding: 16px 18px; }
+    .case-form-card-body { padding: 18px; }
+    .case-form-grid, .case-party-fields { gap: 15px; }
+}
+@media (max-width: 560px) {
+    .case-form-heading { padding: 17px; }
+    .case-form-heading-main { gap: 11px; }
+    .case-form-heading-icon { flex-basis: 40px; width: 40px; height: 40px; }
+    .case-form-grid, .case-party-fields { grid-template-columns: 1fr; }
+    .case-form-grid > .field:has(textarea),
+    .case-form-grid > .field:has(input[type="file"]),
+    .case-form-grid > .field:has(.helptext),
+    .case-party-fields > .field:has(textarea),
+    .case-party-fields > .field:has(input[type="file"]) { grid-column: auto; }
+    .case-form-actions { display: grid; grid-template-columns: 1fr; }
+    .case-form-submit, .case-form-cancel { width: 100%; }
+    .case-form-step { display: none; }
+}
+</style>
+
+<div class="case-form-page">
+
+    <nav class="case-form-breadcrumb" aria-label="Breadcrumb">
+        <span>Barangay Operations</span>
+        ›
+        <span>Case Management</span>
+        ›
+        <span class="current">{{ title }}</span>
+    </nav>
+
+    <header class="case-form-heading">
+        <div class="case-form-heading-main">
+            <div class="case-form-heading-icon" aria-hidden="true">
+                🗂️
+            </div>
+            <div>
+                <div class="case-form-eyebrow">Katarungang Pambarangay</div>
+                <h1>{{ title }}</h1>
+                <p>Record the complaint and the people involved. The Punong Barangay will review the case before the next process step.</p>
+            </div>
+        </div>
+        <a class="case-form-back" href="{% url back_url %}">
+            ←
+            Back
+        </a>
+    </header>
+
+    <div class="case-form-notice" role="note">
+        ℹ️
+        <div><strong>KP intake reminder:</strong> Confirm venue and whether the dispute is within Lupon authority before proceeding with notices or mediation. Some disputes are excluded under RA 7160, Sections 408–409. Ask the Punong Barangay or legal officer if unsure. Keep confidential staff notes in the restricted notes section after saving.</div>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <!-- CASE INFORMATION -->
+        <section class="case-form-card" aria-labelledby="case-information-heading">
+            <div class="case-form-section-header">
+                <div class="case-form-section-title">
+                    <div class="case-form-section-icon">📝</div>
+                    <div>
+                        <h2 id="case-information-heading">1. Complaint details</h2>
+                        <p>Record a brief, factual account of the dispute.</p>
+                    </div>
+                </div>
+                <span class="case-form-step">STEP 1 OF 2</span>
+            </div>
+
+            <div class="case-form-card-body">
+                {% if form.non_field_errors %}
+                    <div class="non-field-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="case-form-grid">
+                    {% for field in form %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.name == "case_type" %}
+                                <datalist id="kp-dispute-types">
+                                    <option value="Neighbor or community dispute"></option>
+                                    <option value="Unpaid debt or personal obligation"></option>
+                                    <option value="Property or boundary concern"></option>
+                                    <option value="Damage to property"></option>
+                                    <option value="Noise or nuisance concern"></option>
+                                    <option value="Other dispute"></option>
+                                </datalist>
+                            {% endif %}
+
+                            {% if field.help_text %}
+                                <div class="muted">{{ field.help_text }}</div>
+                            {% endif %}
+
+                            {{ field.errors }}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- PARTIES -->
+        <section class="case-form-card" aria-labelledby="case-parties-heading">
+            <div class="case-form-section-header">
+                <div class="case-form-section-title">
+                    <div class="case-form-section-icon gold">👥</div>
+                    <div>
+                        <h2 id="case-parties-heading">2. People involved</h2>
+                        <p>Start with one complainant and one respondent. Add more people when needed.</p>
+                    </div>
+                </div>
+                <span class="case-form-step">STEP 2 OF 2</span>
+            </div>
+
+            <div class="case-form-card-body">
+                {{ party_formset.management_form }}
+
+                {% if party_formset.non_form_errors %}
+                    <div class="non-field-errors">
+                        {{ party_formset.non_form_errors }}
+                    </div>
+                {% endif %}
+
+                {% for party_form in party_formset %}
+                    <div class="case-party-card" data-party-form>
+                        <div class="case-party-card-heading">
+                            <span class="case-party-number">{{ forloop.counter|stringformat:"02d" }}</span>
+                            <h3>{% if party_form.initial.party_type == "COMPLAINANT" %}Complainant{% elif party_form.initial.party_type == "RESPONDENT" %}Respondent{% else %}Additional person{% endif %}</h3>
+                            <button class="case-party-remove" type="button" data-remove-party>Remove</button>
+                        </div>
+
+                        {% for hidden in party_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+                        <span hidden>{{ party_form.DELETE }}</span>
+
+                        <div class="case-party-fields">
+                            {% for field in party_form.visible_fields %}
+                                {% if field.name != "DELETE" %}
+                                <div class="field">
+                                    <label for="{{ field.id_for_label }}">
+                                        {{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <div class="muted">{{ field.help_text }}</div>
+                                    {% endif %}
+
+                                    {{ field.errors }}
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <template id="case-party-template">
+                    <div class="case-party-card" data-party-form>
+                        <div class="case-party-card-heading">
+                            <span class="case-party-number">__number__</span>
+                            <h3>Additional person</h3>
+                            <button class="case-party-remove" type="button" data-remove-party>Remove</button>
+                        </div>
+                        {% for hidden in party_formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <span hidden>{{ party_formset.empty_form.DELETE }}</span>
+                        <div class="case-party-fields">
+                            {% for field in party_formset.empty_form.visible_fields %}
+                                {% if field.name != "DELETE" %}
+                                <div class="field">
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}<div class="muted">{{ field.help_text }}</div>{% endif %}
+                                    {{ field.errors }}
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </template>
+
+                <button class="case-party-add" id="add-case-party" type="button">
+                    <span aria-hidden="true">👤</span> Add another person
+                </button>
+            </div>
+        </section>
+
+        <div class="case-form-actions">
+            <a class="case-form-cancel" href="{% url back_url %}">
+                ×
+                Cancel
+            </a>
+            <button class="case-form-submit" type="submit">
+                ✓
+                Register Complaint
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+(function () {
+    const addButton = document.getElementById("add-case-party");
+    const formsetTotal = document.getElementById("id_parties-TOTAL_FORMS");
+    const template = document.getElementById("case-party-template");
+    const form = addButton?.closest("form");
+    if (!addButton || !formsetTotal || !template || !form) return;
+
+    addButton.addEventListener("click", function () {
+        const index = Number(formsetTotal.value);
+        const html = template.innerHTML
+            .replaceAll("__prefix__", index)
+            .replace("__number__", String(index + 1).padStart(2, "0"));
+        addButton.insertAdjacentHTML("beforebegin", html);
+        formsetTotal.value = index + 1;
+    });
+
+    form.addEventListener("click", function (event) {
+        const removeButton = event.target.closest("[data-remove-party]");
+        if (!removeButton) return;
+        const card = removeButton.closest("[data-party-form]");
+        const deleteInput = card?.querySelector('input[name$="-DELETE"]');
+        if (!card || !deleteInput) return;
+        deleteInput.checked = true;
+        card.hidden = true;
+    });
+})();
+</script>
+
+{% endblock %}

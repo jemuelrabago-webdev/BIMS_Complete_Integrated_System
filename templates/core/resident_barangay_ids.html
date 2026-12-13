@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}My Barangay IDs{% endblock %}
+
+{% block content %}
+<style>
+    .my-bid-page{max-width:1120px;margin:0 auto;padding:10px 0 40px;color:#26384b}
+    .my-bid-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid #e5ebf2}
+    .my-bid-eyebrow{margin-bottom:8px;color:#99752f;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+    .my-bid-head h1{margin:0;color:#142b4a;font-size:clamp(24px,3vw,31px);font-weight:800}
+    .my-bid-head p{margin:7px 0 0;color:#718096;font-size:13px;line-height:1.6}
+    .my-bid-button{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:10px 15px;border:1px solid #173451;border-radius:9px;background:#173451;color:#fff;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+    .my-bid-button.secondary{border-color:#d6e0ea;background:#fff;color:#173451}
+    .my-bid-alert{margin-bottom:19px;padding:14px 16px;border:1px solid #ecdba9;border-left:4px solid #c9a45d;border-radius:10px;background:#fffaf0;color:#765b1d;font-size:13px;line-height:1.6}
+    .my-bid-card{margin-bottom:19px;padding:20px;border:1px solid #e1e8f0;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(20,43,74,.045)}
+    .my-bid-card h2{margin:0 0 13px;color:#173451;font-size:16px}
+    .my-bid-current{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px;border:1px solid #d8e5f0;border-radius:11px;background:#f8fbfe}
+    .my-bid-number{color:#173451;font-size:18px;font-weight:850;letter-spacing:.04em}
+    .my-bid-meta{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:7px;color:#718096;font-size:11px}
+    .my-bid-status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#e8f6ed;color:#16723b;font-size:10px;font-weight:800}
+    .my-bid-status.pending{background:#fff4df;color:#946515}
+    .my-bid-status.rejected,.my-bid-status.revoked{background:#feeceb;color:#ad3027}
+    .my-bid-table-wrap{overflow-x:auto}
+    .my-bid-table{width:100%;border-collapse:collapse;min-width:700px}
+    .my-bid-table th{padding:11px 13px;background:#142b4a;color:#fff;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+    .my-bid-table td{padding:13px;border-bottom:1px solid #edf1f5;color:#344b63;font-size:12px;vertical-align:top}
+    .my-bid-muted{margin-top:4px;color:#7b8b9f;font-size:10.5px;line-height:1.5}
+    .my-bid-empty{padding:20px;color:#74849a;text-align:center;font-size:13px}
+    @media(max-width:680px){.my-bid-head{flex-direction:column}.my-bid-current{align-items:flex-start;flex-direction:column}}
+</style>
+
+<main class="my-bid-page">
+    <header class="my-bid-head">
+        <div>
+            <div class="my-bid-eyebrow">Resident Portal</div>
+            <h1>My Barangay IDs</h1>
+            <p>Request an ID, follow its review status, and print the card after it is issued.</p>
+        </div>
+        {% if portal_verified and can_request_id %}
+            <a class="my-bid-button" href="{% url 'resident_barangay_id_request' %}">Request Barangay ID</a>
+        {% endif %}
+    </header>
+
+    {% if not portal_verified %}
+        <div class="my-bid-alert" role="status">Barangay ID requests are available after your account is approved and linked to an active, verified resident record. Please contact the Barangay Secretary if your account needs review.</div>
+    {% else %}
+        <div class="my-bid-alert" role="note">ID issuance follows barangay review and approval. The system does not set a fee or expiry period; follow the barangay’s approved policy.</div>
+        {% if has_pending_request %}
+            <div class="my-bid-alert" role="status">One ID request is already being processed for this resident. Please wait for an update before submitting another request.</div>
+        {% endif %}
+
+        {% if current_id %}
+        <section class="my-bid-card">
+            <h2>Current Barangay ID</h2>
+            <div class="my-bid-current">
+                <div>
+                    <div class="my-bid-number">{{ current_id.id_number }}</div>
+                    <div class="my-bid-meta">
+                        <span>Issued {{ current_id.issued_at|date:"M j, Y" }}</span>
+                        {% if current_id.valid_until %}<span>Valid until {{ current_id.valid_until|date:"M j, Y" }}</span>{% else %}<span>No expiry recorded</span>{% endif %}
+                        <span>{{ current_id.get_request_type_display }}</span>
+                    </div>
+                </div>
+                {% if current_id.effective_status == "Expired" %}<span class="my-bid-status pending">Expired</span>{% else %}<span class="my-bid-status">{{ current_id.effective_status }}</span>{% endif %}
+                {% if current_id.effective_status != "Expired" %}<a class="my-bid-button secondary" href="{% url 'barangay_id_print' current_id.pk %}">Print ID Card</a>{% else %}<span class="my-bid-status pending">Renewal required to print</span>{% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="my-bid-card">
+            <h2>Requests and issuance history</h2>
+            <div class="my-bid-table-wrap">
+                {% if id_applications %}
+                    <table class="my-bid-table">
+                        <thead><tr><th>Reference</th><th>Request</th><th>Status</th><th>Submitted</th><th>Details</th></tr></thead>
+                        <tbody>
+                        {% for item in id_applications %}
+                            <tr>
+                                <td><strong>{{ item.application_number }}</strong>{% if item.id_number %}<div class="my-bid-muted">ID: {{ item.id_number }}</div>{% endif %}</td>
+                                <td>{{ item.get_request_type_display }}</td>
+                                <td>
+                                    {% if item.status == "SUBMITTED" or item.status == "IN_REVIEW" or item.status == "APPROVED" %}<span class="my-bid-status pending">{{ item.effective_status }}</span>
+                                    {% elif item.status == "REJECTED" or item.status == "REVOKED" %}<span class="my-bid-status rejected">{{ item.effective_status }}</span>
+                                    {% else %}<span class="my-bid-status">{{ item.effective_status }}</span>{% endif %}
+                                </td>
+                                <td>{{ item.created_at|date:"M j, Y" }}</td>
+                                <td>
+                                    {% if item.review_note %}<div>{{ item.review_note }}</div>{% endif %}
+                                    {% if item.status == "ISSUED" %}<a href="{% url 'barangay_id_print' item.pk %}">Print card</a>{% endif %}
+                                    {% if not item.review_note and item.status != "ISSUED" %}<span class="my-bid-muted">No additional notes</span>{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="my-bid-empty">No Barangay ID requests yet.</div>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+</main>
+{% endblock %}

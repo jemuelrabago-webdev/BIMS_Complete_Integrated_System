@@ -1,0 +1,927 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Resident Registry{% endblock %}
+
+{% block content %}
+
+<style>
+/* BIMS Resident Registry — refined professional interface */
+.resident-page {
+  --rr-primary:#193653; --rr-primary-hover:#254b70; --rr-accent:#b9954b;
+  --rr-text:#26364a; --rr-muted:#78879a; --rr-border:#e3e9f0;
+  --rr-surface:#fff; --rr-soft:#f6f8fb; --rr-radius:13px;
+  color:var(--rr-text); animation:rrFadeIn .22s ease both;
+}
+@keyframes rrFadeIn {from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.resident-page *{box-sizing:border-box}
+.rr-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:0 0 24px}
+.rr-title{margin:0;color:var(--rr-primary);font-size:clamp(21px,2vw,27px);font-weight:800;letter-spacing:-.55px;line-height:1.25}
+.rr-title-icon{color:var(--rr-accent);margin-right:9px}
+.rr-title-icon svg{width:23px;height:23px;display:block;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.rr-stat-icon svg,.rr-btn svg{width:19px;height:19px;display:block;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.rr-subtitle{margin:7px 0 0;color:var(--rr-muted);font-size:13px;line-height:1.6}
+.rr-btn,.rr-btn-print{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:9px 14px;border:1px solid transparent;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.rr-btn:hover,.rr-btn-print:hover{transform:translateY(-1px)}
+.rr-btn-primary{background:var(--rr-primary);border-color:var(--rr-primary);color:#fff!important}
+.rr-btn-primary:hover{background:var(--rr-primary-hover);border-color:var(--rr-primary-hover);box-shadow:0 4px 12px rgba(25,54,83,.14)}
+.rr-btn-light{background:#fff;border-color:#dce4ed;color:#52657b!important}
+.rr-btn-light:hover{background:#f2f6fa;color:var(--rr-primary)!important;border-color:#cbd6e3}
+.rr-btn-success{background:#edf7f0;border-color:#d0e8d8;color:#247b49!important}
+.rr-btn-success:hover{background:#247b49;color:#fff!important}
+.rr-btn-danger{background:#fff1f0;border-color:#efd7d5;color:#b74848!important}
+.rr-btn-danger:hover{background:#b74848;color:#fff!important}
+.rr-btn-print{background:#174a35;color:#fff;border-color:#c5a45d;padding:10px 16px}
+.rr-btn-print:hover{background:#216344;box-shadow:0 4px 12px rgba(23,74,53,.18)}
+.rr-btn-print i{font-size:16px}
+.rr-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:0 0 23px}
+.rr-stat{display:flex;align-items:center;gap:12px;min-width:0;padding:16px;background:var(--rr-surface);border:1px solid var(--rr-border);border-radius:var(--rr-radius);transition:transform .18s ease,box-shadow .18s ease}
+.rr-stat:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(28,48,78,.06)}
+.rr-stat-icon{display:flex;align-items:center;justify-content:center;flex:0 0 41px;width:41px;height:41px;border-radius:11px;font-size:17px}
+.rr-stat-total .rr-stat-icon{background:#edf2f8;color:#49698e}.rr-stat-pending .rr-stat-icon{background:#fff5df;color:#b78120}.rr-stat-active .rr-stat-icon{background:#eaf7ef;color:#23834d}.rr-stat-inactive .rr-stat-icon{background:#fff0ef;color:#bf4c4c}.rr-stat-archived .rr-stat-icon{background:#f2edfc;color:#7655b4}
+.rr-stat-label{margin:0 0 5px;color:var(--rr-muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.45px}
+.rr-stat-number{margin:0;color:var(--rr-primary);font-size:25px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.rr-panel,.rr-table-card{margin-bottom:22px;background:#fff;border:1px solid var(--rr-border);border-radius:var(--rr-radius);overflow:hidden;box-shadow:0 2px 5px rgba(22,42,70,.015)}
+.rr-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#fff;border-bottom:1px solid var(--rr-border)}
+.rr-panel-title{display:flex;align-items:center;gap:10px;margin:0;color:var(--rr-primary);font-size:14px;font-weight:800}
+.rr-panel-title i{color:var(--rr-accent);font-size:15px}
+.rr-panel-body{padding:20px}
+.rr-filter-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.rr-field{min-width:0}.rr-field label{display:block;margin:0 0 7px;color:#64748b;font-size:11px;font-weight:750}
+.rr-field .form-control{width:100%;min-height:40px;padding:8px 11px;border:1px solid #dce4ed;border-radius:8px;background:#fff;color:#334155;font-size:12px;box-shadow:none;transition:border-color .15s ease,box-shadow .15s ease}
+.rr-field .form-control:focus{border-color:#8ba3c2;box-shadow:0 0 0 3px rgba(39,79,128,.08);outline:0}
+.rr-field-search{grid-column:span 2}.rr-age-group{display:flex;gap:8px}.rr-age-group .form-control{min-width:0}
+.rr-filter-actions{grid-column:1/-1;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;padding-top:5px}
+.rr-result-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 13px}
+.rr-result-count{color:#52647b;font-size:12px}.rr-result-count strong{color:var(--rr-primary);font-weight:800}.rr-page-indicator{color:#8995a5;font-size:11px}
+.rr-result-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rr-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rr-table{width:100%;min-width:1100px;margin:0;border-collapse:separate;border-spacing:0}
+.rr-table thead th{padding:13px 14px;background:#f5f8fb;color:#718096;border-bottom:1px solid var(--rr-border);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.45px;white-space:nowrap}
+.rr-table tbody td{padding:13px 14px;border-bottom:1px solid #edf1f5;color:#526174;font-size:12px;vertical-align:middle}
+.rr-table tbody tr{transition:background .14s ease}.rr-table tbody tr:hover{background:#f9fbfd}.rr-table tbody tr:last-child td{border-bottom:0}
+.rr-resident{display:flex;align-items:center;gap:11px;min-width:190px}.rr-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 37px;width:37px;height:37px;border-radius:10px;background:#edf2f8;color:#48688d;font-size:15px}
+.rr-resident-name{color:#2d415e;font-weight:800;line-height:1.55;overflow-wrap:anywhere}.rr-muted{margin-top:3px;color:#97a1af;font-size:10px}
+.rr-info{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #e5eaf0;border-radius:6px;background:#f3f6f9;color:#617188;font-size:10px;font-weight:700;white-space:nowrap}
+.rr-text{color:#64748b;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.rr-status{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid transparent;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.rr-status-dot{width:6px;height:6px;border-radius:50%;flex:0 0 6px}
+.rr-pending{color:#986d17;background:#fff5df;border-color:#f0dfb6}.rr-pending .rr-status-dot{background:#d49a28}
+.rr-active{color:#21794a;background:#eaf7ef;border-color:#d0ead9}.rr-active .rr-status-dot{background:#25a05a}
+.rr-inactive{color:#b34747;background:#fff0ef;border-color:#f0d5d4}.rr-inactive .rr-status-dot{background:#d9534f}
+.rr-archived{color:#7552ae;background:#f2edfc;border-color:#e0d6f5}.rr-archived .rr-status-dot{background:#8965cb}
+.rr-default{color:#526b8b;background:#edf3fa;border-color:#dce6f1}.rr-default .rr-status-dot{background:#7896bb}
+.rr-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:160px}.rr-actions form{display:inline-flex;margin:0}.rr-actions .rr-btn{min-height:31px;padding:6px 9px;font-size:10px}.rr-view-only{color:#94a0af;font-size:11px}
+.rr-empty{padding:26px 20px!important;text-align:center}.rr-empty-icon{display:flex;align-items:center;justify-content:center;width:50px;height:50px;margin:0 auto 11px;border-radius:14px;background:#edf2f8;color:#7c94b2;font-size:22px}
+.rr-empty h3{margin:0 0 7px;color:#344861;font-size:15px;font-weight:800}.rr-empty p{margin:0;color:#8a96a5;font-size:12px}
+.rr-pagination{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px;margin:22px 0 8px}.rr-pagination-info{padding:8px 12px;border:1px solid #e6ebf1;border-radius:7px;background:#f1f5f9;color:#64748b;font-size:11px;font-weight:800}
+.rr-print-header,.rr-print-meta{display:none}
+@media(max-width:1200px){.rr-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.rr-filter-form{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:768px){.rr-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rr-stat{padding:13px;gap:10px}.rr-stat-icon{width:36px;height:36px;flex-basis:36px;font-size:15px}.rr-stat-number{font-size:22px}.rr-filter-form{grid-template-columns:repeat(2,minmax(0,1fr))}.rr-field-search{grid-column:1/-1}.rr-panel-body{padding:15px}.rr-header{align-items:flex-start}}
+@media(max-width:480px){.rr-title{font-size:21px}.rr-summary{grid-template-columns:1fr}.rr-filter-form{grid-template-columns:1fr}.rr-field-search{grid-column:auto}.rr-filter-actions{flex-direction:column}.rr-filter-actions .rr-btn{width:100%}.rr-age-group{width:100%}.rr-result-actions{width:100%}.rr-btn-print{width:100%}}
+@media(prefers-reduced-motion:reduce){.resident-page,.rr-stat,.rr-btn,.rr-btn-print{animation:none!important;transition:none!important}}
+/* Official Resident Masterlist print layout */
+
+/* Professional Resident Masterlist Print Preview */
+@media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    body.print-resident-masterlist {
+        background: #ffffff !important;
+        color: #222222 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body.print-resident-masterlist .sidebar,
+    body.print-resident-masterlist nav,
+    body.print-resident-masterlist header,
+    body.print-resident-masterlist footer,
+    body.print-resident-masterlist .rr-header,
+    body.print-resident-masterlist .rr-summary,
+    body.print-resident-masterlist .rr-panel,
+    body.print-resident-masterlist .rr-result-actions,
+    body.print-resident-masterlist .rr-page-indicator,
+    body.print-resident-masterlist .rr-actions,
+    body.print-resident-masterlist .rr-pagination,
+    body.print-resident-masterlist .resident-pagination,
+    body.print-resident-masterlist .rr-muted,
+    body.print-resident-masterlist .rr-avatar {
+        display: none !important;
+    }
+
+    body.print-resident-masterlist .resident-page {
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #222222 !important;
+        animation: none !important;
+    }
+
+    body.print-resident-masterlist .rr-table-card {
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+    }
+
+    body.print-resident-masterlist .rr-print-header {
+        display: grid !important;
+        grid-template-columns: 85px 1fr 85px;
+        align-items: center;
+        width: 100%;
+        margin: 0 0 8mm;
+        padding: 0 0 5mm;
+        border-bottom: 2px solid #174a35;
+        font-family: "Times New Roman", serif;
+        text-align: center;
+        color: #222222 !important;
+    }
+
+    body.print-resident-masterlist .rr-print-seal {
+        width: 78px;
+        height: 78px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    body.print-resident-masterlist .rr-print-seal img {
+        max-width: 78px;
+        max-height: 78px;
+        object-fit: contain;
+    }
+
+    body.print-resident-masterlist .rr-print-heading {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 10pt;
+        line-height: 1.45;
+        text-align: center;
+    }
+
+    body.print-resident-masterlist .rr-print-republic {
+        letter-spacing: 0.7px;
+    }
+
+    body.print-resident-masterlist .rr-print-barangay {
+        font-weight: bold;
+        letter-spacing: 0.6px;
+    }
+
+    body.print-resident-masterlist .rr-print-office {
+        font-size: 9.5pt;
+        font-style: italic;
+        margin-top: 2px;
+    }
+
+    body.print-resident-masterlist .rr-print-divider {
+        width: 72%;
+        height: 2px;
+        margin: 5px auto 7px;
+        background: #c5a45d !important;
+    }
+
+    body.print-resident-masterlist .rr-print-heading h1 {
+        color: #174a35 !important;
+        font-size: 16pt;
+        font-weight: bold;
+        letter-spacing: 1.1px;
+        margin: 0;
+    }
+
+    body.print-resident-masterlist .rr-print-heading p {
+        margin: 2px 0 0;
+        color: #555555 !important;
+        font-size: 9pt;
+        font-style: italic;
+    }
+
+    body.print-resident-masterlist .rr-print-meta {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0 0 4mm;
+        padding: 0 0 2mm;
+        border-bottom: 1px solid #aaaaaa;
+        font-family: Arial, sans-serif;
+        font-size: 9pt;
+        color: #222222 !important;
+    }
+
+    body.print-resident-masterlist .rr-table-wrap {
+        overflow: visible !important;
+        width: 100% !important;
+    }
+
+    body.print-resident-masterlist .rr-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+    }
+
+    body.print-resident-masterlist .rr-table thead {
+        display: table-header-group !important;
+    }
+
+    body.print-resident-masterlist .rr-table thead th {
+        background: #e8efe9 !important;
+        color: #174a35 !important;
+        border: 1px solid #8a9b8e !important;
+        padding: 6px 5px !important;
+        font-family: Arial, sans-serif;
+        font-size: 8pt !important;
+        font-weight: bold;
+        text-transform: uppercase;
+        white-space: normal !important;
+    }
+
+    body.print-resident-masterlist .rr-table tbody td {
+        background: #ffffff !important;
+        color: #222222 !important;
+        border: 1px solid #bbbbbb !important;
+        padding: 5px !important;
+        font-family: Arial, sans-serif;
+        font-size: 8pt !important;
+        vertical-align: top;
+    }
+
+    body.print-resident-masterlist .rr-table tbody tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    body.print-resident-masterlist .rr-resident,
+    body.print-resident-masterlist .rr-actions {
+        min-width: 0 !important;
+        display: block !important;
+    }
+
+    body.print-resident-masterlist .rr-info,
+    body.print-resident-masterlist .rr-status,
+    body.print-resident-masterlist .rr-text {
+        background: transparent !important;
+        border: none !important;
+        color: #222222 !important;
+        padding: 0 !important;
+        font-size: 8pt !important;
+        white-space: normal !important;
+    }
+
+    body.print-resident-masterlist .rr-table th:last-child,
+    body.print-resident-masterlist .rr-table td:last-child {
+        display: none !important;
+    }
+
+    body.print-resident-masterlist .rr-empty {
+        padding: 18px !important;
+        text-align: center !important;
+    }
+}
+
+</style>
+
+
+
+<div class="resident-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="rr-header">
+        <div>
+            <h1 class="rr-title">
+                <span class="rr-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5a5.5 5.5 0 0 1 11 0V19zM16 5.5a3 3 0 0 1 0 5.8M17 13a4.5 4.5 0 0 1 3.5 4.4V19h-4"/></svg></span>
+                Resident Registry
+            </h1>
+            <p class="rr-subtitle">
+                Manage, verify, and maintain official barangay resident records.
+            </p>
+        </div>
+
+        {% if can_write %}
+            <a href="{% url 'resident_create' %}"
+               class="rr-btn rr-btn-primary">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5a5.5 5.5 0 0 1 11 0V19zM16 6a3 3 0 0 1 0 5.5M17 13a4.5 4.5 0 0 1 3.5 4.4V19h-3"/></svg>
+                Add Resident
+            </a>
+        {% endif %}
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <section class="rr-summary" aria-label="Resident summary">
+
+        <div class="rr-stat rr-stat-total">
+            <div class="rr-stat-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5a5.5 5.5 0 0 1 11 0V19zM16 5.5a3 3 0 0 1 0 5.8M17 13a4.5 4.5 0 0 1 3.5 4.4V19h-4"/></svg>
+            </div>
+            <div>
+                <p class="rr-stat-label">Total Residents</p>
+                <p class="rr-stat-number">{{ resident_summary.total }}</p>
+            </div>
+        </div>
+
+        <div class="rr-stat rr-stat-pending">
+            <div class="rr-stat-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.25"/><path d="M12 7.5v5l3.25 2"/></svg>
+            </div>
+            <div>
+                <p class="rr-stat-label">Pending Review</p>
+                <p class="rr-stat-number">{{ resident_summary.pending }}</p>
+            </div>
+        </div>
+
+        <div class="rr-stat rr-stat-active">
+            <div class="rr-stat-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5a5.5 5.5 0 0 1 11 0V19zM15 11l2 2 4-4"/></svg>
+            </div>
+            <div>
+                <p class="rr-stat-label">Active Residents</p>
+                <p class="rr-stat-number">{{ resident_summary.active }}</p>
+            </div>
+        </div>
+
+        <div class="rr-stat rr-stat-inactive">
+            <div class="rr-stat-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5a5.5 5.5 0 0 1 11 0V19zM16 12h5"/></svg>
+            </div>
+            <div>
+                <p class="rr-stat-label">Inactive Residents</p>
+                <p class="rr-stat-number">{{ resident_summary.inactive }}</p>
+            </div>
+        </div>
+
+        <div class="rr-stat rr-stat-archived">
+            <div class="rr-stat-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v4H4zM5.5 9v10h13V9M9 13h6"/></svg>
+            </div>
+            <div>
+                <p class="rr-stat-label">Archived Records</p>
+                <p class="rr-stat-number">{{ resident_summary.archived }}</p>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- SEARCH & FILTER PANEL -->
+
+    <section class="rr-panel">
+
+        <div class="rr-panel-header">
+            <h2 class="rr-panel-title">
+                <i class="bi bi-sliders"></i>
+                Search & Filter
+            </h2>
+        </div>
+
+        <div class="rr-panel-body">
+
+            <form method="get" class="rr-filter-form">
+
+                <!-- SEARCH -->
+                <div class="rr-field rr-field-search">
+                    <label for="rr-search">Search residents</label>
+                    <input
+                        id="rr-search"
+                        class="form-control"
+                        type="search"
+                        name="q"
+                        value="{{ q }}"
+                        placeholder="Name, household, address, or contact"
+                    >
+                </div>
+
+                <!-- PUROK -->
+                <div class="rr-field">
+                    <label for="rr-purok">Purok / Sitio</label>
+                    <select id="rr-purok"
+                            class="form-control"
+                            name="purok">
+                        <option value="">All Areas</option>
+                        {% for area in purok_choices %}
+                            <option value="{{ area }}"
+                                {% if purok == area %}selected{% endif %}>
+                                {{ area }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- STATUS -->
+                <div class="rr-field">
+                    <label for="rr-status">Resident Status</label>
+                    <select id="rr-status"
+                            class="form-control"
+                            name="status">
+                        <option value="">All Statuses</option>
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}"
+                                {% if status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- SEX -->
+                <div class="rr-field">
+                    <label for="rr-sex">Sex</label>
+                    <select id="rr-sex"
+                            class="form-control"
+                            name="sex">
+                        <option value="">All</option>
+                        {% for value, label in sex_choices %}
+                            <option value="{{ value }}"
+                                {% if sex == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- CIVIL STATUS -->
+                <div class="rr-field">
+                    <label for="rr-civil">Civil Status</label>
+                    <select id="rr-civil"
+                            class="form-control"
+                            name="civil_status">
+                        <option value="">All</option>
+                        {% for value, label in civil_status_choices %}
+                            <option value="{{ value }}"
+                                {% if civil_status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- OCCUPATION -->
+                <div class="rr-field">
+                    <label for="rr-occupation">Occupation</label>
+                    <select id="rr-occupation"
+                            class="form-control"
+                            name="occupation">
+                        <option value="">All Occupations</option>
+                        {% for value, label in occupation_choices %}
+                            <option value="{{ value }}"
+                                {% if occupation == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- AGE RANGE -->
+                <div class="rr-field">
+                    <label>Age Range</label>
+                    <div class="rr-age-group">
+                        <input
+                            class="form-control"
+                            type="number"
+                            name="min_age"
+                            value="{{ min_age }}"
+                            min="0"
+                            max="150"
+                            placeholder="Min"
+                            aria-label="Minimum age"
+                        >
+                        <input
+                            class="form-control"
+                            type="number"
+                            name="max_age"
+                            value="{{ max_age }}"
+                            min="0"
+                            max="150"
+                            placeholder="Max"
+                            aria-label="Maximum age"
+                        >
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="rr-filter-actions">
+                    <button type="submit" class="rr-btn rr-btn-primary">
+                        <i class="bi bi-search"></i>
+                        Apply Filters
+                    </button>
+
+                    <a href="{% url 'residents' %}"
+                       class="rr-btn rr-btn-light">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </section>
+
+
+    <!-- RESULTS INFORMATION -->
+
+    <div class="rr-result-bar">
+        <div class="rr-result-count">
+            <i class="bi bi-database me-1"></i>
+            <strong>{{ page_obj.paginator.count }}</strong>
+            resident record{{ page_obj.paginator.count|pluralize }} found
+        </div>
+
+        <div class="rr-result-actions">
+        <button type="button"
+                class="rr-btn rr-btn-print"
+                onclick="printResidentMasterlist()"
+                title="Print Resident Masterlist"
+                aria-label="Print Resident Masterlist">
+            🖨️ PRINT FILTERED MASTERLIST
+        </button>
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <div class="rr-page-indicator">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </div>
+        {% endif %}
+    </div>
+
+
+    <!-- RESIDENT TABLE -->
+
+    <section class="rr-table-card">
+
+        <!-- OFFICIAL BARANGAY HEADER: PRINT ONLY -->
+        <div class="rr-print-header">
+            <div class="rr-print-seal">
+            {% if barangay_settings and barangay_settings.barangay_seal %}
+                <img src="{{ barangay_settings.barangay_seal.url }}"
+                    alt="Official Barangay Seal">
+            {% else %}
+                <img src="{% static 'core/images/lindongan_seal.png' %}"
+                    alt="Official Barangay Seal">
+            {% endif %}
+            </div>
+
+            <div class="rr-print-heading">
+                <div class="rr-print-republic">
+                    REPUBLIC OF THE PHILIPPINES
+                </div>
+
+                <div>
+                    PROVINCE OF
+                    {{ barangay_settings.province|default:"LANAO DEL NORTE"|upper }}
+                </div>
+
+                <div>
+                    MUNICIPALITY OF
+                    {{ barangay_settings.municipality|default:"BAROY"|upper }}
+                </div>
+
+                <div class="rr-print-barangay">
+                    {{ barangay_settings.barangay_name|default:"LINDONGAN"|upper }}
+                </div>
+
+                <div class="rr-print-office">
+                    OFFICE OF THE PUNONG BARANGAY
+                </div>
+
+                <div class="rr-print-divider"></div>
+
+                <h1>BARANGAY RESIDENT MASTERLIST</h1>
+                <p>Official Registry of Barangay Residents</p>
+            </div>
+
+        </div>
+
+        <div class="rr-print-meta">
+            <span><strong>Date Printed:</strong> {% now "F d, Y" %}</span>
+            <span><strong>Total Filtered Records:</strong> {{ print_total|default:page_obj.paginator.count }}</span>
+        </div>
+
+        <div class="rr-table-wrap">
+
+            <table class="rr-table">
+
+                <thead>
+                    <tr>
+                        <th>Resident</th>
+                        <th>Age</th>
+                        <th>Sex</th>
+                        <th>Civil Status</th>
+                        <th>Occupation</th>
+                        <th>Household</th>
+                        <th>Purok / Sitio</th>
+                        <th>Contact</th>
+                        <th>Status</th>
+                        <th>Date Registered</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for r in items %}
+
+                    <tr>
+
+                        <!-- RESIDENT -->
+                        <td>
+                            <div class="rr-resident">
+                                <div class="rr-avatar">
+                                    <i class="bi bi-person"></i>
+                                </div>
+
+                                <div>
+                                    <div class="rr-resident-name">
+                                        {{ r.last_name }}, {{ r.first_name }}
+                                        {% if r.middle_name %}{{ r.middle_name }}{% endif %}
+                                        {% if r.suffix %}{{ r.suffix }}{% endif %}
+                                    </div>
+                                    <div class="rr-muted">Registered resident</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- AGE -->
+                        <td>
+                            {% if r.birth_date %}
+                                <span class="rr-info">
+                                    <i class="bi bi-calendar3"></i>
+                                    {{ r.age }}
+                                </span>
+                            {% else %}
+                                <span class="rr-text">—</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- SEX -->
+                        <td>
+                            {% if r.sex %}
+                                <span class="rr-info">{{ r.sex }}</span>
+                            {% else %}
+                                <span class="rr-text">—</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- CIVIL STATUS -->
+                        <td>
+                            {% if r.civil_status %}
+                                <span class="rr-info">
+                                    {{ r.get_civil_status_display }}
+                                </span>
+                            {% else %}
+                                <span class="rr-text">—</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- OCCUPATION -->
+                        <td>
+                            <div class="rr-text">
+                                {% if r.occupation == "Others" and r.other_occupation %}
+                                    {{ r.other_occupation }}
+                                {% elif r.occupation %}
+                                    {{ r.get_occupation_display }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- HOUSEHOLD -->
+                        <td>
+                            {% if r.household_no %}
+                                <span class="rr-info">
+                                    <i class="bi bi-house"></i>
+                                    {{ r.household_no }}
+                                </span>
+                            {% else %}
+                                <span class="rr-text">—</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- PUROK -->
+                        <td>
+                            {% if r.sitio_purok %}
+                                <span class="rr-info">
+                                    <i class="bi bi-geo-alt"></i>
+                                    {{ r.sitio_purok }}
+                                </span>
+                            {% else %}
+                                <span class="rr-text">—</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- CONTACT -->
+                        <td>
+                            <div class="rr-text">
+                                {% if r.contact_number %}
+                                    <i class="bi bi-telephone me-1"></i>
+                                    {{ r.contact_number }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+                            {% if r.status == "PENDING" %}
+                                <span class="rr-status rr-pending">
+                                    <span class="rr-status-dot"></span>
+                                    {{ r.get_status_display }}
+                                </span>
+
+                            {% elif r.status == "ACTIVE" %}
+                                <span class="rr-status rr-active">
+                                    <span class="rr-status-dot"></span>
+                                    {{ r.get_status_display }}
+                                </span>
+
+                            {% elif r.status == "INACTIVE" %}
+                                <span class="rr-status rr-inactive">
+                                    <span class="rr-status-dot"></span>
+                                    {{ r.get_status_display }}
+                                </span>
+
+                            {% elif r.status == "ARCHIVED" %}
+                                <span class="rr-status rr-archived">
+                                    <span class="rr-status-dot"></span>
+                                    {{ r.get_status_display }}
+                                </span>
+
+                            {% else %}
+                                <span class="rr-status rr-default">
+                                    <span class="rr-status-dot"></span>
+                                    {{ r.get_status_display }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- DATE REGISTERED -->
+                        <td>
+                            <span class="rr-text">
+                                <i class="bi bi-calendar-event me-1"></i>
+                                {{ r.created_at|date:"M d, Y" }}
+                            </span>
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td>
+                            <div class="rr-actions">
+
+                                {% if can_write %}
+
+                                    <!-- VERIFY PENDING -->
+                                    {% if r.status == "PENDING" %}
+                                        <form method="post"
+                                              action="{% url 'resident_activate' r.pk %}">
+                                            {% csrf_token %}
+                                            <button class="rr-btn rr-btn-success"
+                                                    type="submit"
+                                                    title="Verify and activate">
+                                                <i class="bi bi-person-check"></i>
+                                                Verify
+                                            </button>
+                                        </form>
+
+                                    <!-- REACTIVATE -->
+                                    {% elif r.status == "INACTIVE" %}
+                                        <form method="post"
+                                              action="{% url 'resident_activate' r.pk %}"
+                                              onsubmit="return confirm('Reactivate this resident?');">
+                                            {% csrf_token %}
+                                            <button class="rr-btn rr-btn-success"
+                                                    type="submit"
+                                                    title="Reactivate resident">
+                                                <i class="bi bi-person-check"></i>
+                                                Activate
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                    <!-- EDIT -->
+                                    <a href="{% url 'resident_edit' r.pk %}"
+                                       class="rr-btn rr-btn-light"
+                                       title="Edit resident">
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit
+                                    </a>
+
+                                    <!-- DEACTIVATE -->
+                                    {% if r.status != "INACTIVE" and r.status != "ARCHIVED" %}
+                                        <form method="post"
+                                              action="{% url 'resident_deactivate' r.pk %}"
+                                              onsubmit="return confirm('Deactivate this resident record?');">
+                                            {% csrf_token %}
+                                            <button class="rr-btn rr-btn-danger"
+                                                    type="submit"
+                                                    title="Deactivate resident">
+                                                <i class="bi bi-person-dash"></i>
+                                                Deactivate
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                {% else %}
+                                    <span class="rr-view-only">
+                                        <i class="bi bi-eye"></i>
+                                        View only
+                                    </span>
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <!-- EMPTY STATE -->
+                    <tr>
+                        <td colspan="11" class="rr-empty">
+                            <div class="rr-empty-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <h3>No Resident Records Found</h3>
+                            <p>
+                                Try adjusting your search or filters to find residents.
+                            </p>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+
+    <!-- PAGINATION -->
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <nav class="rr-pagination" aria-label="Resident pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a class="rr-btn rr-btn-light"
+                   href="?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;purok={{ purok|urlencode }}&amp;sex={{ sex|urlencode }}&amp;civil_status={{ civil_status|urlencode }}&amp;occupation={{ occupation|urlencode }}&amp;min_age={{ min_age }}&amp;max_age={{ max_age }}&amp;page=1">
+                    <i class="bi bi-chevron-double-left"></i>
+                    First
+                </a>
+
+                <a class="rr-btn rr-btn-light"
+                   href="?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;purok={{ purok|urlencode }}&amp;sex={{ sex|urlencode }}&amp;civil_status={{ civil_status|urlencode }}&amp;occupation={{ occupation|urlencode }}&amp;min_age={{ min_age }}&amp;max_age={{ max_age }}&amp;page={{ page_obj.previous_page_number }}">
+                    <i class="bi bi-chevron-left"></i>
+                    Previous
+                </a>
+
+            {% endif %}
+
+            <span class="rr-pagination-info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a class="rr-btn rr-btn-light"
+                   href="?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;purok={{ purok|urlencode }}&amp;sex={{ sex|urlencode }}&amp;civil_status={{ civil_status|urlencode }}&amp;occupation={{ occupation|urlencode }}&amp;min_age={{ min_age }}&amp;max_age={{ max_age }}&amp;page={{ page_obj.next_page_number }}">
+                    Next
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a class="rr-btn rr-btn-light"
+                   href="?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;purok={{ purok|urlencode }}&amp;sex={{ sex|urlencode }}&amp;civil_status={{ civil_status|urlencode }}&amp;occupation={{ occupation|urlencode }}&amp;min_age={{ min_age }}&amp;max_age={{ max_age }}&amp;page={{ page_obj.paginator.num_pages }}">
+                    Last
+                    <i class="bi bi-chevron-double-right"></i>
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+</div>
+
+<script>
+function printResidentMasterlist() {
+    document.body.classList.add("print-resident-masterlist");
+    window.print();
+}
+
+window.addEventListener("afterprint", function () {
+    document.body.classList.remove("print-resident-masterlist");
+});
+</script>
+
+{% endblock %}

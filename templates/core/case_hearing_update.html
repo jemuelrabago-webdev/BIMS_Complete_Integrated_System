@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Update Hearing{% endblock %}
+
+{% block content %}
+<style>
+.case-followup-page{max-width:1050px;margin:0 auto;padding:clamp(14px,2.5vw,28px)}
+.case-followup-card{overflow:hidden;border:1px solid #e2e8f0;border-radius:15px;background:#fff;box-shadow:0 8px 24px rgba(20,43,74,.07)}
+.case-followup-head{padding:22px 24px;border-bottom:1px solid #e8edf3;background:#f9fbfd}
+.case-followup-head h1{margin:0;color:#142b4a;font-size:22px}
+.case-followup-head p{margin:6px 0 0;color:#718096;font-size:13px}
+.case-followup-body{padding:22px 24px}
+.case-followup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.case-followup-field label{display:block;margin-bottom:6px;color:#334b68;font-size:12px;font-weight:800}
+.case-followup-field textarea,.case-followup-field select{width:100%;padding:10px 12px;border:1px solid #d8e1eb;border-radius:8px;background:#fff;font:inherit}
+.case-followup-field-wide{grid-column:1/-1}
+.case-followup-table{width:100%;border-collapse:collapse;margin-top:8px}
+.case-followup-table th,.case-followup-table td{padding:10px;border-bottom:1px solid #edf1f5;text-align:left;vertical-align:middle}
+.case-followup-table th{color:#65758a;font-size:10px;text-transform:uppercase}
+.case-followup-table input,.case-followup-table select{width:100%;min-height:36px;padding:7px 9px;border:1px solid #d8e1eb;border-radius:7px;background:#fff}
+.case-followup-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.case-followup-actions a,.case-followup-actions button{padding:10px 14px;border:1px solid #dce4ed;border-radius:8px;background:#fff;color:#40546b;text-decoration:none;font-weight:750;cursor:pointer}
+.case-followup-actions button{border-color:#142b4a;background:#142b4a;color:#fff}
+.case-followup-error{color:#b91c1c;font-size:11px}
+@media(max-width:650px){.case-followup-grid{grid-template-columns:1fr}.case-followup-body{padding:16px}.case-followup-head{padding:18px}.case-followup-table{min-width:680px}.case-followup-table-wrap{overflow-x:auto}}
+</style>
+
+<div class="case-followup-page">
+    <section class="case-followup-card">
+        <header class="case-followup-head">
+            <h1>Update Hearing and Attendance</h1>
+            <p>{{ case.case_number }} · {{ hearing.get_hearing_type_display }} · {{ hearing.scheduled_at|date:"F d, Y · g:i A" }}</p>
+        </header>
+        <form method="post" class="case-followup-body">
+            {% csrf_token %}
+            {% if hearing_form.non_field_errors %}<div class="case-followup-error">{{ hearing_form.non_field_errors }}</div>{% endif %}
+            <div class="case-followup-grid">
+                <div class="case-followup-field">
+                    <label for="{{ hearing_form.status.id_for_label }}">Hearing status</label>
+                    {{ hearing_form.status }}{{ hearing_form.status.errors }}
+                </div>
+                <div class="case-followup-field case-followup-field-wide">
+                    <label for="{{ hearing_form.postponement_reason.id_for_label }}">Postponement reason</label>
+                    {{ hearing_form.postponement_reason }}{{ hearing_form.postponement_reason.errors }}
+                    <small>Required when the status is Postponed. Schedule a new hearing separately so the original date remains in the record.</small>
+                </div>
+            </div>
+
+            <h2 style="margin:24px 0 4px;color:#142b4a;font-size:16px;">Party Attendance</h2>
+            <p style="margin:0;color:#718096;font-size:12px;">Record an attendance status for every listed party before marking a hearing completed.</p>
+            {{ attendance_formset.management_form }}
+            <div class="case-followup-table-wrap">
+                <table class="case-followup-table">
+                    <thead><tr><th>Party</th><th>Role</th><th>Attendance</th><th>Notes</th></tr></thead>
+                    <tbody>
+                    {% for form in attendance_formset %}
+                        <tr>
+                            <td>{{ form.instance.party.full_name }}{{ form.id }}</td>
+                            <td>{{ form.instance.party.get_party_type_display }}</td>
+                            <td>{{ form.status }}{{ form.status.errors }}</td>
+                            <td>{{ form.notes }}{{ form.notes.errors }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">No parties are registered for this case.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="case-followup-actions">
+                <a href="{% url 'case_detail' case.pk %}#case-hearings">Cancel</a>
+                <button type="submit">Save Hearing Record</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

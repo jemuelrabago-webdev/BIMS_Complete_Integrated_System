@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Record Treasury Transaction{% endblock %}
+
+{% block content %}
+<div class="title-row">
+    <div>
+        <h1>Record Treasury Transaction</h1>
+        <p>Select the type of transaction you want to record.</p>
+    </div>
+    <a href="{% url 'finance' %}" class="btn">Back to Treasury</a>
+</div>
+
+<div class="card" style="max-width: 850px; margin: 20px auto; padding: 24px;">
+
+    <form method="get" action="{% url 'treasury_transaction_create' %}">
+        <div class="form-group" style="margin-bottom: 20px;">
+            <label for="transaction-type">Transaction Type</label>
+
+            <select
+                id="transaction-type"
+                name="type"
+                class="form-control"
+                onchange="this.form.submit()"
+                required
+            >
+                <option value="">Select transaction type</option>
+
+                {% for value, label in transaction_types %}
+                    <option
+                        value="{{ value }}"
+                        {% if entry_type == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+
+    {% if form %}
+        <hr style="margin: 24px 0;">
+
+        <h2 style="margin-bottom: 18px;">
+            {% if entry_type == "COLLECTION" %}
+                Record Collection
+            {% elif entry_type == "DISBURSEMENT" %}
+                Record Disbursement
+            {% elif entry_type == "ADJUSTMENT" %}
+                Record Adjustment
+            {% elif entry_type == "BANK_DEPOSIT" %}
+                Record Bank Deposit
+            {% elif entry_type == "CASH_DEDUCTION" %}
+                Record Cash Deduction
+            {% endif %}
+        </h2>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="entry_type" value="{{ entry_type }}">
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+            {% endfor %}
+
+            <div class="resident-form-grid">
+                {% for field in form.visible_fields %}
+                    {% if field.name != "kind" and field.name != "transaction_type" %}
+                        <div
+                            class="form-group"
+                            {% if field.name == "payment_source" and entry_type != "DISBURSEMENT" %}
+                                style="display:none;"
+                            {% elif field.name == "collection_category" and entry_type != "COLLECTION" %}
+                                style="display:none;"
+                            {% elif field.name == "adjustment_direction" and entry_type != "ADJUSTMENT" %}
+                                style="display:none;"
+                            {% elif field.name == "adjustment_reason" and entry_type != "ADJUSTMENT" %}
+                                style="display:none;"
+                            {% endif %}
+                        >
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                                {% if field.field.required %}*{% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small>{{ field.help_text }}</small>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <small style="color: #dc2626;">
+                                    {{ error }}
+                                </small>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+                <a href="{% url 'finance' %}" class="btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Submit for Processing
+                </button>
+            </div>
+        </form>
+    {% else %}
+        <div style="padding: 20px; text-align:center;">
+            <p>Please select a transaction type to display the appropriate fields.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

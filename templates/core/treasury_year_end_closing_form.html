@@ -1,0 +1,1599 @@
+
+{% extends "base.html" %}
+
+{% block title %}Prepare Year-End Closing{% endblock %}
+
+{% block content %}
+
+<style>
+.year-closing-page {
+    --navy: #173451;
+    --blue: #285b87;
+    --gold: #bd963f;
+    --text: #26384b;
+    --muted: #718096;
+    --border: #e2e8f0;
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 15px 0 40px;
+    color: var(--text);
+}
+
+.year-closing-page * {
+    box-sizing: border-box;
+}
+
+.yc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.yc-eyebrow {
+    color: #9a772e;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.yc-header h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: clamp(23px, 3vw, 29px);
+    font-weight: 800;
+}
+
+.yc-header p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.yc-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 41px;
+    padding: 9px 15px;
+    border: 1px solid #d7e0e9;
+    border-radius: 9px;
+    background: #fff;
+    color: #42566d !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.yc-notice {
+    margin-bottom: 24px;
+    padding: 16px 18px;
+    border: 1px solid #d7e5f4;
+    border-left: 4px solid var(--blue);
+    border-radius: 10px;
+    background: #f5f9fd;
+    color: #365b7d;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.yc-notice strong {
+    display: block;
+    color: var(--navy);
+    margin-bottom: 4px;
+}
+
+.yc-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.yc-option-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 205px;
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 7px 24px rgba(24,48,75,.055);
+}
+
+.yc-option-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 17px;
+    border-radius: 12px;
+    background: #edf3f9;
+    color: var(--blue);
+    font-size: 22px;
+}
+
+.yc-option-card h2 {
+    margin: 0 0 8px;
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.yc-option-card p {
+    flex: 1;
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.yc-open-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 10px 16px;
+    border: 1px solid var(--navy);
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.yc-open-btn:hover {
+    background: #244e75;
+}
+
+.yc-open-btn.secondary {
+    background: #fff;
+    color: var(--navy);
+}
+
+.yc-open-btn.secondary:hover {
+    background: #f2f6fa;
+}
+
+/* MODAL */
+
+.yc-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(12, 27, 43, .66);
+    backdrop-filter: blur(3px);
+}
+
+.yc-modal.is-open {
+    display: flex;
+}
+
+.yc-modal-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 20px 70px rgba(0,0,0,.25);
+    animation: ycModalIn .18s ease-out;
+}
+
+@keyframes ycModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.yc-modal-accent {
+    height: 4px;
+    background: linear-gradient(
+        90deg,
+        var(--navy),
+        #376c9b 68%,
+        var(--gold)
+    );
+}
+
+.yc-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 20px 25px;
+    border-bottom: 1px solid #edf1f5;
+    background: #fcfdff;
+}
+
+.yc-modal-header h2 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.yc-modal-header p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.yc-modal-close {
+    display: grid;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid #e0e6ed;
+    border-radius: 8px;
+    background: #fff;
+    color: #526477;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.yc-modal-body {
+    padding: 25px;
+}
+
+.yc-modal-body .yc-notice {
+    margin-bottom: 20px;
+}
+
+/* FINANCIAL BREAKDOWN */
+
+.yc-preview-list {
+    overflow: hidden;
+    border: 1px solid #e5ebf1;
+    border-radius: 10px;
+}
+
+.yc-preview-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 15px;
+    border-bottom: 1px solid #edf1f5;
+    font-size: 12px;
+}
+
+.yc-preview-row:last-child {
+    border-bottom: 0;
+}
+
+.yc-preview-row span {
+    color: #526477;
+}
+
+.yc-preview-row strong {
+    color: #263e56;
+    font-size: 13px;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.yc-preview-row.subtotal {
+    background: #f7f9fc;
+}
+
+.yc-preview-row.subtotal span,
+.yc-preview-row.subtotal strong {
+    color: var(--navy);
+    font-weight: 800;
+}
+
+.yc-preview-row.ending {
+    padding: 17px 15px;
+    background: var(--navy);
+}
+
+.yc-preview-row.ending span,
+.yc-preview-row.ending strong {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.yc-preview-note {
+    margin-top: 14px;
+    color: #8491a1;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* PRINT REPORT */
+
+.yc-print-heading,
+.yc-print-signatures {
+    display: none;
+}
+
+.yc-print-button-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 18px;
+}
+
+.yc-print-signatures {
+    display: none;
+}
+/* OFFICIAL BARANGAY PRINT HEADER */
+
+.yc-official-header {
+    display: none;
+    width: 100%;
+    margin-bottom: 22px;
+    text-align: center;
+    color: #000;
+}
+
+.yc-seal-container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.yc-barangay-seal {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+}
+
+.yc-republic {
+    margin-bottom: 5px;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.yc-government-line {
+    margin-top: 3px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .6px;
+}
+
+.yc-office-name {
+    margin-top: 5px;
+    font-size: 13px;
+    font-style: italic;
+}
+
+.yc-header-divider {
+    width: 75%;
+    height: 2px;
+    margin: 12px auto 0;
+    background: #c5a45d;
+}
+/* FORM */
+
+.yc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+}
+
+.yc-field {
+    min-width: 0;
+}
+
+.yc-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.yc-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #34495f;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.yc-field label .required {
+    color: #b5473c;
+}
+
+.yc-field input,
+.yc-field select,
+.yc-field textarea {
+    display: block;
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #d7e0e9;
+    border-radius: 8px;
+    outline: none;
+    background: #fbfcfe;
+    color: #283b50;
+    font: inherit;
+    font-size: 13px;
+}
+
+.yc-field textarea {
+    min-height: 112px;
+    resize: vertical;
+}
+
+.yc-field input:focus,
+.yc-field textarea:focus,
+.yc-field select:focus {
+    border-color: #5b83aa;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(40,91,135,.11);
+}
+
+.yc-help {
+    margin-top: 6px;
+    color: #8491a1;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.yc-errors {
+    margin-top: 6px;
+    color: #b42318;
+    font-size: 11px;
+}
+
+.yc-field.has-error input,
+.yc-field.has-error textarea,
+.yc-field.has-error select {
+    border-color: #d85b55;
+    background: #fffafa;
+}
+
+.yc-error-summary {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border: 1px solid #f2c7c3;
+    border-left: 4px solid #c94c45;
+    border-radius: 9px;
+    background: #fff7f6;
+    color: #963b35;
+    font-size: 12px;
+}
+
+.yc-error-summary strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* CALCULATED ENDING CASH */
+
+.yc-ending-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 22px;
+    padding: 20px;
+    border: 1px solid #d5e3ef;
+    border-radius: 11px;
+    background: #edf4fa;
+}
+
+.yc-ending-summary span {
+    display: block;
+    color: #173451;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.yc-ending-summary small {
+    display: block;
+    margin-top: 5px;
+    color: #718096;
+    font-size: 11px;
+}
+
+.yc-ending-summary strong {
+    color: #173451;
+    font-size: 21px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+/* FORM ACTIONS */
+
+.yc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #edf1f5;
+}
+
+.yc-save,
+.yc-cancel {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.yc-save {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+.yc-save:hover {
+    background: #244e75;
+}
+
+.yc-cancel {
+    background: #fff;
+    border-color: #d7e0e9;
+    color: #536579;
+}
+
+.yc-cancel:hover {
+    background: #f5f7fa;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+    .yc-options,
+    .yc-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .yc-field.full-width {
+        grid-column: auto;
+    }
+
+    .yc-modal {
+        padding: 10px;
+    }
+
+    .yc-modal-dialog {
+        max-height: 94vh;
+    }
+
+    .yc-modal-header {
+        padding: 17px;
+    }
+
+    .yc-modal-body {
+        padding: 18px;
+    }
+
+    .yc-option-card {
+        padding: 20px;
+    }
+
+    .yc-header .yc-back {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .yc-actions {
+        flex-direction: column;
+    }
+
+    .yc-save,
+    .yc-cancel {
+        width: 100%;
+    }
+
+    .yc-ending-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .yc-preview-row {
+        padding: 12px;
+    }
+}
+
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 5mm 15mm 10mm;
+    }
+
+    html,
+    body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+    }
+
+    /* Hide the normal page. Position the report at the paper's top edge. */
+    body * {
+        visibility: hidden !important;
+    }
+
+    .year-closing-page,
+    .yc-modal-accent,
+    .yc-modal-header,
+    .yc-modal-close,
+    .yc-print-button-row,
+    .yc-actions,
+    .yc-header,
+    .yc-notice,
+    .yc-options,
+    .yc-ending-summary,
+    .yc-back {
+        display: none !important;
+    }
+
+    .yc-modal,
+    .yc-modal.is-open,
+    .yc-modal-dialog,
+    .yc-modal-body {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        transform: none !important;
+        animation: none !important;
+    }
+
+    #ycPrintableBreakdown {
+        display: block !important;
+        visibility: visible !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        transform: none !important;
+        color: #000 !important;
+        background: #fff !important;
+    }
+    /* Official Barangay header */
+    .yc-official-header {
+        display: block !important;
+        visibility: visible !important;
+        width: 100% !important;
+        margin: 0 0 8px !important;
+        padding: 0 !important;
+        text-align: center !important;
+        color: #000 !important;
+    }
+
+    .yc-seal-container {
+        display: flex !important;
+        visibility: visible !important;
+        justify-content: center !important;
+        width: 100% !important;
+        margin: 0 0 8px !important;
+        padding: 0 !important;
+    }
+
+    .yc-barangay-seal {
+        display: block !important;
+        visibility: visible !important;
+        width: 65px !important;
+        height: 65px !important;
+        object-fit: contain !important;
+    }
+
+    .yc-republic,
+    .yc-government-line,
+    .yc-office-name {
+        display: block !important;
+        visibility: visible !important;
+        color: #000 !important;
+    }
+
+    .yc-republic {
+        margin-bottom: 4px !important;
+        font-size: 12px !important;
+        letter-spacing: 1px !important;
+    }
+
+    .yc-government-line {
+        margin-top: 2px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        letter-spacing: .5px !important;
+    }
+
+    .yc-office-name {
+        margin-top: 4px !important;
+        font-size: 11px !important;
+        font-style: italic !important;
+    }
+
+    .yc-header-divider {
+        display: block !important;
+        width: 75% !important;
+        height: 2px !important;
+        margin: 9px auto 0 !important;
+        background: #c5a45d !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Report heading */
+    .yc-print-heading {
+        display: block !important;
+        visibility: visible !important;
+        width: 100% !important;
+        margin: 8px 0 18px !important;
+        padding: 0 !important;
+        text-align: center !important;
+        color: #000 !important;
+    }
+
+    .yc-print-heading h2 {
+        margin: 0 0 5px !important;
+        font-size: 16px !important;
+        font-weight: 800 !important;
+    }
+
+    .yc-print-heading h3 {
+        margin: 0 0 5px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+    }
+
+    .yc-print-heading p {
+        margin: 0 !important;
+        font-size: 11px !important;
+    }
+
+    /* Complete financial breakdown */
+    .yc-preview-list {
+        display: block !important;
+        visibility: visible !important;
+        width: 100% !important;
+        overflow: visible !important;
+        border: 1px solid #777 !important;
+        border-radius: 0 !important;
+        background: #fff !important;
+    }
+
+    .yc-preview-row {
+        display: flex !important;
+        visibility: visible !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        width: 100% !important;
+        min-height: 34px !important;
+        padding: 8px 11px !important;
+        border-bottom: 1px solid #ccc !important;
+        background: #fff !important;
+        font-size: 11px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .yc-preview-row span,
+    .yc-preview-row strong {
+        visibility: visible !important;
+        color: #000 !important;
+        font-size: 11px !important;
+    }
+
+    .yc-preview-row.subtotal {
+        background: #f1f1f1 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .yc-preview-row.ending {
+        background: #e9eef3 !important;
+        border: 2px solid #173451 !important;
+        padding: 11px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .yc-preview-row.ending span,
+    .yc-preview-row.ending strong {
+        color: #000 !important;
+        font-size: 13px !important;
+        font-weight: 900 !important;
+    }
+
+    .yc-preview-note {
+        display: block !important;
+        visibility: visible !important;
+        margin-top: 12px !important;
+        color: #333 !important;
+        font-size: 9px !important;
+    }
+
+    /* Signature spaces */
+    .yc-print-signatures {
+        display: grid !important;
+        visibility: visible !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 35px !important;
+        width: 100% !important;
+        margin-top: 48px !important;
+        color: #000 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .yc-print-signatures > div,
+    .yc-print-signatures strong,
+    .yc-print-signatures small {
+        visibility: visible !important;
+        color: #000 !important;
+    }
+
+    .yc-sign-line {
+        margin-top: 35px !important;
+        border-bottom: 1px solid #000 !important;
+    }
+
+    .yc-print-signatures small {
+        display: block !important;
+        margin-top: 6px !important;
+        font-size: 9px !important;
+    }
+}
+
+</style>
+
+<div class="year-closing-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="yc-header">
+        <div>
+            <div class="yc-eyebrow">
+                Barangay Information Management System
+            </div>
+
+            <h1>Year-End Treasury Closing</h1>
+
+            <p>
+                Review your financial breakdown and prepare
+                the annual Cash on Hand reconciliation.
+            </p>
+        </div>
+
+        <a href="{% url 'finance' %}#closing" class="yc-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Treasury
+        </a>
+    </div>
+
+    <!-- INTRODUCTION -->
+
+    <div class="yc-notice">
+        <strong>
+            <i class="bi bi-info-circle"></i>
+            Year-End Closing Preparation
+        </strong>
+
+        Review the automatic financial breakdown first, then open
+        Closing Information to prepare the official year-end record.
+        The closing remains in Draft status until independently approved.
+    </div>
+
+    <!-- MAIN OPTION CARDS -->
+
+    <div class="yc-options">
+
+        <!-- FINANCIAL BREAKDOWN CARD -->
+
+        <div class="yc-option-card">
+
+            <div class="yc-option-icon">
+                <i class="bi bi-calculator"></i>
+            </div>
+
+            <h2>Automatic Financial Breakdown</h2>
+
+            <p>
+                Review beginning cash, collections, certificate fees,
+                disbursements, verified deposits, deductions,
+                adjustments, and calculated ending cash.
+            </p>
+
+            <button type="button"
+                    class="yc-open-btn secondary"
+                    data-open-modal="ycPreviewModal">
+
+                <i class="bi bi-eye"></i>
+                View Financial Breakdown
+
+            </button>
+
+        </div>
+
+        <!-- CLOSING INFORMATION CARD -->
+
+        <div class="yc-option-card">
+
+            <div class="yc-option-icon">
+                <i class="bi bi-journal-check"></i>
+            </div>
+
+            <h2>Closing Information</h2>
+
+            <p>
+                Review the official fiscal year and beginning
+                Cash on Hand, view calculated ending cash,
+                enter remarks, and prepare the Year-End Closing.
+            </p>
+
+            <button type="button"
+                    class="yc-open-btn"
+                    data-open-modal="ycFormModal">
+
+                <i class="bi bi-pencil-square"></i>
+                Open Closing Information
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     AUTOMATIC FINANCIAL BREAKDOWN MODAL
+========================================== -->
+
+<div class="yc-modal"
+     id="ycPreviewModal"
+     aria-hidden="true">
+
+    <div class="yc-modal-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="ycPreviewTitle">
+
+        <div class="yc-modal-accent"></div>
+
+        <div class="yc-modal-header">
+
+            <div>
+                <h2 id="ycPreviewTitle">
+                    <i class="bi bi-calculator"></i>
+                    Automatic Financial Breakdown
+                </h2>
+
+                <p>
+                    Fiscal Year {{ active_fiscal_year }}
+                </p>
+            </div>
+
+            <button type="button"
+                    class="yc-modal-close"
+                    data-close-modal
+                    aria-label="Close">
+
+                &times;
+
+            </button>
+
+        </div>
+
+        <div class="yc-modal-body">
+
+            {% if closing_preview %}
+
+                <!-- PRINT BUTTON -->
+
+                <div class="yc-print-button-row">
+
+                    <button type="button"
+                            class="yc-open-btn"
+                            onclick="printTreasuryBreakdown()">
+
+                        <i class="bi bi-printer"></i>
+                        Print Financial Breakdown
+
+                    </button>
+
+                </div>
+
+                <!-- PRINTABLE REPORT -->
+
+                <div id="ycPrintableBreakdown">
+
+                    <!-- OFFICIAL BARANGAY HEADER -->
+                    <div class="yc-official-header">
+
+                        <div class="yc-seal-container">
+                            {% if barangay_settings and barangay_settings.barangay_seal %}
+                                <img
+                                    src="{{ barangay_settings.barangay_seal.url }}"
+                                    alt="Official Barangay Seal"
+                                    class="yc-barangay-seal"
+                                >
+                            {% endif %}
+                        </div>
+
+                        <div class="yc-republic">
+                            REPUBLIC OF THE PHILIPPINES
+                        </div>
+
+                        <div class="yc-government-line">
+                            PROVINCE OF
+                            {{ barangay_settings.province|default:"YOUR PROVINCE"|upper }}
+                        </div>
+
+                        <div class="yc-government-line">
+                            MUNICIPALITY OF
+                            {{ barangay_settings.municipality|default:"YOUR MUNICIPALITY"|upper }}
+                        </div>
+
+                        <div class="yc-government-line">
+                            BARANGAY
+                            {{ barangay_settings.barangay_name|default:"YOUR BARANGAY"|upper }}
+                        </div>
+
+                        <div class="yc-office-name">
+                            OFFICE OF THE PUNONG BARANGAY
+                        </div>
+
+                        <div class="yc-header-divider"></div>
+
+                    </div>
+
+                    <div class="yc-print-heading">
+
+                        <h2>
+                            BARANGAY TREASURY
+                        </h2>
+
+                        <h3>
+                            YEAR-END FINANCIAL BREAKDOWN
+                        </h3>
+
+                        <p>
+                            Fiscal Year {{ active_fiscal_year }}
+                        </p>
+
+                    </div>
+
+                    <div class="yc-preview-list">
+
+                        <div class="yc-preview-row">
+                            <span>Beginning Cash on Hand</span>
+
+                            <strong>
+                                ₱{{ closing_preview.beginning_cash_on_hand|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="yc-preview-row">
+                            <span>Regular Financial Collections</span>
+
+                            <strong>
+                                ₱{{ closing_preview.financial_collections|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="yc-preview-row">
+                            <span>Certificate Fee Collections</span>
+
+                            <strong>
+                                ₱{{ closing_preview.certificate_collections|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="yc-preview-row subtotal">
+                            <span>Total Collections</span>
+
+                            <strong>
+                                ₱{{ closing_preview.total_collections|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="yc-preview-row">
+                            <span>Cash Disbursements</span>
+
+                            <strong>
+                                ₱{{ closing_preview.cash_disbursements|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="yc-preview-row">
+                            <span>Verified Bank Deposits</span>
+
+                            <strong>
+                                ₱{{ closing_preview.verified_deposits|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="yc-preview-row">
+                            <span>Verified Cash Deductions</span>
+
+                            <strong>
+                                ₱{{ closing_preview.verified_deductions|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="yc-preview-row">
+                            <span>Adjustment Increases</span>
+
+                            <strong>
+                                ₱{{ closing_preview.adjustment_increases|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="yc-preview-row">
+                            <span>Adjustment Decreases</span>
+
+                            <strong>
+                                ₱{{ closing_preview.adjustment_decreases|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                        <div class="yc-preview-row ending">
+                            <span>
+                                Calculated Ending Cash on Hand
+                            </span>
+
+                            <strong>
+                                ₱{{ closing_preview.ending_cash_on_hand|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="yc-preview-note">
+                        <i class="bi bi-info-circle"></i>
+
+                        This report reflects the financial records
+                        used for the Year-End Treasury Closing preview.
+                    </div>
+
+                    <!-- SIGNATURE SPACES -->
+
+                    <div class="yc-print-signatures">
+
+                        <div>
+                            <strong>Prepared by:</strong>
+
+                            <div class="yc-sign-line"></div>
+
+                            <small>
+                                Signature over Printed Name
+                            </small>
+                        </div>
+
+                        <div>
+                            <strong>Reviewed / Approved by:</strong>
+
+                            <div class="yc-sign-line"></div>
+
+                            <small>
+                                Authorized Approving Officer
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="yc-notice">
+                    Financial preview is currently unavailable.
+                    Please check the closing calculation context.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     CLOSING INFORMATION MODAL
+========================================== -->
+
+<div class="yc-modal"
+     id="ycFormModal"
+     aria-hidden="true">
+
+    <div class="yc-modal-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="ycFormTitle">
+
+        <div class="yc-modal-accent"></div>
+
+        <div class="yc-modal-header">
+
+            <div>
+                <h2 id="ycFormTitle">
+                    <i class="bi bi-journal-check"></i>
+                    Closing Information
+                </h2>
+
+                <p>
+                    Prepare Year-End Treasury Closing
+                </p>
+            </div>
+
+            <button type="button"
+                    class="yc-modal-close"
+                    data-close-modal
+                    aria-label="Close">
+
+                &times;
+
+            </button>
+
+        </div>
+
+        <div class="yc-modal-body">
+
+            <div class="yc-notice">
+
+                <strong>
+                    <i class="bi bi-info-circle"></i>
+                    Important Accounting Information
+                </strong>
+
+                The system calculates ending Cash on Hand using
+                posted or reconciled transactions and verified
+                cash-management entries for the selected fiscal year.
+                The closing remains in Draft status until approved.
+
+            </div>
+
+            <form method="post" novalidate>
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="yc-error-summary" role="alert">
+
+                        <strong>
+                            Please review the information below.
+                        </strong>
+
+                        {{ form.non_field_errors }}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="yc-grid">
+
+                    {% for field in form %}
+
+                        <div class="yc-field
+                            {% if field.name == 'remarks' %}full-width{% endif %}
+                            {% if field.errors %}has-error{% endif %}">
+
+                            <label for="{{ field.id_for_label }}">
+
+                                {{ field.label }}
+
+                                {% if field.field.required %}
+                                    <span class="required">*</span>
+                                {% endif %}
+
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.name == "beginning_cash_on_hand" %}
+
+                                <div class="yc-help">
+                                    This amount is automatically obtained
+                                    from the official opening balance or
+                                    the previous approved fiscal year's
+                                    closing.
+                                </div>
+
+                            {% elif field.name == "fiscal_year" %}
+
+                                <div class="yc-help">
+                                    Each fiscal year can have only one
+                                    closing record.
+                                </div>
+
+                            {% endif %}
+
+                            {% if field.help_text %}
+
+                                <div class="yc-help">
+                                    {{ field.help_text }}
+                                </div>
+
+                            {% endif %}
+
+                            {% if field.errors %}
+
+                                <div class="yc-errors" role="alert">
+                                    {{ field.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- CALCULATED ENDING CASH ON HAND -->
+
+                {% if closing_preview %}
+
+                    <div class="yc-ending-summary">
+
+                        <div>
+                            <span>
+                                Calculated Ending Cash on Hand
+                            </span>
+
+                            <small>
+                                Automatically calculated from treasury records.
+                            </small>
+                        </div>
+
+                        <strong>
+                            ₱{{ closing_preview.ending_cash_on_hand|floatformat:2 }}
+                        </strong>
+
+                    </div>
+
+                {% endif %}
+
+                <!-- FORM ACTIONS -->
+
+                <div class="yc-actions">
+
+                    <button type="submit" class="yc-save">
+
+                        <i class="bi bi-check2-circle"></i>
+
+                        Prepare Year-End Closing
+
+                    </button>
+
+                    <button type="button"
+                            class="yc-cancel"
+                            data-close-modal>
+
+                        Cancel
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     MODAL AND PRINT JAVASCRIPT
+========================================== -->
+
+<script>
+(function () {
+
+    const modals = document.querySelectorAll(".yc-modal");
+
+    let previouslyFocused = null;
+
+
+    /* OPEN MODAL */
+
+    function openModal(modalId) {
+
+        const modal = document.getElementById(modalId);
+
+        if (!modal) return;
+
+        previouslyFocused = document.activeElement;
+
+        modals.forEach(item => {
+
+            item.classList.remove("is-open");
+
+            item.setAttribute("aria-hidden", "true");
+
+        });
+
+        modal.classList.add("is-open");
+
+        modal.setAttribute("aria-hidden", "false");
+
+        document.body.style.overflow = "hidden";
+
+        const closeButton = modal.querySelector(".yc-modal-close");
+
+        if (closeButton) {
+            closeButton.focus();
+        }
+
+    }
+
+
+    /* CLOSE MODAL */
+
+    function closeModal(modal) {
+
+        if (!modal) return;
+
+        modal.classList.remove("is-open");
+
+        modal.setAttribute("aria-hidden", "true");
+
+        const anyOpen = document.querySelector(
+            ".yc-modal.is-open"
+        );
+
+        if (!anyOpen) {
+
+            document.body.style.overflow = "";
+
+            if (previouslyFocused) {
+                previouslyFocused.focus();
+            }
+
+        }
+
+    }
+
+
+    /* OPEN BUTTON EVENTS */
+
+    document.querySelectorAll("[data-open-modal]").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            openModal(this.dataset.openModal);
+
+        });
+
+    });
+
+
+    /* CLOSE BUTTON EVENTS */
+
+    document.querySelectorAll("[data-close-modal]").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            closeModal(this.closest(".yc-modal"));
+
+        });
+
+    });
+
+
+    /* CLOSE WHEN BACKDROP IS CLICKED */
+
+    modals.forEach(modal => {
+
+        modal.addEventListener("click", function (event) {
+
+            if (event.target === modal) {
+
+                closeModal(modal);
+
+            }
+
+        });
+
+    });
+
+
+    /* ESCAPE KEY */
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+
+            const activeModal = document.querySelector(
+                ".yc-modal.is-open"
+            );
+
+            if (activeModal) {
+
+                closeModal(activeModal);
+
+            }
+
+        }
+
+    });
+
+
+    /* REOPEN FORM MODAL IF VALIDATION ERRORS EXIST */
+
+    {% if form.errors %}
+
+        openModal("ycFormModal");
+
+    {% endif %}
+
+
+    /* INITIAL FOCUS STATE */
+
+    window.ycOpenModal = openModal;
+
+})();
+
+
+/* PRINT FINANCIAL BREAKDOWN ONLY */
+
+function printTreasuryBreakdown() {
+
+    const printable = document.getElementById(
+        "ycPrintableBreakdown"
+    );
+
+    if (!printable) {
+
+        alert("Financial breakdown is not available for printing.");
+
+        return;
+
+    }
+
+    window.print();
+
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Barangay ID {{ id_application.id_number }}</title>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;padding:22px;background:#eef2f6;color:#203149;font-family:Arial,sans-serif}
+        .toolbar{display:flex;justify-content:center;gap:10px;margin:0 auto 20px}
+        .toolbar a,.toolbar button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;border:1px solid #d3deea;border-radius:8px;background:#fff;color:#173451;text-decoration:none;font-size:12px;font-weight:700;cursor:pointer}
+        .toolbar button{border-color:#173451;background:#173451;color:#fff}
+        .id-card{position:relative;width:85.6mm;height:54mm;margin:0 auto;padding:3.2mm;overflow:hidden;border:1px solid #d3b35f;border-radius:2.8mm;background:linear-gradient(135deg,#fff 0%,#fbfcfe 72%,#f5eddc 100%);box-shadow:0 10px 30px rgba(20,43,74,.17);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        .card-top{display:flex;height:10.5mm;align-items:center;gap:2.4mm;padding-bottom:1.2mm;border-bottom:.3mm solid #d8e1eb}
+        .seal{flex:0 0 9.5mm;width:9.5mm;height:9.5mm;object-fit:contain;border-radius:50%;background:#fff}
+        .seal-fallback{display:grid;flex:0 0 9.5mm;width:9.5mm;height:9.5mm;place-items:center;border:1px solid #d7e0e9;border-radius:50%;background:#edf3f9;color:#173451;font-size:8pt;font-weight:800}
+        .barangay-name{color:#142b4a;font-size:8pt;font-weight:800;line-height:1.15;letter-spacing:.25px;text-transform:uppercase}
+        .barangay-location{margin-top:.7mm;color:#66778a;font-size:5.3pt;font-weight:700;line-height:1.2;letter-spacing:.25px;text-transform:uppercase}
+        .card-body{position:absolute;top:16mm;right:3.2mm;bottom:7.1mm;left:3.2mm;display:flex;align-items:center;gap:2.2mm}
+        .identity-panel{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center}
+        .card-title{margin:0 0 1.1mm;color:#ad8738;font-size:5.2pt;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+        .holder-name{margin:0 0 .8mm;color:#142b4a;font-size:8pt;font-weight:800;line-height:1.08;overflow-wrap:anywhere;text-transform:uppercase}
+        .id-number{margin:0 0 2mm;color:#235b87;font-size:6.2pt;font-weight:800;letter-spacing:.35px}
+        .details{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 2.5mm;min-width:0;padding-top:1.6mm;border-top:.25mm solid #d8e1eb}
+        .detail{min-width:0;color:#26384b;font-size:5.6pt;line-height:1.15;overflow-wrap:anywhere}
+        .detail strong{display:block;margin-bottom:.4mm;color:#7d8b9b;font-size:4.4pt;letter-spacing:.45px;text-transform:uppercase}
+        .qr-panel{display:flex;flex:0 0 18mm;flex-direction:column;align-items:center;gap:.7mm}
+        .qr-panel img{display:block;width:16.3mm;height:16.3mm;padding:.5mm;border:.25mm solid #dce4ed;background:#fff;image-rendering:pixelated}
+        .qr-caption{color:#66778a;font-size:4.4pt;font-weight:700;letter-spacing:.3px;text-align:center;text-transform:uppercase}
+        .card-footer{position:absolute;right:3.2mm;bottom:2mm;left:3.2mm;display:flex;height:4mm;justify-content:space-between;align-items:flex-end;gap:2mm;padding-top:.9mm;border-top:.25mm solid #d8e1eb;color:#66778a;font-size:4.4pt;line-height:1.1}
+        .card-reference{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .signature{flex:0 0 27mm;text-align:right}
+        .signature strong{display:block;overflow:hidden;color:#26384b;font-size:4.8pt;text-overflow:ellipsis;white-space:nowrap}
+        .print-note{margin:16px auto 0;color:#718096;font-size:11px;text-align:center}
+        @page{size:A4 portrait;margin:12mm}
+        @media print{body{padding:0;background:#fff}.toolbar,.print-note{display:none}.id-card{margin:0 auto;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button type="button" onclick="window.print()">Print ID Card</button>
+        {% if staff_access %}<a href="{% url 'barangay_ids' %}">Back</a>{% else %}<a href="{% url 'resident_barangay_ids' %}">Back</a>{% endif %}
+    </div>
+    <article class="id-card" aria-label="Barangay identification card">
+        <header class="card-top">
+            {% if barangay_settings and barangay_settings.barangay_seal %}
+                <img class="seal" src="{{ barangay_settings.barangay_seal.url }}" alt="Barangay seal">
+            {% else %}
+                <div class="seal-fallback" aria-hidden="true">B</div>
+            {% endif %}
+            <div class="brand-copy">
+                <div class="barangay-name">{{ barangay_settings.barangay_name|default:"Barangay" }}</div>
+                <div class="barangay-location">
+                    {% if barangay_settings.municipality %}{{ barangay_settings.municipality }}{% endif %}{% if barangay_settings.province %}{% if barangay_settings.municipality %} · {% endif %}{{ barangay_settings.province }}{% endif %}
+                </div>
+            </div>
+        </header>
+        <section class="card-body">
+            <div class="identity-panel">
+                <div class="card-title">Barangay Identification Card</div>
+                <div class="holder-name">{{ id_application.resident.first_name }} {{ id_application.resident.middle_name }} {{ id_application.resident.last_name }} {{ id_application.resident.suffix }}</div>
+                <div class="id-number">ID NO. {{ id_application.id_number }}</div>
+                <div class="details">
+                    <div class="detail"><strong>Birth date</strong>{{ id_application.resident.birth_date|date:"M j, Y"|default:"Not recorded" }}</div>
+                    <div class="detail"><strong>Sex</strong>{{ id_application.resident.sex|default:"Not recorded" }}</div>
+                    <div class="detail"><strong>Purok / Address</strong>{{ id_application.resident.sitio_purok|default:id_application.resident.address|default:"Not recorded"|truncatechars:36 }}</div>
+                    <div class="detail"><strong>Valid until</strong>{% if id_application.valid_until %}{{ id_application.valid_until|date:"M j, Y" }}{% else %}No expiry{% endif %}</div>
+                </div>
+            </div>
+            <div class="qr-panel">
+                <img src="{{ qr_code_data_uri }}" alt="QR code to verify this Barangay ID">
+                <span class="qr-caption">Scan to verify</span>
+            </div>
+        </section>
+        <footer class="card-footer">
+            <span class="card-reference">{{ id_application.application_number }} · Official Barangay ID</span>
+            <span class="signature"><strong>{{ barangay_settings.punong_barangay_name|default:"Punong Barangay" }}</strong>Punong Barangay</span>
+        </footer>
+    </article>
+    <p class="print-note">Print at 100% scale on A4 paper, then trim the card. Use the barangay’s approved card stock and policies.</p>
+    <script>window.addEventListener("load", () => window.setTimeout(() => window.print(), 250));</script>
+</body>
+</html>

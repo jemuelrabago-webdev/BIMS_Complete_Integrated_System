@@ -1,0 +1,637 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Barangay Payment Receipt{% endblock %}
+
+{% block content %}
+
+<div class="title-row no-print">
+    <h1>Barangay Payment Receipt</h1>
+
+    <button class="btn" onclick="window.print()">
+        🖨️ Print Receipt
+    </button>
+</div>
+
+<div class="receipt-container">
+
+    <!-- OFFICIAL BARANGAY HEADER -->
+
+    <div class="receipt-header">
+
+    {% if barangay_settings and barangay_settings.barangay_seal %}
+        <img
+            src="{{ barangay_settings.barangay_seal.url }}"
+            alt="{{ barangay_settings.barangay_name }} Seal"
+            class="barangay-seal"
+        >
+    {% endif %}
+
+        <div class="header-text">
+            <p>REPUBLIC OF THE PHILIPPINES</p>
+
+            <p>
+                PROVINCE OF
+                {{ barangay_settings.province|default:"Not configured"|upper }}
+            </p>
+
+            <p>
+                MUNICIPALITY / CITY OF
+                {{ barangay_settings.municipality|default:"Not configured"|upper }}
+            </p>
+
+            <h2>
+                BARANGAY
+                {{ barangay_settings.barangay_name|default:"Not configured"|upper }}
+            </h2>
+
+            <p class="office-title">
+                OFFICE OF THE BARANGAY TREASURER
+            </p>
+        </div>
+
+    </div>
+
+    <div class="gold-divider"></div>
+
+    <!-- RECEIPT TITLE -->
+
+    <div class="receipt-title">
+        <h1>OFFICIAL PAYMENT RECEIPT</h1>
+        <p>Barangay Information Management System</p>
+    </div>
+
+    <!-- RECEIPT DETAILS -->
+
+    <div class="receipt-meta">
+
+        <div class="meta-row">
+            <span>Receipt No.</span>
+            <strong>{{ certificate.receipt_number|default:"Not assigned" }}</strong>
+        </div>
+
+        <div class="meta-row">
+            <span>Payment Date</span>
+            <strong>
+                {{ certificate.payment_received_at|date:"F d, Y h:i A"|default:"Not recorded" }}
+            </strong>
+        </div>
+
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- PAYMENT INFORMATION -->
+
+    <div class="receipt-details">
+
+        <div class="detail-row">
+            <span class="detail-label">Received from:</span>
+            <span class="detail-value">
+                {{ certificate.resident }}
+            </span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">Certificate:</span>
+            <span class="detail-value">
+                {{ certificate.get_certificate_type_display }}
+            </span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">Purpose:</span>
+            <span class="detail-value">
+                {{ certificate.purpose }}
+            </span>
+        </div>
+
+    </div>
+
+    <!-- AMOUNT PAID -->
+
+    <div class="amount-box">
+
+        <p class="amount-label">TOTAL AMOUNT RECEIVED</p>
+
+        <h1 class="amount-value">
+            ₱{{ certificate.fee_amount|floatformat:2 }}
+        </h1>
+
+        <p class="amount-words">
+            Philippine Peso
+        </p>
+
+    </div>
+
+    <!-- PAYMENT RECEIVED BY -->
+
+    <div class="received-by">
+
+        <p>
+            <span class="detail-label">Received by:</span>
+            <strong>
+                {{ certificate.payment_received_by|default:"Not recorded" }}
+            </strong>
+        </p>
+
+    </div>
+
+    <!-- SIGNATURE -->
+
+    <div class="signature-section">
+
+        <div class="signature-block">
+
+            <div class="signature-space"></div>
+
+            <div class="signature-line">
+                <strong>
+                    {{ certificate.payment_received_by|default:"Barangay Treasurer" }}
+                </strong>
+                <p>Barangay Treasurer</p>
+                <small>Authorized Signature</small>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <div class="receipt-footer">
+
+        <div class="footer-line"></div>
+
+        <p>
+            This receipt is system-generated and serves as proof of payment.
+        </p>
+
+        <p class="footer-address">
+            {{ barangay_settings.office_address|default:"Barangay Office Address Not Configured" }}
+
+            {% if barangay_settings.contact_number %}
+                <br>Contact: {{ barangay_settings.contact_number }}
+            {% endif %}
+
+            {% if barangay_settings.official_email %}
+                <br>Email: {{ barangay_settings.official_email }}
+            {% endif %}
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ==============================
+     RECEIPT STYLING
+================================= -->
+
+<style>
+
+    /* GENERAL */
+
+    .receipt-container {
+        max-width: 750px;
+        margin: 25px auto;
+        padding: 40px;
+        background: #ffffff;
+        border: 1px solid #d9dee7;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(20, 43, 74, 0.08);
+        color: #142b4a;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* HEADER */
+
+    .receipt-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .barangay-seal {
+        width: 85px;
+        height: 85px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .header-text {
+        text-align: center;
+        line-height: 1.5;
+    }
+
+    .header-text p {
+        margin: 2px 0;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .header-text h2 {
+        margin: 4px 0;
+        font-size: 20px;
+        font-weight: 800;
+        color: #142b4a;
+        letter-spacing: 1px;
+    }
+
+    .header-text .office-title {
+        font-size: 11px;
+        font-weight: bold;
+        color: #235ca8;
+    }
+
+    /* GOLD DIVIDER */
+
+    .gold-divider {
+        height: 4px;
+        background: #c49a3d;
+        margin: 20px 0;
+        border-radius: 3px;
+    }
+
+    /* RECEIPT TITLE */
+
+    .receipt-title {
+        text-align: center;
+        margin: 25px 0;
+    }
+
+    .receipt-title h1 {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: #142b4a;
+        margin: 0;
+    }
+
+    .receipt-title p {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 6px;
+    }
+
+    /* META INFORMATION */
+
+    .receipt-meta {
+        background: #f4f7fb;
+        border: 1px solid #e2e8f0;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin: 25px 0;
+    }
+
+    .meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin: 8px 0;
+        font-size: 13px;
+    }
+
+    .meta-row span {
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .meta-row strong {
+        color: #142b4a;
+        text-align: right;
+    }
+
+    /* DIVIDER */
+
+    .section-divider {
+        border-top: 1px dashed #cbd5e1;
+        margin: 25px 0;
+    }
+
+    /* DETAILS */
+
+    .receipt-details {
+        margin: 25px 0;
+    }
+
+    .detail-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin: 18px 0;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .detail-label {
+        min-width: 120px;
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    .detail-value {
+        flex: 1;
+        color: #142b4a;
+        font-weight: 600;
+    }
+
+    /* AMOUNT */
+
+    .amount-box {
+        background: #142b4a;
+        color: #ffffff;
+        padding: 25px;
+        margin: 30px 0;
+        text-align: center;
+        border-radius: 10px;
+        border-bottom: 5px solid #c49a3d;
+    }
+
+    .amount-label {
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        color: #e5c779;
+        margin: 0;
+    }
+
+    .amount-value {
+        font-size: 36px;
+        font-weight: 800;
+        margin: 12px 0;
+        color: #ffffff;
+    }
+
+    .amount-words {
+        font-size: 11px;
+        color: #dbe5f2;
+        margin: 0;
+    }
+
+    /* RECEIVED BY */
+
+    .received-by {
+        margin-top: 25px;
+        font-size: 13px;
+    }
+
+    /* SIGNATURE */
+
+    .signature-section {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 45px;
+    }
+
+    .signature-block {
+        width: 250px;
+        text-align: center;
+    }
+
+    .signature-space {
+        height: 55px;
+    }
+
+    .signature-line {
+        border-top: 1px solid #142b4a;
+        padding-top: 10px;
+    }
+
+    .signature-line strong {
+        font-size: 13px;
+        text-transform: uppercase;
+    }
+
+    .signature-line p {
+        margin: 4px 0;
+        font-size: 12px;
+        font-weight: bold;
+        color: #142b4a;
+    }
+
+    .signature-line small {
+        font-size: 10px;
+        color: #64748b;
+    }
+
+    /* FOOTER */
+
+    .receipt-footer {
+        margin-top: 40px;
+        text-align: center;
+        font-size: 10px;
+        color: #64748b;
+        line-height: 1.7;
+    }
+
+    .footer-line {
+        border-top: 1px solid #e2e8f0;
+        margin-bottom: 15px;
+    }
+
+    .footer-address {
+        font-weight: 600;
+        color: #142b4a;
+    }
+
+    /* RESPONSIVE */
+
+    @media screen and (max-width: 600px) {
+
+        .receipt-container {
+            margin: 10px;
+            padding: 20px;
+        }
+
+        .receipt-header {
+            gap: 10px;
+        }
+
+        .barangay-seal {
+            width: 60px;
+            height: 60px;
+        }
+
+        .header-text h2 {
+            font-size: 15px;
+        }
+
+        .header-text p {
+            font-size: 9px;
+        }
+
+        .receipt-title h1 {
+            font-size: 19px;
+        }
+
+        .amount-value {
+            font-size: 28px;
+        }
+
+    }
+
+    /* ==============================
+       PRINT: RECEIPT ONLY
+    ============================== */
+
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    @media print {
+
+        /* HIDE BASE TEMPLATE NAVIGATION */
+
+        nav,
+        header,
+        aside,
+        .navbar,
+        .sidebar,
+        .topbar,
+        .main-header,
+        .main-sidebar,
+        .app-header,
+        .title-row,
+        .breadcrumb,
+        .menu-toggle,
+        footer,
+        .no-print,
+        .print-toolbar {
+            display: none !important;
+            visibility: hidden !important;
+        }
+
+        /* HIDE BUTTONS */
+
+        button,
+        .btn,
+        input[type="button"],
+        input[type="submit"] {
+            display: none !important;
+        }
+
+        /* RESET PAGE */
+
+        html,
+        body {
+            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            height: auto !important;
+            overflow: visible !important;
+        }
+
+        /* REMOVE BASE LAYOUT SPACING */
+
+        .wrapper,
+        .main-wrapper,
+        .main-content,
+        .content,
+        .content-wrapper,
+        .container,
+        .container-fluid,
+        .page-content {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-height: 0 !important;
+            height: auto !important;
+            transform: none !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+        }
+
+        /* RECEIPT */
+
+        .receipt-container {
+            display: block !important;
+            position: relative !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 auto !important;
+            padding: 8mm !important;
+            border: 1px solid #cccccc !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+        }
+
+        /* KEEP RECEIPT CONTENT VISIBLE */
+
+        .receipt-container * {
+            visibility: visible !important;
+        }
+
+        /* PRESERVE HEADER */
+
+        .receipt-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        .header-text {
+            text-align: center !important;
+        }
+
+        /* PRESERVE AMOUNT BOX COLOR */
+
+        .amount-box {
+            background: #142b4a !important;
+            color: #ffffff !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .amount-value {
+            color: #ffffff !important;
+        }
+
+        /* PRESERVE GOLD */
+
+        .gold-divider {
+            background: #c49a3d !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* AVOID BREAKING RECEIPT SECTIONS */
+
+        .receipt-header,
+        .receipt-title,
+        .receipt-meta,
+        .receipt-details,
+        .amount-box,
+        .signature-section,
+        .receipt-footer {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        /* PRINT COLORS */
+
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+    }
+
+</style>
+
+<script>
+    window.addEventListener("load", function () {
+        window.print();
+    }, { once: true });
+</script>
+
+{% endblock %}

@@ -1,0 +1,370 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Summons - {{ case.case_number }}</title>
+    <style>
+        :root {
+            --navy: #142b4a;
+            --ink: #202b38;
+            --muted: #64748b;
+            --line: #cbd5e1;
+            --gold: #b88a2b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #eef2f7;
+            color: var(--ink);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .screen-toolbar {
+            max-width: 900px;
+            margin: 0 auto 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .screen-toolbar a, .screen-toolbar button, .selector-card button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 16px;
+            background: var(--navy);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .screen-toolbar .secondary {
+            color: var(--navy);
+            background: white;
+            border: 1px solid #d7e0ea;
+        }
+        .selector-card {
+            max-width: 760px;
+            margin: 48px auto;
+            padding: 30px;
+            background: white;
+            border: 1px solid #dce4ee;
+            border-radius: 16px;
+            box-shadow: 0 10px 34px rgba(20,43,74,.08);
+        }
+        .selector-card h1 { margin: 0 0 8px; color: var(--navy); font-size: 25px; }
+        .selector-card p { color: var(--muted); line-height: 1.6; }
+        .case-reference {
+            background: #f4f7fb;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 13px 15px;
+            margin: 18px 0 22px;
+            font-size: 13px;
+        }
+        .field { margin: 18px 0; }
+        .field label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; color: #334155; }
+        .field select {
+            width: 100%; min-height: 46px; padding: 10px 12px;
+            border: 1px solid #cbd5e1; border-radius: 8px;
+            background: #fff; color: #1e293b; font-size: 14px;
+        }
+        .help { font-size: 12px; color: var(--muted); margin-top: 6px; }
+        .error {
+            padding: 12px 14px; border: 1px solid #fecaca;
+            background: #fff1f2; color: #991b1b; border-radius: 8px;
+        }
+        .empty-state {
+            padding: 16px; background: #fff8e8; color: #79571a;
+            border: 1px solid #f0dfb5; border-radius: 9px; line-height: 1.6;
+        }
+        .document-page {
+            width: 210mm;
+            min-height: 267mm;
+            margin: 0 auto 22px;
+            padding: 0;
+            background: white;
+            box-shadow: 0 6px 26px rgba(15,23,42,.12);
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.45;
+        }
+        .document-inner { padding: 13mm 17mm 12mm; }
+        .official-header {
+            position: relative;
+            text-align: center;
+            padding: 0 28mm 10px;
+            border-bottom: 3px double #1f2937;
+            margin-bottom: 15px;
+        }
+        .official-header img {
+            position: absolute; left: 0; top: 2px;
+            width: 24mm; height: 24mm; object-fit: contain;
+        }
+        .republic { font-size: 10pt; }
+        .province, .municipality, .barangay { font-weight: bold; text-transform: uppercase; }
+        .barangay { font-size: 15pt; letter-spacing: .4px; margin-top: 2px; }
+        .office { font-size: 10pt; font-weight: bold; margin-top: 5px; letter-spacing: .5px; }
+        .form-number { text-align: right; font-size: 9pt; color: #475569; margin: 0 0 8px; }
+        .parties-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+            margin: 12px 0 14px;
+        }
+        .party-block { min-height: 53px; }
+        .party-label { font-size: 9pt; font-weight: bold; text-transform: uppercase; color: #475569; }
+        .party-name { font-weight: bold; margin-top: 3px; }
+        .case-line { border-bottom: 1px solid #64748b; padding: 6px 0; }
+        .summons-title {
+            text-align: center; font-size: 18pt; letter-spacing: 2px;
+            font-weight: bold; margin: 16px 0;
+        }
+        .to-block { margin: 14px 0 12px; }
+        .to-block strong { display: block; margin-bottom: 3px; }
+        .respondent-name { font-size: 14pt; font-weight: bold; text-transform: uppercase; }
+        .respondent-address { font-size: 10pt; }
+        .summons-body { text-align: justify; line-height: 1.75; margin-top: 16px; }
+        .hearing-details {
+            border: 1px solid #64748b; padding: 9px 12px; margin: 14px 0;
+            line-height: 1.65;
+        }
+        .warning-text { margin-top: 13px; text-align: justify; }
+        .fail-not { font-weight: bold; text-transform: uppercase; text-align: center; margin: 18px 0; letter-spacing: .4px; }
+        .issued-line { margin-top: 20px; }
+        .signature-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 26px;
+            margin-top: 39px; page-break-inside: avoid;
+        }
+        .signature { text-align: center; }
+        .signature .line { border-top: 1px solid #222; padding-top: 5px; margin-top: 29px; }
+        .signature strong { display: block; text-transform: uppercase; }
+        .doc-footer {
+            border-top: 1px solid #a3a3a3; padding-top: 6px; margin-top: 24px;
+            font-size: 8.5pt; text-align: center; color: #475569;
+        }
+        .return-title { text-align: center; text-transform: uppercase; font-size: 16pt; font-weight: bold; margin: 12px 0 20px; }
+        .return-intro { line-height: 1.8; text-align: justify; }
+        .service-options { margin: 13px 0 18px; }
+        .service-option { display: flex; align-items: flex-start; gap: 9px; margin: 10px 0; line-height: 1.55; }
+        .box-check { display: inline-block; width: 13px; height: 13px; border: 1px solid #222; flex: 0 0 13px; margin-top: 4px; }
+        .blank-line { display: inline-block; min-width: 75mm; border-bottom: 1px solid #222; height: 18px; vertical-align: bottom; }
+        .return-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 52px; }
+        .return-signatures .signature .line { margin-top: 35px; }
+        .recipient-ack { margin-top: 37px; border-top: 1px solid #94a3b8; padding-top: 13px; }
+        .ack-line { display: inline-block; width: 67mm; border-bottom: 1px solid #222; margin: 0 9px; height: 18px; vertical-align: bottom; }
+        .no-print { }
+        @media (max-width: 760px) {
+            body { padding: 12px; }
+            .selector-card { margin: 20px auto; padding: 22px 17px; }
+            .document-page { width: 100%; min-height: 0; }
+            .document-inner { padding: 22px; }
+            .official-header { padding: 0 0 10px 75px; min-height: 78px; }
+            .official-header img { width: 62px; height: 62px; }
+        }
+        @page { size: A4 portrait; margin: 15mm; }
+        @media print {
+            body { background: #fff; padding: 0; margin: 0; }
+            .no-print { display: none !important; }
+            .document-page {
+                width: auto; min-height: 267mm; margin: 0; box-shadow: none;
+                break-after: page; page-break-after: always;
+            }
+            .document-page:last-child { break-after: auto; page-break-after: auto; }
+            .document-inner { padding: 0; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+{% if not is_preview %}
+    <div class="selector-card">
+        <div class="no-print">
+            <a href="{% url 'case_detail' case.pk %}" style="color:#214a78;text-decoration:none;font-weight:700;">← Back to Case Details</a>
+        </div>
+        <h1>Prepare Official Barangay Summons</h1>
+        <p>Select a respondent and future hearing to create a summons record. You can then track the service attempt and officer's return.</p>
+        <div class="case-reference">
+            <strong>Case No.:</strong> {{ case.case_number }}<br>
+            <strong>Nature of Complaint:</strong> {{ case.case_type }}
+        </div>
+        {% if error_message %}<div class="error">{{ error_message }}</div>{% endif %}
+
+        {% if respondents and hearings %}
+            <form method="post" action="{% url 'case_summons' case.pk %}">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="id_respondent">{{ prepare_form.respondent.label }} *</label>
+                    {{ prepare_form.respondent }}
+                    {{ prepare_form.respondent.errors }}
+                    <div class="help">Prepare a separate summons for each respondent.</div>
+                </div>
+                <div class="field">
+                    <label for="id_hearing">{{ prepare_form.hearing.label }} *</label>
+                    {{ prepare_form.hearing }}
+                    {{ prepare_form.hearing.errors }}
+                </div>
+                <button type="submit">Continue to Summons Preview</button>
+            </form>
+        {% else %}
+            {% if not respondents %}
+                <div class="empty-state">No respondent has been registered for this case. Add a respondent under Case Parties before preparing a summons.</div>
+            {% endif %}
+            {% if not hearings %}
+                <div class="empty-state" style="margin-top:12px;">This case has no future hearing with Scheduled status. Schedule a hearing first, then return here to prepare the summons.</div>
+                <p><a href="{% url 'case_hearing_create' case.pk %}" style="color:#214a78;font-weight:700;">Schedule a Hearing →</a></p>
+            {% endif %}
+        {% endif %}
+    </div>
+{% else %}
+    <div class="screen-toolbar no-print">
+        <a class="secondary" href="{% url 'case_summons' case.pk %}">← Change Respondent / Hearing</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="secondary" href="{% url 'case_detail' case.pk %}">Back to Case</a>
+            <a class="secondary" href="{% url 'case_summons_service_update' summons_record.pk %}">Record Service / Return</a>
+            <button type="button" onclick="window.print()">🖨 Print Summons</button>
+        </div>
+    </div>
+
+    <!-- PAGE 1: SUMMONS -->
+    <section class="document-page">
+        <div class="document-inner">
+            <div class="form-number">KATARUNGANG PAMBARANGAY · KP FORM NO. 9</div>
+            <header class="official-header">
+                <img src="{% static 'core/images/lindongan_seal.png' %}" alt="Official Seal of Barangay Lindongan">
+                <div class="republic">REPUBLIC OF THE PHILIPPINES</div>
+                <div class="province">PROVINCE OF LANAO DEL NORTE</div>
+                <div class="municipality">MUNICIPALITY OF BAROY</div>
+                <div class="barangay">BARANGAY LINDONGAN</div>
+                <div class="office">OFFICE OF THE LUPONG TAGAPAMAYAPA</div>
+            </header>
+
+            <div class="parties-grid">
+                <div class="party-block">
+                    <div class="party-label">Complainant/s</div>
+                    {% for person in complainants %}
+                        <div class="party-name">{{ person.full_name }}</div>
+                    {% empty %}
+                        <div>—</div>
+                    {% endfor %}
+                </div>
+                <div class="party-block">
+                    <div class="party-label">Barangay Case No.</div>
+                    <div class="party-name">{{ case.case_number }}</div>
+                    <div class="party-label" style="margin-top:7px;">For / Nature of Complaint</div>
+                    <div class="party-name">{{ case.case_type }}</div>
+                </div>
+            </div>
+            <div class="case-line"><strong>— against —</strong></div>
+            <div class="party-block" style="margin-top:8px;">
+                <div class="party-label">Respondent/s</div>
+                <div class="party-name">{{ respondent.full_name }}</div>
+            </div>
+
+            <h1 class="summons-title">S U M M O N S</h1>
+
+            <div class="to-block">
+                <strong>TO:</strong>
+                <div class="respondent-name">{{ respondent.full_name }}</div>
+                <div class="respondent-address">{{ respondent.address|default:"Address not recorded" }}</div>
+            </div>
+
+            <div class="summons-body">
+                You are hereby summoned to appear <strong>in person, together with your witnesses</strong>, before the
+                <strong>Lupon Chairman / Pangkat Chairman</strong> on the date, time, and place stated below, to answer the complaint
+                filed against you in connection with the above-captioned barangay case for mediation/conciliation of the dispute.
+            </div>
+
+            <div class="hearing-details">
+                <strong>APPEARANCE DETAILS</strong><br>
+                <strong>Proceeding:</strong> {{ hearing.get_hearing_type_display }}<br>
+                <strong>Date:</strong> {{ hearing.scheduled_at|date:"F d, Y" }}<br>
+                <strong>Time:</strong> {{ hearing.scheduled_at|date:"h:i A" }}<br>
+                <strong>Place:</strong> {{ hearing.location|default:"As directed by the Barangay Office" }}
+            </div>
+
+            <div class="summons-body">
+                A copy of the complaint should be attached to this summons before service. Please bring this summons and any
+                documents or records relevant to the matter.
+            </div>
+
+            <div class="warning-text">
+                You are hereby warned that if you refuse or wilfully fail to appear in obedience to this summons, you may be
+                barred from filing any counterclaim arising from said complaint.
+            </div>
+
+            <div class="fail-not">Please give this summons your immediate and appropriate attention.</div>
+
+            <div class="issued-line">Issued this {{ issued_on|date:"jS" }} day of {{ issued_on|date:"F Y" }} at Barangay Lindongan, Baroy, Lanao del Norte.</div>
+
+            <div class="signature-row">
+                <div class="signature">
+                    <div class="line"><strong>HON. __________________________</strong>Lupon Chairman / Punong Barangay</div>
+                </div>
+                <div class="signature">
+                    <div class="line"><strong>______________________________</strong>Lupon Secretary</div>
+                </div>
+            </div>
+            <div class="doc-footer">Barangay Case No. {{ case.case_number }} · Official Barangay Case Management Record</div>
+        </div>
+    </section>
+
+    <!-- PAGE 2: OFFICER'S RETURN -->
+    <section class="document-page">
+        <div class="document-inner">
+            <div class="form-number">KATARUNGANG PAMBARANGAY · KP FORM NO. 9</div>
+            <header class="official-header">
+                <img src="{% static 'core/images/lindongan_seal.png' %}" alt="Official Seal of Barangay Lindongan">
+                <div class="republic">REPUBLIC OF THE PHILIPPINES</div>
+                <div class="province">PROVINCE OF LANAO DEL NORTE</div>
+                <div class="municipality">MUNICIPALITY OF BAROY</div>
+                <div class="barangay">BARANGAY LINDONGAN</div>
+                <div class="office">OFFICE OF THE LUPONG TAGAPAMAYAPA</div>
+            </header>
+
+            <div class="return-title">Officer's Return</div>
+            <div class="return-intro">
+                I served this summons upon respondent <strong>{{ respondent.full_name }}</strong> in Barangay Case No.
+                <strong>{{ case.case_number }}</strong> on the ______ day of ______________________, 20____, at ____________.
+            </div>
+
+            <div class="service-options">
+                <div class="service-option"><span class="box-check"></span><span>By handing the summons to the respondent personally.</span></div>
+                <div class="service-option"><span class="box-check"></span><span>By handing the summons to the respondent, who refused to receive it.</span></div>
+                <div class="service-option"><span class="box-check"></span><span>By leaving the summons at the respondent's dwelling with a person of suitable age and discretion residing therein:</span></div>
+                <div style="margin: 6px 0 13px 22px;">Name: <span class="blank-line"></span></div>
+                <div class="service-option"><span class="box-check"></span><span>By leaving the summons at the respondent's office or place of business with a competent person in charge thereof:</span></div>
+                <div style="margin: 6px 0 13px 22px;">Name / Position: <span class="blank-line"></span></div>
+            </div>
+
+            <div style="margin-top:20px;line-height:2;">
+                Other details / remarks:<br>
+                <div class="blank-line" style="width:100%;"></div><br>
+                <div class="blank-line" style="width:100%;"></div>
+            </div>
+
+            <div class="return-signatures">
+                <div class="signature"><div class="line"><strong>______________________________</strong>Serving Officer</div></div>
+                <div class="signature"><div class="line"><strong>______________________________</strong>Date / Time</div></div>
+            </div>
+
+            <div class="recipient-ack">
+                <strong>RECEIVED BY RESPONDENT / REPRESENTATIVE</strong><br><br>
+                Signature: <span class="ack-line"></span>
+                Date: <span class="ack-line" style="width:35mm;"></span><br><br>
+                Printed Name: <span class="ack-line"></span>
+                Relationship (if representative): <span class="ack-line" style="width:42mm;"></span>
+            </div>
+            <div class="doc-footer">Barangay Case No. {{ case.case_number }} · Keep the accomplished Officer's Return with the official case records.</div>
+        </div>
+    </section>
+{% endif %}
+<script>
+    window.addEventListener("load", function () {
+        window.print();
+    }, { once: true });
+</script>
+</body>
+</html>

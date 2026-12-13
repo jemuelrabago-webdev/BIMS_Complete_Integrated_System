@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements{% endblock %}
+
+{% block content %}
+<style>
+.ann-admin{max-width:1440px;margin:auto;padding:clamp(14px,2.2vw,28px);color:#25364a}
+.ann-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.ann-head h1{margin:0;color:#142b4a;font-size:clamp(1.5rem,2.6vw,2rem);font-weight:850}
+.ann-head p{margin:7px 0 0;color:#718198}
+.ann-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #d8e2ee;border-radius:9px;background:#fff;color:#183653;text-decoration:none;font-weight:750;font-size:.84rem;cursor:pointer}
+.ann-btn.primary{background:#142b4a;color:#fff;border-color:#142b4a}.ann-btn.gold{background:#c99a2e;color:#fff;border-color:#c99a2e}.ann-btn.danger{background:#fff5f4;color:#9e3c34;border-color:#f1d5d2}.ann-btn.small{min-height:32px;padding:6px 9px;font-size:.75rem}
+.ann-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.ann-stat,.ann-panel{background:#fff;border:1px solid #e1e8f0;border-radius:13px;box-shadow:0 5px 18px rgba(20,43,74,.045)}
+.ann-stat{padding:15px 17px}.ann-stat span{display:block;color:#718198;font-size:.74rem;font-weight:750}.ann-stat strong{display:block;color:#142b4a;font-size:1.55rem;margin-top:5px}
+.ann-panel{overflow:hidden}.ann-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 19px;border-bottom:1px solid #e7edf3}.ann-panel-head h2{margin:0;color:#183653;font-size:1rem;font-weight:800}
+.ann-filters{display:grid;grid-template-columns:minmax(180px,1fr) 190px 190px auto;gap:10px;padding:14px 18px;border-bottom:1px solid #edf1f5;background:#fbfcfe}
+.ann-filters input,.ann-filters select,.ann-review-note{width:100%;min-height:39px;padding:8px 10px;border:1px solid #d7e0ea;border-radius:8px;background:#fff;color:#25364a;font:inherit;font-size:.82rem}
+.ann-table-wrap{overflow-x:auto}.ann-table{width:100%;border-collapse:collapse;min-width:900px}.ann-table th{padding:11px 14px;background:#f3f6fa;color:#65778c;text-align:left;text-transform:uppercase;letter-spacing:.05em;font-size:.68rem}.ann-table td{padding:14px;border-top:1px solid #edf1f5;vertical-align:top;font-size:.82rem}.ann-title{color:#183653;font-weight:800}.ann-sub{display:block;margin-top:5px;color:#75859a;font-size:.74rem;line-height:1.45}.ann-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.ann-badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;background:#eef2f6;color:#56677b;font-size:.68rem;font-weight:800}.ann-badge.urgent{background:#fff0ed;color:#a13e32}.ann-badge.important{background:#fff6df;color:#8c6717}.ann-badge.published{background:#e8f6ed;color:#26734c}.ann-badge.review{background:#fff2d9;color:#8b6414}.ann-badge.changes{background:#fff0ed;color:#a13e32}.ann-badge.scheduled{background:#eaf2ff;color:#315f98}
+.ann-row-actions{display:grid;gap:8px;min-width:145px}.ann-review-form{display:grid;gap:7px;padding:9px;border:1px solid #e5eaf0;border-radius:9px;background:#fafbfd}.ann-review-note{min-height:70px;resize:vertical;font-size:.74rem}.ann-empty{padding:24px 20px;text-align:center;color:#75859a}.ann-empty strong{display:block;color:#29425d;margin-bottom:5px}.ann-pagination{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:#718198;font-size:.78rem}
+@media(max-width:900px){.ann-stats{grid-template-columns:repeat(2,1fr)}.ann-filters{grid-template-columns:1fr 1fr}.ann-filters input{grid-column:1/-1}}
+@media(max-width:560px){.ann-head{flex-direction:column}.ann-head .ann-btn{width:100%}.ann-stats{gap:8px}.ann-stat{padding:12px}.ann-filters{grid-template-columns:1fr}.ann-filters input{grid-column:auto}}
+</style>
+
+<main class="ann-admin">
+    <header class="ann-head">
+        <div>
+            <h1>Community Announcements</h1>
+            <p>Prepare, review, schedule, and manage public barangay notices.</p>
+        </div>
+        {% if can_manage_announcements %}<a class="ann-btn primary" href="{% url 'announcement_create' %}"><span aria-hidden="true"></span> Create announcement</a>{% endif %}
+    </header>
+
+    <section class="ann-stats" aria-label="Announcement summary">
+        <article class="ann-stat"><span>Needs review</span><strong>{{ pending_count }}</strong></article>
+        <article class="ann-stat"><span>Drafts / changes</span><strong>{{ draft_count }}</strong></article>
+        <article class="ann-stat"><span>Live now</span><strong>{{ live_count }}</strong></article>
+        <article class="ann-stat"><span>Scheduled</span><strong>{{ scheduled_count }}</strong></article>
+    </section>
+
+    <section class="ann-panel">
+        <div class="ann-panel-head"><h2>Announcement register</h2><span class="ann-badge">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</span></div>
+        <form class="ann-filters" method="get">
+            <input type="search" name="q" value="{{ search }}" placeholder="Search titles or messages" aria-label="Search announcements">
+            <select name="status" aria-label="Filter by status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <select name="category" aria-label="Filter by category"><option value="">All categories</option>{% for value,label in category_choices %}<option value="{{ value }}" {% if category_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <button class="ann-btn" type="submit">Filter</button>
+        </form>
+
+        <div class="ann-table-wrap">
+            <table class="ann-table">
+                <thead><tr><th>Announcement</th><th>Publication</th><th>Prepared / approved</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>
+                            <span class="ann-title">{{ item.title }}</span>
+                            <span class="ann-sub">{{ item.get_category_display }} · {{ item.body|truncatewords:24 }}</span>
+                            <span class="ann-badges">
+                                <span class="ann-badge {% if item.priority == 'URGENT' %}urgent{% elif item.priority == 'IMPORTANT' %}important{% endif %}">{{ item.get_priority_display }}</span>
+                                {% if item.is_pinned %}<span class="ann-badge">📌 Pinned</span>{% endif %}
+                                <span class="ann-badge {% if item.effective_status == 'Published' %}published{% elif item.effective_status == 'For review' %}review{% elif item.effective_status == 'Changes requested' %}changes{% elif item.effective_status == 'Scheduled' %}scheduled{% endif %}">{{ item.effective_status }}</span>
+                            </span>
+                            {% if item.review_note %}<span class="ann-sub"><strong>Reviewer note:</strong> {{ item.review_note }}</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if item.publish_from %}<span class="ann-sub">Starts {{ item.publish_from|date:"M d, Y · g:i A" }}</span>{% else %}<span class="ann-sub">Starts after approval</span>{% endif %}
+                            {% if item.publish_until %}<span class="ann-sub">Hides {{ item.publish_until|date:"M d, Y · g:i A" }}</span>{% else %}<span class="ann-sub">No end date</span>{% endif %}
+                        </td>
+                        <td>
+                            <span class="ann-sub">Prepared by {{ item.created_by|default:"—" }}</span>
+                            {% if item.approved_by %}<span class="ann-sub">Reviewed by {{ item.approved_by }}</span>{% endif %}
+                        </td>
+                        <td>
+                            <div class="ann-row-actions">
+                                <a class="ann-btn small" href="{% url 'announcement_preview' item.pk %}">Preview</a>
+                                {% if can_manage_announcements %}<a class="ann-btn small" href="{% url 'announcement_edit' item.pk %}">Edit</a>{% endif %}
+                                {% if item.can_review %}
+                                    <form class="ann-review-form" method="post" action="{% url 'announcement_review' item.pk %}">{% csrf_token %}<button class="ann-btn primary small" type="submit" name="decision" value="approve">Approve</button></form>
+                                    <form class="ann-review-form" method="post" action="{% url 'announcement_review' item.pk %}">{% csrf_token %}<input type="hidden" name="decision" value="changes"><label class="ann-sub" for="review-note-{{ item.pk }}">Request changes</label><textarea class="ann-review-note" id="review-note-{{ item.pk }}" name="review_note" placeholder="Explain what needs correction" required></textarea><button class="ann-btn small" type="submit">Send back</button></form>
+                                {% elif item.workflow_status == 'FOR_REVIEW' %}<span class="ann-sub">Awaiting independent review</span>{% endif %}
+                                {% if can_manage_announcements and item.workflow_status != 'ARCHIVED' %}<form method="post" action="{% url 'announcement_archive' item.pk %}" onsubmit="return confirm('Archive this announcement and hide it from the public portal?');">{% csrf_token %}<button class="ann-btn danger small" type="submit">Archive</button></form>{% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="ann-empty"><strong>No announcements found</strong>Create a draft, submit one for approval, or adjust your filters.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="ann-pagination" aria-label="Announcement pages">
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                <span>{% if page_obj.has_previous %}<a href="?status={{ status_filter }}&category={{ category_filter }}&q={{ search|urlencode }}&page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %} {% if page_obj.has_next %}<a href="?status={{ status_filter }}&category={{ category_filter }}&q={{ search|urlencode }}&page={{ page_obj.next_page_number }}">Next →</a>{% endif %}</span>
+            </nav>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

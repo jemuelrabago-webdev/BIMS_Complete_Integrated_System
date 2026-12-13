@@ -1,0 +1,1283 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {{ barangay_settings.barangay_name|default:"BIMS" }} | Resident Registration
+{% endblock %}
+
+{% block public_content %}
+
+<style>
+    /* Registration card layout */
+    .register-card {
+        height: 82vh;
+        max-height: 850px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .register-header {
+        flex-shrink: 0;
+        padding: 30px 35px 15px;
+        background: #f4f8fc;
+        position: relative;
+        z-index: 5;
+    }
+
+    .register-fields-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0 35px 30px;
+        scrollbar-width: thin;
+        scrollbar-color: #b7cce3 transparent;
+    }
+
+    .register-fields-scroll::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .register-fields-scroll::-webkit-scrollbar-thumb {
+        background: #b7cce3;
+        border-radius: 10px;
+    }
+
+    @media (max-width: 768px) {
+        .register-card {
+            height: 85vh;
+            max-height: none;
+        }
+
+        .register-header {
+            padding: 22px 20px 12px;
+        }
+
+        .register-fields-scroll {
+            padding: 0 20px 25px;
+        }
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+    }
+
+    /* =========================================
+       MAIN REGISTRATION PAGE
+    ========================================= */
+
+    .bims-register-page {
+        height: 100vh;
+        height: 100dvh;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 25px 5%;
+
+        background:
+            linear-gradient(
+                90deg,
+                rgba(3, 30, 69, .84),
+                rgba(5, 46, 95, .48),
+                rgba(9, 71, 125, .25)
+            ),
+            {% if barangay_settings and barangay_settings.registration_background %}
+                url("{{ barangay_settings.registration_background.url }}")
+            {% else %}
+                url("{% static 'core/images/lindongan_login_bg.png' %}")
+            {% endif %};
+
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+
+        font-family: "Segoe UI", Arial, sans-serif;
+
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        z-index: 100;
+    }
+
+    .bims-register-page::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+
+        background: linear-gradient(
+            135deg,
+            rgba(3, 29, 65, .30),
+            transparent 55%,
+            rgba(4, 37, 79, .18)
+        );
+
+        pointer-events: none;
+    }
+
+    /* =========================================
+       MAIN CONTENT CONTAINER
+    ========================================= */
+
+    .bims-register-container {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        max-width: 1250px;
+
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 520px;
+
+        align-items: center;
+        gap: 65px;
+
+        position: relative;
+        z-index: 1;
+    }
+
+    /* =========================================
+       LEFT BRANDING
+    ========================================= */
+
+    .bims-brand-panel {
+        color: #ffffff;
+        text-align: center;
+        padding: 15px;
+    }
+
+    .bims-seal {
+        width: 145px;
+        height: 145px;
+        object-fit: contain;
+        margin: 0 auto 18px;
+        display: block;
+        filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .3));
+    }
+
+    .bims-republic {
+        font-size: 20px;
+        margin: 0 0 5px;
+        font-weight: 400;
+        letter-spacing: .5px;
+    }
+
+    .bims-barangay-name {
+        font-size: clamp(27px, 3vw, 43px);
+        font-weight: 800;
+        color: white;
+        letter-spacing: 1px;
+        margin: 0;
+        text-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+    }
+
+    .bims-location {
+        font-size: 17px;
+        letter-spacing: 5px;
+        font-weight: 600;
+        margin: 8px 0 20px;
+    }
+
+    .bims-gold-line {
+        height: 2px;
+        width: 90%;
+        max-width: 520px;
+        margin: 0 auto 22px;
+
+        background: linear-gradient(
+            90deg,
+            transparent,
+            #dcae35,
+            #ffe28a,
+            #dcae35,
+            transparent
+        );
+    }
+
+    .bims-system-name {
+        font-size: 24px;
+        font-weight: 500;
+        margin: 0 0 24px;
+    }
+
+    .bims-motto {
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-size: 23px;
+        line-height: 1.5;
+        margin: 0 auto;
+        max-width: 500px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+    }
+
+    .bims-values {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 45px auto 0;
+        max-width: 600px;
+    }
+
+    .bims-value {
+        padding: 5px 12px;
+        border-right: 1px solid rgba(255, 255, 255, .35);
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    .bims-value:last-child {
+        border-right: none;
+    }
+
+    .bims-value-icon {
+        display: block;
+        font-size: 27px;
+        margin-bottom: 10px;
+    }
+
+    /* =========================================
+       RIGHT REGISTRATION CARD
+    ========================================= */
+
+    .bims-register-card {
+        width: 100%;
+        max-width: 520px;
+        height: 82vh;
+        height: 82dvh;
+        max-height: 850px;
+        margin: 0 auto;
+        padding: 0;
+
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+
+        background: rgba(255, 255, 255, .95);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+
+        border: 1px solid rgba(255, 255, 255, .65);
+        border-radius: 23px;
+
+        box-shadow: 0 25px 65px rgba(0, 20, 55, .28);
+        overscroll-behavior: contain;
+    }
+
+    .bims-register-header {
+        flex-shrink: 0;
+        padding: 30px 32px 5px;
+        background: rgba(255, 255, 255, .98);
+        position: relative;
+        z-index: 5;
+    }
+
+    .bims-register-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0 32px 30px;
+
+        scrollbar-width: thin;
+        scrollbar-color: #b8cce3 transparent;
+        overscroll-behavior: contain;
+    }
+
+    .bims-register-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .bims-register-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .bims-register-scroll::-webkit-scrollbar-thumb {
+        background: #b8cce3;
+        border-radius: 10px;
+    }
+
+    .bims-register-scroll::-webkit-scrollbar-thumb:hover {
+        background: #7899bf;
+    }
+
+    /* =========================================
+       HEADINGS
+    ========================================= */
+
+    .bims-register-heading {
+        color: #0a3263;
+        font-size: 32px;
+        font-weight: 750;
+        margin: 0 0 8px;
+        letter-spacing: -.5px;
+    }
+
+    .bims-register-subtitle {
+        color: #63758f;
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0 0 25px;
+    }
+
+    /* =========================================
+       DJANGO MESSAGES
+    ========================================= */
+
+    .bims-register-message {
+        padding: 12px 15px;
+        margin: 12px 0;
+        background: #e8f4ff;
+        color: #164675;
+        border: 1px solid #c9e2fa;
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .bims-register-error {
+        background: #fff0f0;
+        color: #a12626;
+        padding: 11px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin: 8px 0;
+    }
+
+    /* =========================================
+       REGISTRATION SECTION HEADINGS
+    ========================================= */
+
+    .bims-register-section-title {
+        color: #0a3970;
+        font-size: 17px;
+        font-weight: 750;
+        margin: 25px 0 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #dce7f5;
+        letter-spacing: .3px;
+    }
+
+    .bims-register-section-title:first-of-type {
+        margin-top: 10px;
+    }
+
+    .register-progress {
+        margin: 4px 0 22px;
+    }
+
+    .register-progress-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 9px;
+        color: #5f7189;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .register-progress-track {
+        height: 6px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e5edf6;
+    }
+
+    .register-progress-bar {
+        width: 33.333%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #124b88, #2876ba);
+        transition: width .2s ease;
+    }
+
+    .register-step-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .register-step-nav button {
+        min-height: 48px;
+        padding: 0 20px;
+        border: 1px solid #cbd9e8;
+        border-radius: 10px;
+        background: #fff;
+        color: #164675;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .register-step-nav button:hover {
+        background: #f2f7fc;
+    }
+
+    .register-step-nav .register-next {
+        margin-left: auto;
+        border-color: #104780;
+        background: #104780;
+        color: #fff;
+    }
+
+    .register-step-nav .register-next:hover {
+        background: #0a3970;
+    }
+
+    .register-step-nav button:focus-visible {
+        outline: 3px solid #9ec9f2;
+        outline-offset: 2px;
+    }
+
+    /* Conditional registration fields */
+
+    #spouse-section,
+    #other-occupation-container {
+        display: none;
+    }
+
+    /* =========================================
+       CHECKBOXES / RADIO BUTTONS
+    ========================================= */
+
+    .bims-register-field input[type="checkbox"],
+    .bims-register-field input[type="radio"] {
+        width: auto;
+        min-height: auto;
+        accent-color: #124b88;
+        box-shadow: none;
+        cursor: pointer;
+    }
+
+    /* =========================================
+       REGISTRATION NOTICE
+    ========================================= */
+
+    .bims-register-notice {
+        padding: 14px 16px;
+        background: #eef6ff;
+        border: 1px solid #d4e7fa;
+        border-radius: 10px;
+        color: #365779;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 22px 0;
+    }
+
+    .bims-register-notice strong {
+        color: #12477e;
+    }
+
+    /* =========================================
+       SUBMIT BUTTON
+    ========================================= */
+
+    .bims-register-submit {
+        width: 100%;
+        min-height: 56px;
+        border: none;
+        border-radius: 12px;
+
+        background: linear-gradient(
+            135deg,
+            #104780,
+            #0a3970
+        );
+
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        cursor: pointer;
+
+        box-shadow: 0 8px 18px rgba(13, 63, 117, .18);
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .bims-register-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(13, 63, 117, .28);
+
+        background: linear-gradient(
+            135deg,
+            #165894,
+            #0b4381
+        );
+    }
+
+    .bims-register-submit:active {
+        transform: translateY(0);
+    }
+
+    /* =========================================
+       LOGIN LINK
+    ========================================= */
+
+    .bims-register-login {
+        text-align: center;
+        margin-top: 23px;
+        color: #667991;
+        font-size: 13px;
+    }
+
+    .bims-register-login a {
+        color: #0873d1;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .bims-register-login a:hover {
+        text-decoration: underline;
+    }
+
+    /* =========================================
+       SECURE FOOTER
+    ========================================= */
+
+    .bims-secure-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 25px;
+        color: #526987;
+        font-size: 12px;
+    }
+
+    .bims-secure-divider {
+        flex: 1;
+        height: 1px;
+        background: #d0dceb;
+    }
+
+    /* =========================================
+       BOTTOM LOCATION
+    ========================================= */
+
+    .bims-bottom-location {
+        position: absolute;
+        left: 5%;
+        bottom: 20px;
+        color: rgba(255, 255, 255, .85);
+        font-size: 12px;
+        z-index: 2;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+    }
+
+    /* =========================================
+       TABLET / SMALL LAPTOP
+    ========================================= */
+
+    @media (max-width: 1050px) {
+        .bims-register-container {
+            grid-template-columns: minmax(0, 1fr) 450px;
+            gap: 30px;
+        }
+
+        .bims-register-card {
+            padding: 0;
+        }
+
+        .bims-register-header {
+            padding: 30px 27px 5px;
+        }
+
+        .bims-register-scroll {
+            padding: 0 27px 25px;
+        }
+
+        .bims-values {
+            margin-top: 30px;
+        }
+
+        .bims-system-name {
+            font-size: 21px;
+        }
+    }
+
+    /* =========================================
+       MOBILE RESPONSIVE
+    ========================================= */
+
+    @media (max-width: 800px) {
+        .bims-register-page {
+            height: 100vh;
+            height: 100dvh;
+            padding: 15px 18px;
+            overflow: hidden;
+            background-attachment: scroll;
+        }
+
+        .bims-register-container {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 15px;
+            max-width: 500px;
+        }
+
+        .bims-brand-panel {
+            padding: 5px;
+        }
+
+        .bims-seal {
+            width: 75px;
+            height: 75px;
+            margin-bottom: 8px;
+        }
+
+        .bims-republic {
+            font-size: 13px;
+        }
+
+        .bims-barangay-name {
+            font-size: 25px;
+        }
+
+        .bims-location {
+            font-size: 10px;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .bims-gold-line {
+            margin-bottom: 10px;
+        }
+
+        .bims-system-name {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .bims-motto {
+            font-size: 14px;
+        }
+
+        .bims-values {
+            display: none;
+        }
+
+        .bims-register-card {
+            width: 100%;
+            max-width: 500px;
+            max-height: 68vh;
+            max-height: 68dvh;
+            margin: 0 auto;
+            padding: 0;
+            overflow: hidden;
+            border-radius: 18px;
+        }
+
+        .bims-register-heading {
+            font-size: 27px;
+        }
+
+        .bims-register-subtitle {
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .bims-bottom-location {
+            display: none;
+        }
+
+        .bims-register-header {
+            padding: 22px 22px 5px;
+        }
+
+        .bims-register-scroll {
+            padding: 0 22px 25px;
+        }
+    }
+
+    /* =========================================
+       SMALL MOBILE PHONES
+    ========================================= */
+
+    @media (max-width: 420px) {
+        .bims-register-page {
+            padding: 10px 12px;
+        }
+
+        .bims-register-container {
+            gap: 12px;
+        }
+
+        .bims-seal {
+            width: 60px;
+            height: 60px;
+        }
+
+        .bims-republic {
+            font-size: 11px;
+        }
+
+        .bims-barangay-name {
+            font-size: 21px;
+        }
+
+        .bims-location {
+            font-size: 9px;
+            letter-spacing: 2px;
+        }
+
+        .bims-system-name {
+            font-size: 13px;
+        }
+
+        .bims-motto {
+            font-size: 12px;
+        }
+
+        .bims-register-card {
+            padding: 0;
+            max-height: 70vh;
+            max-height: 70dvh;
+            height: 70vh;
+            height: 70dvh;
+            overflow: hidden;
+        }
+
+        .bims-register-field {
+            margin-bottom: 16px;
+        }
+
+        .bims-register-field input,
+        .bims-register-field select,
+        .bims-register-field textarea {
+            font-size: 14px;
+        }
+
+        .bims-register-submit {
+            min-height: 52px;
+        }
+
+        .bims-register-header {
+            padding: 20px 18px 5px;
+        }
+
+        .bims-register-scroll {
+            padding: 0 18px 22px;
+        }
+    }
+</style>
+
+<!-- =========================================
+     REGISTRATION PAGE
+========================================= -->
+
+<div class="bims-register-page">
+
+    <div class="bims-register-container">
+
+        <!-- LEFT BRANDING -->
+
+        <div class="bims-brand-panel">
+
+            {% if barangay_settings and barangay_settings.barangay_seal %}
+                <img
+                    src="{{ barangay_settings.barangay_seal.url }}"
+                    alt="{{ barangay_settings.barangay_name }} Official Seal"
+                    class="bims-seal"
+                >
+            {% else %}
+                <img
+                    src="{% static 'core/images/lindongan_seal.png' %}"
+                    alt="Barangay Official Seal"
+                    class="bims-seal"
+                >
+            {% endif %}
+
+            <p class="bims-republic">
+                Republic of the Philippines
+            </p>
+
+            <h1 class="bims-barangay-name">
+                {{ barangay_settings.barangay_name|default:"BARANGAY LINDONGAN"|upper }}
+            </h1>
+
+            <p class="bims-location">
+                {% if barangay_settings %}
+                    {% if barangay_settings.municipality %}
+                        {{ barangay_settings.municipality|upper }}
+                    {% endif %}
+                    {% if barangay_settings.province %}
+                        {% if barangay_settings.municipality %}, {% endif %}
+                        {{ barangay_settings.province|upper }}
+                    {% endif %}
+                {% else %}
+                    BAROY, LANAO DEL NORTE
+                {% endif %}
+            </p>
+
+            <div class="bims-gold-line"></div>
+
+            <p class="bims-system-name">
+                Barangay Information Management System
+            </p>
+
+            <p class="bims-motto">
+                Mas Maayos na Pamayanan,<br>
+                Mas Matatag na Kinabukasan
+            </p>
+
+            <div class="bims-values">
+
+                <div class="bims-value">
+                    <span class="bims-value-icon">♙</span>
+                    Serve<br>the People
+                </div>
+
+                <div class="bims-value">
+                    <span class="bims-value-icon">♢</span>
+                    Ensure<br>Transparency
+                </div>
+
+                <div class="bims-value">
+                    <span class="bims-value-icon">⚙</span>
+                    Improve<br>Efficiency
+                </div>
+
+                <div class="bims-value">
+                    <span class="bims-value-icon">♧</span>
+                    Build a<br>Better Barangay
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT REGISTRATION CARD -->
+
+        <div class="bims-register-card">
+
+            <div class="bims-register-header">
+
+                <h2 class="bims-register-heading">
+                    Create Account
+                </h2>
+
+                <p class="bims-register-subtitle">
+                    Register as a resident of
+                    {{ barangay_settings.barangay_name|default:"Barangay Lindongan" }}
+                </p>
+
+            </div>
+
+            <div class="bims-register-scroll">
+
+                <!-- DJANGO MESSAGES -->
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="bims-register-message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- NON-FIELD ERRORS -->
+
+                {% if form.non_field_errors %}
+                    <div class="bims-register-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <!-- REGISTRATION FORM -->
+
+                <form
+                    method="post"
+                    action="{% url 'resident_register' %}"
+                    autocomplete="on"
+                >
+                    {% csrf_token %}
+
+                    <div class="register-progress" aria-label="Registration progress">
+                        <div class="register-progress-meta">
+                            <span id="register-step-label" aria-live="polite">Step 1 of 3 · Personal details</span>
+                            <span id="register-step-percent">33%</span>
+                        </div>
+                        <div class="register-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-label="Registration steps">
+                            <div class="register-progress-bar" id="register-progress-bar"></div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 1: PERSONAL INFORMATION -->
+
+                    <section class="register-step" data-step="0" aria-labelledby="register-heading-personal">
+                        <h3 class="bims-register-section-title" id="register-heading-personal">
+                            Personal Information
+                        </h3>
+
+                    {% for field in form %}
+                        {% if field.name == "first_name" or field.name == "middle_name" or field.name == "last_name" or field.name == "suffix" or field.name == "birth_date" or field.name == "sex" or field.name == "civil_status" %}
+
+                            <div class="bims-register-field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span style="color: #c62828;">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small>{{ field.help_text|safe }}</small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="bims-register-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                        {% endif %}
+                        {% endfor %}
+                    </section>
+
+                    <!-- SECTION 2: CONTACT AND ADDRESS -->
+
+                    <section class="register-step" data-step="1" aria-labelledby="register-heading-address" hidden>
+                        <h3 class="bims-register-section-title" id="register-heading-address">
+                            Contact &amp; Address
+                        </h3>
+
+                    {% for field in form %}
+                        {% if field.name == "contact_number" or field.name == "address" or field.name == "sitio_purok" or field.name == "household_no" %}
+
+                            <div class="bims-register-field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span style="color: #c62828;">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small>{{ field.help_text|safe }}</small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="bims-register-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                        {% endif %}
+                        {% endfor %}
+
+                    <!-- SECTION 3: OCCUPATION -->
+
+                        <h3 class="bims-register-section-title">
+                            Occupation
+                        </h3>
+
+                    {% for field in form %}
+                        {% if field.name == "occupation" or field.name == "other_occupation" %}
+
+                            <div
+                                class="bims-register-field"
+                                {% if field.name == "other_occupation" %}
+                                    id="other-occupation-container"
+                                {% endif %}
+                            >
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span style="color: #c62828;">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small>{{ field.help_text|safe }}</small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="bims-register-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                        {% endif %}
+                        {% endfor %}
+
+                    <!-- SECTION 4: SPOUSE INFORMATION -->
+
+                    <div id="spouse-section">
+
+                        <h3 class="bims-register-section-title">
+                            Spouse Information
+                        </h3>
+
+                        <p class="bims-register-subtitle">
+                            Please provide your spouse's information.
+                        </p>
+
+                        {% for field in form %}
+                            {% if field.name == "spouse_first_name" or field.name == "spouse_middle_name" or field.name == "spouse_last_name" or field.name == "spouse_birth_date" or field.name == "spouse_occupation" or field.name == "spouse_contact_number" %}
+
+                                <div class="bims-register-field">
+                                    <label for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span style="color: #c62828;">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <small>{{ field.help_text|safe }}</small>
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <div class="bims-register-error">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                    </section>
+
+                    <!-- SECTION 5: ACCOUNT INFORMATION -->
+
+                    <section class="register-step" data-step="2" aria-labelledby="register-heading-account" hidden>
+                        <h3 class="bims-register-section-title" id="register-heading-account">
+                            Account Information
+                        </h3>
+
+                    {% for field in form %}
+                        {% if field.name == "email" or field.name == "username" or field.name == "password" or field.name == "confirm_password" %}
+
+                            <div class="bims-register-field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span style="color: #c62828;">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small>{{ field.help_text|safe }}</small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="bims-register-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                        {% endif %}
+                        {% endfor %}
+
+                    <!-- ACCOUNT VERIFICATION NOTICE -->
+
+                    <div class="bims-register-notice">
+                        <strong>Account Verification</strong><br>
+
+                        Your account will remain inactive until authorized
+                        barangay staff verify and approve your registration.
+
+                        Please ensure that all information you provide
+                        is accurate and complete.
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+
+                    <button
+                        type="submit"
+                        class="bims-register-submit"
+                    >
+                        ✦ &nbsp; Submit Registration
+                    </button>
+                    </section>
+
+                    <div class="register-step-nav" aria-label="Registration navigation">
+                        <button type="button" id="register-previous" hidden>Back</button>
+                        <button type="button" class="register-next" id="register-next">Continue</button>
+                    </div>
+
+                </form>
+
+                <!-- ALREADY REGISTERED -->
+
+                <div class="bims-register-login">
+
+                    Already registered?
+
+                    <a href="{% url 'login' %}">
+                        Sign In
+                    </a>
+
+                </div>
+
+                <!-- RETURN TO PUBLIC PORTAL -->
+
+                <div class="bims-register-login" style="margin-top: 12px;">
+
+                    <a href="{% url 'public_portal' %}">
+                        ← Return to Public Portal
+                    </a>
+
+                </div>
+
+                <!-- SECURITY FOOTER -->
+
+                <div class="bims-secure-footer">
+
+                    <span class="bims-secure-divider"></span>
+
+                    <span>Secure Registration</span>
+
+                    <span>•</span>
+
+                    <span>
+                        {{ barangay_settings.barangay_name|default:"BIMS" }}
+                    </span>
+
+                    <span class="bims-secure-divider"></span>
+
+                </div>
+
+            </div>
+            <!-- END SCROLLABLE REGISTRATION CONTENT -->
+
+        </div>
+
+    </div>
+
+    <!-- BOTTOM LOCATION -->
+
+    <div class="bims-bottom-location">
+
+        📍
+        {% if barangay_settings %}
+            {{ barangay_settings.barangay_name|default:"Barangay Lindongan" }}
+            {% if barangay_settings.municipality %}
+                , {{ barangay_settings.municipality }}
+            {% endif %}
+            {% if barangay_settings.province %}
+                , {{ barangay_settings.province }}
+            {% endif %}
+        {% else %}
+            Lindongan, Baroy, Lanao del Norte
+        {% endif %}
+        &nbsp; | &nbsp;
+        Philippines
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.querySelector('.bims-register-scroll form');
+    const steps = Array.from(document.querySelectorAll('.register-step'));
+    const previousButton = document.getElementById('register-previous');
+    const nextButton = document.getElementById('register-next');
+    const stepLabel = document.getElementById('register-step-label');
+    const stepPercent = document.getElementById('register-step-percent');
+    const progressBar = document.getElementById('register-progress-bar');
+    const progressTrack = document.querySelector('.register-progress-track');
+    const scrollPanel = document.querySelector('.bims-register-scroll');
+    const stepNames = ['Personal details', 'Address and household', 'Account setup'];
+    let activeStep = 0;
+
+    function showStep(index, moveFocus = false) {
+        activeStep = Math.max(0, Math.min(index, steps.length - 1));
+        steps.forEach((step, stepIndex) => {
+            step.hidden = stepIndex !== activeStep;
+        });
+
+        const progress = Math.round(((activeStep + 1) / steps.length) * 100);
+        stepLabel.textContent = `Step ${activeStep + 1} of ${steps.length} · ${stepNames[activeStep]}`;
+        stepPercent.textContent = `${progress}%`;
+        progressBar.style.width = `${progress}%`;
+        progressTrack.setAttribute('aria-valuenow', String(activeStep + 1));
+        previousButton.hidden = activeStep === 0;
+        nextButton.hidden = activeStep === steps.length - 1;
+
+        if (moveFocus) {
+            scrollPanel.scrollTo({ top: 0, behavior: 'smooth' });
+            const heading = steps[activeStep].querySelector('h3');
+            if (heading) {
+                heading.setAttribute('tabindex', '-1');
+                heading.focus({ preventScroll: true });
+            }
+        }
+    }
+
+    function validateActiveStep() {
+        const fields = Array.from(steps[activeStep].querySelectorAll('input, select, textarea'));
+        for (const field of fields) {
+            if (field.disabled || !field.willValidate || field.checkValidity()) continue;
+            field.reportValidity();
+            return false;
+        }
+        return true;
+    }
+
+    nextButton.addEventListener('click', function () {
+        if (validateActiveStep()) showStep(activeStep + 1, true);
+    });
+    previousButton.addEventListener('click', function () {
+        showStep(activeStep - 1, true);
+    });
+
+    const erroredStep = steps.findIndex(step => step.querySelector('.bims-register-error'));
+    showStep(erroredStep >= 0 ? erroredStep : 0);
+
+    const civilStatusField = document.getElementById("id_civil_status");
+    const spouseSection = document.getElementById("spouse-section");
+
+    const occupationField = document.getElementById("id_occupation");
+    const otherOccupationContainer = document.getElementById("other-occupation-container");
+
+    function toggleSpouseSection() {
+        if (!civilStatusField || !spouseSection) return;
+
+        if (civilStatusField.value === "Married") {
+            spouseSection.style.display = "block";
+        } else {
+            spouseSection.style.display = "none";
+        }
+    }
+
+    function toggleOtherOccupation() {
+        if (!occupationField || !otherOccupationContainer) return;
+
+        if (occupationField.value === "Others") {
+            otherOccupationContainer.style.display = "block";
+        } else {
+            otherOccupationContainer.style.display = "none";
+        }
+    }
+
+    if (civilStatusField) {
+        civilStatusField.addEventListener("change", toggleSpouseSection);
+        toggleSpouseSection();
+    }
+
+    if (occupationField) {
+        occupationField.addEventListener("change", toggleOtherOccupation);
+        toggleOtherOccupation();
+    }
+
+});
+</script>
+
+{% endblock %}

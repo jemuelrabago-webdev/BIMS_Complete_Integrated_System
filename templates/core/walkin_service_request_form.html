@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}Walk-in Service Desk{% endblock %}
+
+{% block content %}
+<style>
+    .walkin-page{max-width:1120px;margin:0 auto;padding:10px 0 42px;color:#26384b}
+    .walkin-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
+    .walkin-eyebrow{margin-bottom:7px;color:#a17b32;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+    .walkin-heading h1{margin:0;color:#142b4a;font-size:clamp(25px,3vw,32px);font-weight:800}
+    .walkin-heading p{max-width:720px;margin:7px 0 0;color:#72839a;font-size:13px;line-height:1.6}
+    .walkin-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+    .walkin-card,.walkin-side-card{border:1px solid #e1e8f0;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(20,43,74,.045)}
+    .walkin-card{padding:22px}
+    .walkin-step{display:flex;align-items:center;gap:11px;margin:0 0 16px;color:#142b4a;font-size:16px;font-weight:800}
+    .walkin-step-number{display:grid;width:28px;height:28px;flex:0 0 28px;place-items:center;border-radius:50%;background:#edf3f8;color:#235b87;font-size:12px}
+    .walkin-divider{height:1px;margin:22px 0;border:0;background:#e9eef4}
+    .walkin-search-row{display:flex;gap:9px}
+    .walkin-page input,.walkin-page select,.walkin-page textarea{width:100%;min-height:40px;padding:9px 11px;border:1px solid #d7e1eb;border-radius:8px;background:#fff;color:#26384b;font:inherit;font-size:12px}
+    .walkin-page textarea{min-height:74px;resize:vertical}
+    .walkin-page input:focus,.walkin-page select:focus,.walkin-page textarea:focus{outline:3px solid rgba(35,91,135,.12);border-color:#5c87ae}
+    .walkin-search-row input{flex:1;min-width:0}
+    .walkin-button{display:inline-flex;min-height:39px;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid #d7e1eb;border-radius:8px;background:#fff;color:#173451;text-decoration:none;font-size:11px;font-weight:800;cursor:pointer}
+    .walkin-button.primary{border-color:#173451;background:#173451;color:#fff}
+    .walkin-button.link{padding:0;border:0;background:transparent;color:#235b87}
+    .walkin-hint{margin:7px 0 0;color:#7d8b9b;font-size:11px;line-height:1.5}
+    .walkin-results{display:grid;gap:7px;margin-top:11px}
+    .walkin-result{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;border:1px solid #e3eaf1;border-radius:9px;background:#fbfcfe;color:#293e55;text-align:left;cursor:pointer}
+    .walkin-result:hover{border-color:#9bb5cb;background:#f5f9fc}
+    .walkin-result:disabled{cursor:not-allowed;opacity:.7}
+    .walkin-result strong{display:block;font-size:12px}
+    .walkin-result small{display:block;margin-top:3px;color:#7b8b9f;font-size:10px}
+    .walkin-result-status{flex:0 0 auto;padding:4px 7px;border-radius:999px;background:#e8f6ed;color:#16723b;font-size:9px;font-weight:800}
+    .walkin-result-status.pending{background:#fff4df;color:#946515}
+    .walkin-result-status.inactive,.walkin-result-status.archived{background:#feeceb;color:#ad3027}
+    .walkin-selected{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:13px;border:1px solid #cfe0ef;border-radius:10px;background:#f5f9fc}
+    .walkin-selected strong{display:block;color:#173451;font-size:12px}
+    .walkin-selected small{display:block;margin-top:4px;color:#72839a;font-size:10px}
+    .walkin-note{margin-top:12px;padding:11px 12px;border-left:3px solid #c79c43;border-radius:7px;background:#fff9ec;color:#765a20;font-size:11px;line-height:1.5}
+    .walkin-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px;margin-top:15px}
+    .walkin-field{min-width:0}
+    .walkin-field.full{grid-column:1/-1}
+    .walkin-field label{display:block;margin:0 0 6px;color:#43576d;font-size:11px;font-weight:750}
+    .walkin-errors{margin-top:5px;color:#aa3028;font-size:10px;line-height:1.4}
+    .walkin-errors ul{margin:0;padding-left:16px}
+    .walkin-alert{margin-bottom:15px;padding:11px 13px;border:1px solid #f0d3a0;border-radius:9px;background:#fff8e9;color:#795815;font-size:11px;line-height:1.5}
+    .walkin-service-panel{display:none;margin-top:16px;padding:16px;border:1px solid #e4eaf1;border-radius:11px;background:#fbfcfe}
+    .walkin-service-panel.is-visible{display:block}
+    .walkin-service-panel h3{margin:0 0 12px;color:#173451;font-size:13px}
+    .walkin-payment-note{margin-top:12px;padding:11px 12px;border:1px solid #dce8f2;border-radius:8px;background:#f3f8fc;color:#49647e;font-size:10.5px;line-height:1.55}
+    .walkin-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid #e9eef4}
+    .walkin-side-card{padding:18px}
+    .walkin-side-card h2{margin:0 0 12px;color:#173451;font-size:14px}
+    .walkin-side-card ol{display:grid;gap:11px;margin:0;padding:0;list-style:none}
+    .walkin-side-card li{display:flex;gap:9px;color:#687b90;font-size:11px;line-height:1.5}
+    .walkin-check{display:grid;width:20px;height:20px;flex:0 0 20px;place-items:center;border-radius:50%;background:#edf3f8;color:#235b87;font-size:10px;font-weight:800}
+    .walkin-side-note{margin-top:16px;padding-top:14px;border-top:1px solid #e9eef4;color:#7b8b9f;font-size:10px;line-height:1.6}
+    @media(max-width:850px){.walkin-layout{grid-template-columns:1fr}.walkin-side-card{order:-1}}
+    @media(max-width:560px){.walkin-card{padding:16px}.walkin-fields{grid-template-columns:1fr}.walkin-field.full{grid-column:auto}.walkin-search-row{flex-direction:column}.walkin-actions{flex-direction:column-reverse}.walkin-actions .walkin-button{width:100%}.walkin-heading{flex-direction:column}}
+</style>
+
+<main class="walkin-page">
+    <header class="walkin-heading">
+        <div>
+            <div class="walkin-eyebrow">Resident Services · Staff Intake</div>
+            <h1>Walk-in Service Desk</h1>
+            <p>Record counter requests in the same queues used by the resident portal. A portal account is not required.</p>
+        </div>
+        <a class="walkin-button" href="{% url 'dashboard' %}">← Dashboard</a>
+    </header>
+
+    {% if form.non_field_errors %}
+        <div class="walkin-alert" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="walkin-layout">
+        <form class="walkin-card" method="post" id="walkin-form" novalidate>
+            {% csrf_token %}
+            {{ form.resident_id }}
+            {{ form.register_new_resident }}
+
+            <section aria-labelledby="walkin-resident-heading">
+                <h2 class="walkin-step" id="walkin-resident-heading"><span class="walkin-step-number">1</span> Find or register the resident</h2>
+                <div class="walkin-search-row">
+                    <input id="resident-search" type="search" autocomplete="off" placeholder="Search by resident name, household number or purok" aria-label="Search resident registry">
+                    <button class="walkin-button" type="button" id="resident-search-button">🔍 Search</button>
+                </div>
+                <p class="walkin-hint">Search the registry before registering someone new. Results show only matching resident records.</p>
+                <div id="resident-results" class="walkin-results" aria-live="polite"></div>
+
+                <div id="selected-resident" class="walkin-selected" data-has-current-id="{{ selected_resident_has_current_id|yesno:'true,false' }}" data-current-id-expired="{{ selected_resident_current_id_expired|yesno:'true,false' }}" {% if not selected_resident %}hidden{% endif %}>
+                    <div>
+                        <strong id="selected-resident-name">{% if selected_resident %}{{ selected_resident.first_name }} {{ selected_resident.middle_name }} {{ selected_resident.last_name }} {{ selected_resident.suffix }}{% endif %}</strong>
+                        <small id="selected-resident-meta">{% if selected_resident %}{{ selected_resident.get_status_display }} · {{ selected_resident.sitio_purok|default:selected_resident.address }}{% endif %}</small>
+                    </div>
+                    <button type="button" class="walkin-button link" id="change-resident">Change</button>
+                </div>
+                {% if form.resident_id.errors %}<div class="walkin-errors">{{ form.resident_id.errors }}</div>{% endif %}
+
+                <button type="button" class="walkin-button link" id="register-resident-button" style="margin-top:12px;">♙ Register a new resident</button>
+                <div id="new-resident-fields" {% if not form.register_new_resident.value %}hidden{% endif %}>
+                    <div class="walkin-note">New records are saved to the Resident Registry as <strong>Pending verification</strong>. The Secretary must verify residence before the request can be reviewed or issued.</div>
+                    <div class="walkin-fields">
+                        <div class="walkin-field"><label for="id_first_name">First name *</label>{{ form.first_name }}{% if form.first_name.errors %}<div class="walkin-errors">{{ form.first_name.errors }}</div>{% endif %}</div>
+                        <div class="walkin-field"><label for="id_middle_name">Middle name</label>{{ form.middle_name }}</div>
+                        <div class="walkin-field"><label for="id_last_name">Last name *</label>{{ form.last_name }}{% if form.last_name.errors %}<div class="walkin-errors">{{ form.last_name.errors }}</div>{% endif %}</div>
+                        <div class="walkin-field"><label for="id_suffix">Suffix</label>{{ form.suffix }}</div>
+                        <div class="walkin-field"><label for="id_birth_date">Date of birth</label>{{ form.birth_date }}{% if form.birth_date.errors %}<div class="walkin-errors">{{ form.birth_date.errors }}</div>{% endif %}</div>
+                        <div class="walkin-field"><label for="id_sex">Sex</label>{{ form.sex }}</div>
+                        <div class="walkin-field"><label for="id_sitio_purok">Sitio / Purok</label>{{ form.sitio_purok }}</div>
+                        <div class="walkin-field"><label for="id_contact_number">Contact number (optional)</label>{{ form.contact_number }}</div>
+                        <div class="walkin-field full"><label for="id_address">Complete address *</label>{{ form.address }}{% if form.address.errors %}<div class="walkin-errors">{{ form.address.errors }}</div>{% endif %}</div>
+                    </div>
+                </div>
+            </section>
+
+            <hr class="walkin-divider">
+
+            <section aria-labelledby="walkin-request-heading">
+                <h2 class="walkin-step" id="walkin-request-heading"><span class="walkin-step-number">2</span> Enter the request</h2>
+                <div class="walkin-field">
+                    <label for="id_service">Service requested</label>
+                    {{ form.service }}
+                    {% if form.service.errors %}<div class="walkin-errors">{{ form.service.errors }}</div>{% endif %}
+                </div>
+
+                <div class="walkin-service-panel" id="certificate-fields">
+                    <h3>Certificate details</h3>
+                    <div class="walkin-fields">
+                        <div class="walkin-field"><label for="id_certificate_type">Certificate type *</label>{{ form.certificate_type }}{% if form.certificate_type.errors %}<div class="walkin-errors">{{ form.certificate_type.errors }}</div>{% endif %}</div>
+                        <div class="walkin-field"><label for="id_purpose">Purpose *</label>{{ form.purpose }}{% if form.purpose.errors %}<div class="walkin-errors">{{ form.purpose.errors }}</div>{% endif %}</div>
+                    </div>
+                    <div class="walkin-payment-note"><strong>Certificate fee and receipt:</strong> The Treasurer confirms the applicable amount during the existing review and payment step. Free certificates can be recorded as ₱0.00. Paid amounts and official receipt references are added to the Treasury register automatically.</div>
+                </div>
+
+                <div class="walkin-service-panel" id="barangay-id-fields">
+                    <h3>Barangay ID details</h3>
+                    <div class="walkin-fields">
+                        <div class="walkin-field"><label for="id_request_type">Request type *</label>{{ form.request_type }}{% if form.request_type.errors %}<div class="walkin-errors">{{ form.request_type.errors }}</div>{% endif %}</div>
+                        <div class="walkin-field"><label for="id_id_reason">Reason for renewal / replacement</label>{{ form.id_reason }}{% if form.id_reason.errors %}<div class="walkin-errors">{{ form.id_reason.errors }}</div>{% endif %}</div>
+                    </div>
+                    <div class="walkin-payment-note"><strong>Barangay ID:</strong> The request follows the current Secretary review and independent approval workflow. No ID fee is configured in the current system.</div>
+                </div>
+
+                <div class="walkin-field" style="margin-top:14px;">
+                    <label for="id_notes">Staff note (optional)</label>{{ form.notes }}
+                </div>
+                <div class="walkin-actions">
+                    <a class="walkin-button" href="{% url 'dashboard' %}">Cancel</a>
+                    <button class="walkin-button primary" type="submit">✓ Save walk-in request</button>
+                </div>
+            </section>
+        </form>
+
+        <aside class="walkin-side-card" aria-label="Walk-in request workflow">
+            <h2>What happens next?</h2>
+            <ol>
+                <li><span class="walkin-check">1</span><span>The selected resident and request are saved to their normal registry and review queue.</span></li>
+                <li><span class="walkin-check">2</span><span>New resident records stay pending until the Secretary verifies residence.</span></li>
+                <li><span class="walkin-check">3</span><span>Certificates follow Treasurer review and payment recording; IDs follow independent approval.</span></li>
+                <li><span class="walkin-check">4</span><span>Staff issue and print the approved document, then record its release.</span></li>
+            </ol>
+            <div class="walkin-side-note">This creates a resident record only. It does not create an online account. Walk-in requests are tagged in the same queue as portal requests.</div>
+        </aside>
+    </div>
+</main>
+
+<script>
+(() => {
+    const form = document.getElementById("walkin-form");
+    const search = document.getElementById("resident-search");
+    const searchButton = document.getElementById("resident-search-button");
+    const results = document.getElementById("resident-results");
+    const residentId = document.getElementById("id_resident_id");
+    const registerFlag = document.getElementById("id_register_new_resident");
+    const newFields = document.getElementById("new-resident-fields");
+    const selectedCard = document.getElementById("selected-resident");
+    const selectedName = document.getElementById("selected-resident-name");
+    const selectedMeta = document.getElementById("selected-resident-meta");
+    const registerButton = document.getElementById("register-resident-button");
+    const service = document.getElementById("id_service");
+    const certificatePanel = document.getElementById("certificate-fields");
+    const idPanel = document.getElementById("barangay-id-fields");
+    const requestType = document.getElementById("id_request_type");
+    const searchUrl = "{{ resident_search_url|escapejs }}";
+    let searchTimer;
+    const requestTypeLabels = {
+        NEW: "New Barangay ID",
+        RENEWAL: "Renewal",
+        REPLACEMENT: "Replacement - lost or damaged ID"
+    };
+
+    function setRequestTypeChoices(resident) {
+        const previous = requestType.value;
+        const choices = !resident || !resident.has_current_id
+            ? ["NEW"]
+            : resident.current_id_expired
+                ? ["RENEWAL"]
+                : ["RENEWAL", "REPLACEMENT"];
+        requestType.replaceChildren();
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Choose request type";
+        requestType.append(placeholder);
+        choices.forEach((value) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = requestTypeLabels[value];
+            requestType.append(option);
+        });
+        if (choices.includes(previous)) requestType.value = previous;
+    }
+
+    function setServicePanels() {
+        const isCertificate = service.value === "CERTIFICATE";
+        certificatePanel.classList.toggle("is-visible", isCertificate);
+        idPanel.classList.toggle("is-visible", !isCertificate);
+    }
+
+    function chooseResident(resident) {
+        residentId.value = resident.id;
+        registerFlag.value = "";
+        newFields.hidden = true;
+        selectedCard.hidden = false;
+        selectedName.textContent = resident.name;
+        selectedMeta.textContent = `${resident.status_label} · ${resident.area || "Address not recorded"}${resident.birth_date ? ` · DOB ${resident.birth_date}` : ""}`;
+        selectedCard.dataset.hasCurrentId = resident.has_current_id ? "true" : "false";
+        selectedCard.dataset.currentIdExpired = resident.current_id_expired ? "true" : "false";
+        setRequestTypeChoices(resident);
+        results.replaceChildren();
+    }
+
+    function clearResident() {
+        residentId.value = "";
+        selectedCard.hidden = true;
+        selectedName.textContent = "";
+        selectedMeta.textContent = "";
+        selectedCard.dataset.hasCurrentId = "false";
+        selectedCard.dataset.currentIdExpired = "false";
+        setRequestTypeChoices(null);
+    }
+
+    async function searchResidents() {
+        const query = search.value.trim();
+        results.replaceChildren();
+        if (query.length < 2) {
+            results.textContent = "Enter at least two characters to search.";
+            results.className = "walkin-hint";
+            return;
+        }
+        results.className = "walkin-results";
+        results.textContent = "Searching resident records…";
+        try {
+            const response = await fetch(`${searchUrl}?q=${encodeURIComponent(query)}`, {headers:{"X-Requested-With":"XMLHttpRequest"}});
+            if (!response.ok) throw new Error("Search unavailable");
+            const payload = await response.json();
+            results.replaceChildren();
+            if (!payload.results.length) {
+                results.textContent = "No matching resident found. Check the spelling, then use Register a new resident if the registry is correct.";
+                results.className = "walkin-hint";
+                return;
+            }
+            payload.results.forEach((resident) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "walkin-result";
+                const copy = document.createElement("span");
+                const name = document.createElement("strong");
+                name.textContent = resident.name;
+                const meta = document.createElement("small");
+                meta.textContent = `${resident.area || "Address not recorded"}${resident.birth_date ? ` · DOB ${resident.birth_date}` : ""}${resident.has_current_id ? (resident.current_id_expired ? " · Current ID expired" : " · Has current ID") : ""}`;
+                copy.append(name, meta);
+                const badge = document.createElement("span");
+                badge.className = `walkin-result-status ${resident.status.toLowerCase()}`;
+                badge.textContent = resident.status_label;
+                button.append(copy, badge);
+                if (resident.status === "ACTIVE" || resident.status === "PENDING") {
+                    button.addEventListener("click", () => chooseResident(resident));
+                } else {
+                    button.disabled = true;
+                    meta.textContent += resident.status === "ARCHIVED" ? " · Restore from Archives before service" : " · Reactivate before service";
+                }
+                results.append(button);
+            });
+        } catch (error) {
+            results.textContent = "Could not search the resident registry. Refresh the page and try again.";
+            results.className = "walkin-hint";
+        }
+    }
+
+    searchButton.addEventListener("click", searchResidents);
+    search.addEventListener("input", () => {
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(searchResidents, 300);
+    });
+    search.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchResidents();
+        }
+    });
+    registerButton.addEventListener("click", () => {
+        clearResident();
+        registerFlag.value = "true";
+        newFields.hidden = false;
+        results.replaceChildren();
+        document.getElementById("id_first_name").focus();
+    });
+    document.getElementById("change-resident").addEventListener("click", () => {
+        clearResident();
+        search.focus();
+    });
+    service.addEventListener("change", setServicePanels);
+    setServicePanels();
+
+    if (residentId.value) {
+        selectedCard.hidden = false;
+        setRequestTypeChoices({
+            has_current_id: selectedCard.dataset.hasCurrentId === "true",
+            current_id_expired: selectedCard.dataset.currentIdExpired === "true"
+        });
+    } else {
+        setRequestTypeChoices(null);
+    }
+    if (registerFlag.value === "true" || registerFlag.value === "True" || registerFlag.value === "1") {
+        newFields.hidden = false;
+    }
+})();
+</script>
+{% endblock %}

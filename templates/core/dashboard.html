@@ -1,0 +1,1063 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | BIMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   BIMS PROFESSIONAL DASHBOARD — CLEAN MODERN DESIGN
+========================================================= */
+
+.dashboard-container {
+    max-width: 100%;
+    color: #334155;
+    animation: dashboardFade .25s ease;
+}
+
+@keyframes dashboardFade {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* PAGE HEADER */
+.dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e8edf2;
+}
+
+.dashboard-heading h1 {
+    margin: 0;
+    color: #183b2c;
+    font-size: clamp(23px, 2.2vw, 30px);
+    font-weight: 800;
+    letter-spacing: -.6px;
+}
+
+.dashboard-subtitle {
+    margin-top: 7px;
+    color: #7b8795;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.dashboard-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #f3f6f4;
+    color: #52715e;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.dashboard-eyebrow span {
+    width: 6px;
+    height: 6px;
+    background: #b9973e;
+    border-radius: 50%;
+}
+
+/* SUMMARY CARDS */
+.dashboard-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.dashboard-card-link {
+    display: block;
+    height: 100%;
+    color: inherit !important;
+    text-decoration: none !important;
+    border-radius: 12px;
+}
+
+.dashboard-card-link:focus-visible,
+.dashboard-service-card-link:focus-visible {
+    outline: 3px solid #b9973e;
+    outline-offset: 3px;
+}
+
+.dashboard-card {
+    position: relative;
+    height: 100%;
+    padding: 20px;
+    overflow: hidden;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .025);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.dashboard-card-link:hover .dashboard-card {
+    transform: translateY(-2px);
+    border-color: #cbd8cf;
+    box-shadow: 0 7px 18px rgba(20, 48, 35, .055);
+}
+
+.dashboard-card::after {
+    content: "";
+    position: absolute;
+    top: -35px;
+    right: -35px;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: rgba(185, 151, 62, .045);
+    pointer-events: none;
+}
+
+.dashboard-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.dashboard-card-label {
+    color: #778395;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.dashboard-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: #edf3f0;
+    color: #28563f;
+    font-size: 18px;
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+    line-height: 1;
+}
+
+.dashboard-icon.gold {
+    background: #f8f3e7;
+    color: #98731e;
+}
+
+.dashboard-icon.green {
+    background: #eaf4ed;
+    color: #287247;
+}
+
+.dashboard-icon.orange {
+    background: #fff2e9;
+    color: #b65e25;
+}
+
+.dashboard-icon.purple {
+    background: #f1edf8;
+    color: #7652a2;
+}
+
+.dashboard-value {
+    margin-bottom: 6px;
+    color: #193b2c;
+    font-size: clamp(26px, 2.5vw, 33px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.7px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-card-description {
+    color: #89939f;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+/* SECTION HEADINGS */
+.dashboard-section {
+    margin-top: 32px;
+}
+
+.dashboard-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.dashboard-section-heading h2 {
+    margin: 0;
+    color: #203b30;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+}
+
+.dashboard-section-heading p {
+    margin: 5px 0 0;
+    color: #849087;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* SERVICE CARDS */
+.dashboard-services {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+    gap: 16px;
+}
+
+.dashboard-service-card-link {
+    display: block;
+    height: 100%;
+    color: inherit !important;
+    text-decoration: none !important;
+    border-radius: 12px;
+}
+
+.dashboard-service-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 21px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .025);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.dashboard-service-card-link:hover .dashboard-service-card {
+    transform: translateY(-2px);
+    border-color: #cbd8cf;
+    box-shadow: 0 7px 18px rgba(20, 48, 35, .055);
+}
+
+.dashboard-service-card-link:hover h3 {
+    color: #286044;
+}
+
+.dashboard-service-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    background: #edf3f0;
+    color: #28563f;
+    font-size: 20px;
+}
+
+.dashboard-service-card h3 {
+    margin: 0 0 9px;
+    color: #203b30;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.dashboard-service-card p {
+    flex-grow: 1;
+    margin: 0 0 18px;
+    color: #7b8793;
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.dashboard-service-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: fit-content;
+    padding: 9px 13px;
+    border: 1px solid #dce6df;
+    border-radius: 7px;
+    background: #f5f8f6;
+    color: #28563f !important;
+    font-size: 11px;
+    font-weight: 800;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.dashboard-service-link:hover {
+    background: #eaf1ec;
+    border-color: #cbdacf;
+}
+
+/* AUDIT ACTIVITY */
+.dashboard-audit-card {
+    margin-top: 32px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .025);
+}
+
+.dashboard-audit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 21px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.dashboard-audit-header h2 {
+    margin: 0;
+    color: #203b30;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.dashboard-audit-header span {
+    padding: 5px 9px;
+    border: 1px solid #e5eaf0;
+    border-radius: 5px;
+    background: #f7f9fb;
+    color: #7b8793;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.dashboard-audit-card .table-wrap {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    overflow-x: auto;
+}
+
+.dashboard-audit-card table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+}
+
+.dashboard-audit-card th {
+    padding: 12px 15px;
+    background: #f6f8fa;
+    color: #748193;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    white-space: nowrap;
+}
+
+.dashboard-audit-card td {
+    padding: 11px 15px;
+    border-bottom: 1px solid #edf1f5;
+    color: #526174;
+    font-size: 11px;
+    vertical-align: top;
+}
+
+.dashboard-audit-card tbody tr:hover {
+    background: #f8fafb;
+}
+
+.dashboard-empty {
+    padding: 26px !important;
+    text-align: center;
+    color: #96a198 !important;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .dashboard-heading h1 { font-size: 23px; }
+    .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .dashboard-card { padding: 16px; }
+    .dashboard-value { font-size: 25px; }
+    .dashboard-card-label { font-size: 10px; }
+    .dashboard-icon { width: 34px; height: 34px; font-size: 16px; }
+    .dashboard-services { grid-template-columns: 1fr; gap: 12px; }
+    .dashboard-section { margin-top: 26px; }
+    .dashboard-service-card { padding: 19px; }
+}
+
+@media (max-width: 420px) {
+    .dashboard-metrics { grid-template-columns: 1fr; }
+    .dashboard-heading { align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-container,
+    .dashboard-card,
+    .dashboard-service-card,
+    .dashboard-service-link {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ==========================================
+   BIMS DASHBOARD — PROFESSIONAL UI REFINEMENT
+========================================== */
+
+.dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 8px 4px 30px;
+}
+
+.dashboard-heading {
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 24px;
+}
+
+.dashboard-heading h1 {
+    font-size: clamp(24px, 2vw, 30px);
+    line-height: 1.3;
+    letter-spacing: -0.5px;
+}
+
+.dashboard-subtitle {
+    max-width: 650px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.dashboard-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+    gap: 18px;
+}
+
+.dashboard-card {
+    min-height: 145px;
+    padding: 22px;
+    border-radius: 14px;
+}
+
+.dashboard-card-label {
+    font-size: 12px;
+    letter-spacing: 0.2px;
+}
+
+.dashboard-value {
+    font-size: clamp(27px, 2.2vw, 34px);
+    line-height: 1.25;
+}
+
+.dashboard-card-description {
+    font-size: 11.5px;
+}
+
+.dashboard-section {
+    margin-top: 38px;
+}
+
+.dashboard-section-heading {
+    margin-bottom: 20px;
+}
+
+.dashboard-section-heading h2 {
+    font-size: 18px;
+    letter-spacing: -0.3px;
+}
+
+.dashboard-section-heading p {
+    font-size: 12.5px;
+}
+
+.dashboard-services {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 18px;
+}
+
+.dashboard-service-card {
+    padding: 24px;
+    border-radius: 14px;
+}
+
+.dashboard-service-card h3 {
+    font-size: 15px;
+}
+
+.dashboard-service-card p {
+    font-size: 12.5px;
+    line-height: 1.8;
+}
+
+.dashboard-audit-card {
+    margin-top: 38px;
+    border-radius: 14px;
+}
+
+.dashboard-audit-header {
+    padding: 20px 24px;
+}
+
+.dashboard-audit-header h2 {
+    font-size: 16px;
+}
+
+.dashboard-audit-card th {
+    padding: 14px 16px;
+    letter-spacing: 0.5px;
+}
+
+.dashboard-audit-card td {
+    padding: 13px 16px;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 4px 0 24px;
+    }
+
+    .dashboard-heading {
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .dashboard-metrics {
+        gap: 12px;
+    }
+
+    .dashboard-card {
+        min-height: 130px;
+    }
+
+    .dashboard-section {
+        margin-top: 30px;
+    }
+
+    .dashboard-services {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-heading h1 {
+        font-size: 23px;
+    }
+
+    .dashboard-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-card {
+        padding: 14px;
+        min-height: 125px;
+    }
+
+    .dashboard-card-top {
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+    .dashboard-card-label {
+        line-height: 1.5;
+    }
+
+    .dashboard-value {
+        font-size: 24px;
+    }
+
+    .dashboard-card-description {
+        font-size: 10.5px;
+    }
+
+    .dashboard-services {
+        grid-template-columns: 1fr;
+    }
+}
+
+.dashboard-card-link:focus-visible,
+.dashboard-service-card-link:focus-visible {
+    outline: 3px solid #397653;
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-container,
+    .dashboard-card,
+    .dashboard-service-card {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Keep dashboard styling aligned with the application shell. */
+.dashboard-heading h1,
+.dashboard-section-heading h2 { color: #17324f; }
+.dashboard-heading { border-bottom-color: #e4e9ef; }
+.dashboard-eyebrow { background: #eef3f7; color: #49647e; border-radius: 6px; }
+.dashboard-eyebrow span { background: #c9a45d; }
+.dashboard-card,
+.dashboard-service-card,
+.dashboard-audit-card {
+    border-color: #e4e9ef;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16,38,61,.045);
+}
+.dashboard-card-link:hover .dashboard-card,
+.dashboard-service-card-link:hover .dashboard-service-card {
+    border-color: #cbd8e5;
+    box-shadow: 0 8px 20px rgba(16,38,61,.075);
+}
+.dashboard-icon { background: #edf3f8; color: #315f89; }
+.dashboard-icon svg,
+.dashboard-service-icon svg {
+    width: 19px;
+    height: 19px;
+    display: block;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+.dashboard-service-icon svg { width: 21px; height: 21px; }
+.dashboard-service-icon { background: #edf3f8; color: #315f89; }
+.dashboard-card-link:focus-visible,
+.dashboard-service-card-link:focus-visible { outline-color: rgba(47,109,168,.55); }
+.dashboard-audit-header { background: #f7f9fb; }
+.dashboard-audit-card th { border-bottom-color: #e4e9ef; }
+.resident-setup-panel { margin-top: 24px; padding: 22px; border: 1px solid #dfe7f0; border-left: 4px solid #c9a45d; border-radius: 13px; background: #ffffff; }
+.resident-setup-panel h2 { margin: 0 0 7px; color: #17324f; font-size: 18px; }
+.resident-setup-panel p { margin: 0; color: #687a90; font-size: 13px; line-height: 1.65; }
+.resident-setup-state { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 11px; color: #8a641e; font-size: 10px; font-weight: 850; letter-spacing: .7px; text-transform: uppercase; }
+.resident-setup-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c9a45d; }
+.dashboard-service-restricted { border-style: dashed; }
+.dashboard-service-restricted .dashboard-service-link { color: #77869a; }
+
+/* Keep the dashboard readable on narrow phones after the shared shell stacks. */
+@media (max-width: 600px) {
+    .dashboard-container { padding: 0 0 20px; }
+    .dashboard-heading { align-items: flex-start; flex-direction: column; gap: 9px; }
+    .dashboard-section-heading { align-items: flex-start; flex-direction: column; }
+    .dashboard-section-heading > * { max-width: 100%; }
+    .dashboard-audit-header { align-items: flex-start; }
+}
+
+@media (max-width: 420px) {
+    .dashboard-metrics { grid-template-columns: minmax(0, 1fr); }
+    .dashboard-card { min-height: 0; padding: 16px; }
+    .dashboard-card-top { align-items: center; }
+    .dashboard-card-label { font-size: 11px; }
+    .dashboard-value { font-size: 26px; }
+    .dashboard-card-description { font-size: 11px; }
+    .dashboard-services { grid-template-columns: minmax(0, 1fr); }
+}
+
+</style>
+
+<div class="dashboard-container">
+
+{% if is_resident_portal %}
+
+<!-- ================= RESIDENT DASHBOARD ================= -->
+
+<div class="dashboard-heading">
+    <div>
+        <div class="dashboard-eyebrow">
+            <span></span> RESIDENT PORTAL
+        </div>
+        <h1>Welcome to Your Resident Portal</h1>
+        <div class="dashboard-subtitle">
+            Manage your personal information and barangay transactions.
+        </div>
+    </div>
+</div>
+
+{% if can_view_my_certificates %}
+
+<div class="dashboard-metrics">
+
+    <a href="{% url 'resident_certificate_list' %}"
+       class="dashboard-card-link">
+        <div class="dashboard-card">
+            <div class="dashboard-card-top">
+                <div class="dashboard-card-label">My Certificate Requests</div>
+                <div class="dashboard-icon gold" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>
+                </div>
+            </div>
+            <div class="dashboard-value">
+                {{ my_certificate_count|default:0 }}
+            </div>
+            <div class="dashboard-card-description">
+                Total certificate applications submitted.
+            </div>
+        </div>
+    </a>
+
+    <a href="{% url 'resident_certificate_list' %}"
+       class="dashboard-card-link">
+        <div class="dashboard-card">
+            <div class="dashboard-card-top">
+                <div class="dashboard-card-label">Pending Requests</div>
+                <div class="dashboard-icon orange" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.25"/><path d="M12 7.5v5l3.25 2"/></svg>
+                </div>
+            </div>
+            <div class="dashboard-value">
+                {{ my_pending_certificates|default:0 }}
+            </div>
+            <div class="dashboard-card-description">
+                Applications awaiting review or approval.
+            </div>
+        </div>
+    </a>
+
+</div>
+
+<div class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Available Services</h2>
+            <p>Access your barangay services conveniently online.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-services">
+
+
+    <a href="{% url 'resident_certificate_create' %}"
+    class="dashboard-service-card-link">
+
+        <div class="dashboard-service-card">
+            <div class="dashboard-service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>
+            </div>
+
+            <h3>Certificate Services</h3>
+
+            <p>
+                Request a Certificate of Residency, Indigency,
+                Barangay Clearance, or other authorized certificates.
+            </p>
+
+            <span class="dashboard-service-link">
+                Request Certificate <span>→</span>
+            </span>
+        </div>
+
+    </a>
+
+    {% if can_view_my_barangay_ids %}
+    <a href="{% url 'resident_barangay_ids' %}" class="dashboard-service-card-link">
+        <div class="dashboard-service-card">
+            <div class="dashboard-service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M5.8 15a2.7 2.7 0 0 1 5.4 0M13 9h4.5M13 12h4.5M13 15h3"/></svg>
+            </div>
+            <h3>Barangay ID</h3>
+            <div class="dashboard-value">{{ my_barangay_id_count|default:0 }}</div>
+            <p>Request or track your ID and print it when it has been issued.</p>
+            <span class="dashboard-service-link">View ID requests <span>→</span></span>
+        </div>
+    </a>
+    {% endif %}
+
+    <a href="{% url 'my_transactions' %}"
+    class="dashboard-service-card-link">
+
+        <div class="dashboard-service-card">
+            <div class="dashboard-service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2"/><path d="M4 9.5h16M7.5 14.25h3"/></svg>
+            </div>
+
+            <h3>My Transactions</h3>
+
+            <p>
+                Review your payments, official receipts, and other personal transactions.
+            </p>
+
+            <span class="dashboard-service-link">
+                View My Transactions <span>→</span>
+            </span>
+        </div>
+
+    </a>
+
+    {% if can_view_my_children %}
+    <a href="{% url 'my_children_immunizations' %}" class="dashboard-service-card-link">
+        <div class="dashboard-service-card">
+            <div class="dashboard-service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"/><path d="M5 20v-1.5a7 7 0 0 1 14 0V20zM18.5 4.5v4M16.5 6.5h4"/></svg>
+            </div>
+            <h3>My Children &amp; Immunizations</h3>
+            <div class="dashboard-value">{{ my_child_count|default:0 }}</div>
+            <p>View immunization dates and upcoming doses for children linked to your account.</p>
+            <span class="dashboard-service-link">View child records <span>→</span></span>
+        </div>
+    </a>
+    {% endif %}
+
+    <a href="{% url 'public_portal' %}" class="dashboard-service-card-link">
+        <div class="dashboard-service-card">
+            <div class="dashboard-service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 14V9h4l9-4v13l-9-4zM8 14l2 6h4l-2-7"/><path d="M20 9v5"/></svg>
+            </div>
+            <h3>Public Portal</h3>
+            <p>View barangay announcements and public services.</p>
+            <span class="dashboard-service-link">Open Public Portal <span>→</span></span>
+        </div>
+    </a>
+
+    <a href="{% url 'notifications' %}" class="dashboard-service-card-link">
+        <div class="dashboard-service-card">
+            <div class="dashboard-service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            </div>
+            <h3>Notifications</h3>
+            <div class="dashboard-value">{{ unread_notification_count|default:0 }}</div>
+            <p>Check account updates and actions assigned to you.</p>
+            <span class="dashboard-service-link">View Notifications <span>→</span></span>
+        </div>
+    </a>
+
+
+    </div>
+</div>
+
+{% else %}
+
+<section class="resident-setup-panel" aria-labelledby="residentSetupTitle">
+    <div class="resident-setup-state">
+        {% if resident_portal_record %}{{ resident_portal_record.get_status_display }}{% else %}Account setup{% endif %}
+    </div>
+    <h2 id="residentSetupTitle">Resident account status</h2>
+    <p>{{ resident_portal_status|default:"Your resident account is awaiting setup by barangay staff." }}</p>
+</section>
+
+<div class="dashboard-section">
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Resident Portal</h2>
+            <p>Resident services become available after your account is linked to an active resident record.</p>
+        </div>
+    </div>
+    <div class="dashboard-services">
+        <a href="{% url 'resident_certificate_list' %}" class="dashboard-service-card-link">
+        <div class="dashboard-service-card dashboard-service-restricted">
+            <div class="dashboard-service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 12h5M10 15.5h5"/></svg>
+            </div>
+            <h3>Certificate Services</h3>
+            <p>View your request history. New requests are available after your resident record is active.</p>
+            <span class="dashboard-service-link">View certificate history <span>→</span></span>
+        </div>
+        </a>
+        <a href="{% url 'my_transactions' %}" class="dashboard-service-card-link">
+        <div class="dashboard-service-card dashboard-service-restricted">
+            <div class="dashboard-service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2"/><path d="M4 9.5h16M7.5 14.25h3"/></svg>
+            </div>
+            <h3>Payment &amp; Receipt History</h3>
+            <p>View your transaction and receipt history. Records appear after your account is linked.</p>
+            <span class="dashboard-service-link">View transaction history <span>→</span></span>
+        </div>
+        </a>
+        <a href="{% url 'public_portal' %}" class="dashboard-service-card-link">
+            <div class="dashboard-service-card">
+                <div class="dashboard-service-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 14V9h4l9-4v13l-9-4zM8 14l2 6h4l-2-7"/><path d="M20 9v5"/></svg>
+                </div>
+                <h3>Public Portal</h3>
+                <p>View barangay announcements and public services.</p>
+                <span class="dashboard-service-link">Open Public Portal <span>→</span></span>
+            </div>
+        </a>
+        <a href="{% url 'notifications' %}" class="dashboard-service-card-link">
+            <div class="dashboard-service-card">
+                <div class="dashboard-service-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                </div>
+                <h3>Notifications</h3>
+                <div class="dashboard-value">{{ unread_notification_count|default:0 }}</div>
+                <p>Check account updates and actions assigned to you.</p>
+                <span class="dashboard-service-link">View Notifications <span>→</span></span>
+            </div>
+        </a>
+    </div>
+</div>
+
+{% endif %}
+
+{% else %}
+
+<!-- ================= STAFF DASHBOARD ================= -->
+
+<div class="dashboard-heading">
+    <div>
+        <div class="dashboard-eyebrow">
+            <span></span> BARANGAY OPERATIONS
+        </div>
+        <h1>Barangay Dashboard</h1>
+        <div class="dashboard-subtitle">
+            Overview of barangay records, transactions, and activities.
+        </div>
+    </div>
+
+    {% if can_add_resident %}
+    <a class="btn" href="{% url 'resident_create' %}">
+        Add Resident
+    </a>
+    {% endif %}
+</div>
+
+<!-- Role-appropriate operational metrics -->
+<div class="dashboard-metrics" aria-label="Dashboard summaries">
+    {% for card in dashboard_cards %}
+        <a href="{{ card.url }}" class="dashboard-card-link">
+            <div class="dashboard-card">
+                <div class="dashboard-card-top">
+                    <div class="dashboard-card-label">{{ card.label }}</div>
+                    <div class="dashboard-icon {{ card.color|default:'' }}" aria-hidden="true">{{ card.icon }}</div>
+                </div>
+                <div class="dashboard-value">{{ card.value }}</div>
+                <div class="dashboard-card-description">{{ card.description }}</div>
+            </div>
+        </a>
+    {% endfor %}
+</div>
+
+<!-- Resident account management -->
+
+{% if can_manage_resident_applications %}
+
+<div class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Resident Account Management</h2>
+            <p>Review registrations and verify resident records.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-services">
+
+
+    <a href="{% url 'resident_application_list' %}?status=PENDING"
+    class="dashboard-service-card-link">
+
+        <div class="dashboard-service-card">
+            <div class="dashboard-service-icon">📥</div>
+
+            <h3>Pending Resident Applications</h3>
+
+            <div class="dashboard-value">
+                {{ pending_resident_applications|default:0 }}
+            </div>
+
+            <p>
+                Accounts waiting for staff review and approval.
+            </p>
+
+            <span class="dashboard-service-link">
+                Review Applications <span>→</span>
+            </span>
+        </div>
+
+    </a>
+    <a href="{% url 'resident_application_list' %}?status=APPROVED"
+    class="dashboard-service-card-link">
+
+        <div class="dashboard-service-card">
+            <div class="dashboard-service-icon">🔍</div>
+
+            <h3>Accounts Awaiting Verification</h3>
+
+            <div class="dashboard-value">
+                {{ unlinked_approved_applications|default:0 }}
+            </div>
+
+            <p>
+                Approved accounts that still need to be linked
+                to a verified resident record.
+            </p>
+
+            <span class="dashboard-service-link">
+                Verify Resident Records <span>→</span>
+            </span>
+        </div>
+
+    </a>
+
+
+    </div>
+</div>
+
+{% endif %}
+
+<!-- Recent audit activity -->
+
+{% if can_view_audit %}
+
+<div class="dashboard-audit-card">
+
+    <div class="dashboard-audit-header">
+        <h2>Recent Audit Activity</h2>
+        <span>System Activity Log</span>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Record</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in recent_audit %}
+                <tr>
+                    <td>{{ row.timestamp|date:"Y-m-d H:i" }}</td>
+                    <td>{{ row.actor|default:"System" }}</td>
+                    <td>{{ row.action }}</td>
+                    <td>{{ row.model_name }} #{{ row.object_id }}</td>
+                    <td>{{ row.detail }}</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="dashboard-empty">
+                        No activity recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,794 @@
+
+{% extends "base.html" %}
+
+{% block title %}Barangay Cases{% endblock %}
+
+{% block content %}
+
+<style>
+/* ==========================================
+   BIMS CASE MANAGEMENT - CASE LIST
+   PREMIUM NAVY & GOLD DESIGN
+========================================== */
+
+.case-list-page {
+    animation: caseListFade .4s ease;
+}
+
+@keyframes caseListFade {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Page heading */
+
+.case-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.case-list-heading h1 {
+    color: #142b4a;
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.case-list-heading p {
+    color: #8793a4;
+    font-size: 13px;
+    margin: 8px 0 0;
+}
+
+.case-list-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    margin-bottom: 12px;
+    background: #fff7e5;
+    border: 1px solid #f0dfb5;
+    border-radius: 30px;
+    color: #a17c28;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.case-list-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    background: #c49a3d;
+    border-radius: 50%;
+}
+
+/* New case button */
+
+.case-new-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 20px;
+    min-height: 43px;
+    border: 1px solid #142b4a;
+    border-radius: 9px;
+    background: #142b4a;
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(20, 43, 74, .12);
+    transition: all .2s ease;
+}
+
+.case-new-btn:hover {
+    background: #234b78;
+    border-color: #234b78;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(20, 43, 74, .18);
+}
+
+/* Main table card */
+
+.case-list-card {
+    background: #fff;
+    border: 1px solid #e7edf4;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(20, 43, 74, .035);
+}
+
+/* Table card header */
+
+.case-list-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 21px 24px;
+    background: #fcfdff;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.case-list-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.case-list-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 41px;
+    height: 41px;
+    border-radius: 11px;
+    background: #edf3fa;
+    color: #214a78;
+    font-size: 19px;
+}
+
+.case-list-card-heading h2 {
+    color: #142b4a;
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.case-list-card-heading p {
+    color: #8995a5;
+    font-size: 11px;
+    margin: 5px 0 0;
+}
+
+.case-list-record-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    background: #fff4dc;
+    color: #98721f;
+    border: 1px solid #f0dfb5;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* Table */
+
+.case-list-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.case-list-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+}
+
+.case-list-table thead th {
+    background: #f5f8fb;
+    color: #65758a;
+    padding: 15px 17px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e7edf4;
+}
+
+.case-list-table tbody td {
+    padding: 17px;
+    font-size: 12px;
+    color: #526174;
+    border-bottom: 1px solid #f0f3f7;
+    vertical-align: middle;
+}
+
+.case-list-table tbody tr {
+    transition: background .2s ease;
+}
+
+.case-list-table tbody tr:hover {
+    background: #f9fbfe;
+}
+
+.case-list-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Case number link */
+
+.case-list-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #214a78 !important;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .2s ease;
+}
+
+.case-list-number:hover {
+    color: #c49a3d !important;
+}
+
+.case-list-number-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    background: #edf3fa;
+    color: #214a78;
+    border-radius: 7px;
+    font-size: 13px;
+    transition: all .2s ease;
+}
+
+.case-list-table tbody tr:hover .case-list-number-icon {
+    background: #142b4a;
+    color: #fff;
+}
+
+/* Case type */
+
+.case-list-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    border: 1px solid #dce4ed;
+    color: #526174;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* Parties summary */
+
+.case-list-parties {
+    color: #65758a;
+    font-size: 11px;
+    line-height: 1.8;
+    max-width: 280px;
+    overflow-wrap: anywhere;
+}
+
+/* Hearing date */
+
+.case-list-hearing {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #526174;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.case-list-hearing-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 7px;
+    background: #fff4dc;
+    color: #a17c28;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.case-list-hearing-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 150px;
+    white-space: normal;
+}
+
+.case-list-hearing-date {
+    color: #334b68;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.case-list-hearing-time {
+    color: #65758a;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.case-list-hearing-time i {
+    color: #a17c28;
+    margin-right: 3px;
+}
+
+.case-list-hearing-meta {
+    color: #8995a5;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+/* Status badge */
+
+.case-list-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 30px;
+    background: #edf3fa;
+    border: 1px solid #dce5ef;
+    color: #214a78;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.case-list-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #5280b5;
+}
+
+/* Created date */
+
+.case-list-created {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #8491a3;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.case-list-created i {
+    color: #a0aab7;
+}
+
+/* Empty state */
+
+.case-list-empty {
+    text-align: center;
+    padding: 26px 20px !important;
+}
+
+.case-list-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 17px;
+    background: #edf3fa;
+    color: #7890ad;
+    font-size: 27px;
+}
+
+.case-list-empty h3 {
+    color: #334b68;
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.case-list-empty p {
+    color: #8995a5;
+    font-size: 12px;
+    margin: 0 0 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 992px) {
+    .case-list-header {
+        align-items: flex-start;
+    }
+
+    .case-list-table { min-width: 980px; }
+}
+
+@media (max-width: 768px) {
+    .case-list-heading h1 {
+        font-size: 23px;
+    }
+
+    .case-list-card-header {
+        padding: 17px;
+    }
+
+    .case-list-table thead th,
+    .case-list-table tbody td {
+        padding: 13px;
+    }
+}
+
+@media (max-width: 576px) {
+    .case-list-header {
+        flex-direction: column;
+    }
+
+    .case-new-btn {
+        width: 100%;
+    }
+
+    .case-list-card-heading h2 {
+        font-size: 14px;
+    }
+}
+
+.case-list-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.8fr) repeat(4, minmax(130px, 1fr)) auto auto;
+    align-items: end;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #edf1f5;
+    background: #fff;
+}
+.case-list-filter-field label { display:block; margin-bottom:5px; color:#65758a; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.35px; }
+.case-list-filter-field input,.case-list-filter-field select { width:100%; min-height:38px; padding:8px 10px; border:1px solid #dce4ed; border-radius:8px; color:#33475f; background:#fff; font:inherit; font-size:12px; }
+.case-list-filter-submit,.case-list-filter-reset { display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:8px 12px; border-radius:8px; font-size:11px; font-weight:800; text-decoration:none; white-space:nowrap; }
+.case-list-filter-submit { border:1px solid #142b4a; color:#fff; background:#142b4a; cursor:pointer; }
+.case-list-filter-reset { border:1px solid #dce4ed; color:#526174; background:#fff; }
+.case-list-result-count { padding:12px 20px 0; color:#718096; font-size:11px; }
+.case-list-pagination { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px; border-top:1px solid #edf1f5; color:#718096; font-size:11px; }
+.case-list-pagination a { padding:7px 11px; border:1px solid #dce4ed; border-radius:8px; color:#294c72; background:#fff; text-decoration:none; font-weight:750; }
+@media (max-width: 1050px) { .case-list-filters { grid-template-columns:repeat(3,minmax(150px,1fr)); } }
+@media (max-width: 650px) { .case-list-filters { grid-template-columns:repeat(2,minmax(0,1fr)); padding:14px; } .case-list-filter-field:first-child { grid-column:1 / -1; } .case-list-pagination { flex-wrap:wrap; } }
+.case-desk-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin:0 0 20px; }
+.case-kp-guidance { margin:0 0 17px; padding:11px 14px; border-left:3px solid #c49a3d; border-radius:8px; background:#fffaf0; color:#6f5b32; font-size:11px; line-height:1.6; }
+.case-desk-stat { padding:17px 18px; border:1px solid #e4eaf1; border-radius:13px; background:#fff; box-shadow:0 3px 12px rgba(20,43,74,.035); }
+.case-desk-stat-label { color:#718096; font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.case-desk-stat-value { margin-top:6px; color:#142b4a; font-size:25px; font-weight:850; line-height:1; }
+.case-desk-stat-note { margin-top:6px; color:#8793a4; font-size:10px; }
+.case-queue-tabs { display:flex; align-items:center; gap:7px; overflow-x:auto; margin:0 0 14px; padding:5px; border:1px solid #e4eaf1; border-radius:11px; background:#f8fafc; }
+.case-queue-tab { display:inline-flex; align-items:center; gap:7px; padding:9px 12px; border-radius:8px; color:#526174; font-size:11px; font-weight:800; text-decoration:none; white-space:nowrap; }
+.case-queue-tab.active { color:#17324f; background:#fff; box-shadow:0 2px 7px rgba(20,43,74,.08); }
+.case-queue-count { display:inline-grid; min-width:20px; height:20px; place-items:center; padding:0 5px; border-radius:999px; background:#edf2f7; color:#526174; font-size:10px; }
+.case-queue-tab.active .case-queue-count { background:#fff1d3; color:#8a6413; }
+.case-list-filters { grid-template-columns:minmax(0,1fr) auto; }
+.case-list-advanced { grid-column:1/-1; }
+.case-list-advanced summary { width:max-content; color:#52677e; font-size:11px; font-weight:750; cursor:pointer; }
+.case-list-advanced-grid { display:grid; grid-template-columns:repeat(4,minmax(130px,1fr)) auto; align-items:end; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid #edf1f5; }
+.case-next-action { min-width:210px; max-width:320px; }
+.case-next-action strong { display:block; color:#203b59; font-size:12px; }
+.case-next-action p { margin:4px 0 7px; color:#718096; font-size:10px; line-height:1.45; }
+.case-next-action-link { display:inline-flex; align-items:center; gap:5px; color:#2864a5; font-size:10px; font-weight:850; text-decoration:none; }
+.case-next-action-link:hover { text-decoration:underline; }
+.case-list-status-label { display:inline-flex; padding:5px 8px; border-radius:999px; background:#edf3fa; color:#385775; font-size:10px; font-weight:800; white-space:nowrap; }
+.case-list-case-record .case-list-type { display:block; margin-top:5px; color:#718096; font-size:10px; }
+.case-list-case-record .case-list-created { display:block; margin-top:4px; color:#91a0b2; font-size:10px; }
+.case-flow-guide { margin:0 0 17px; padding:15px 16px; border:1px solid #e1e8ef; border-radius:12px; background:#fff; }
+.case-flow-guide h2 { margin:0 0 10px; color:#173451; font-size:12px; font-weight:850; }
+.case-flow-guide ol { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; counter-reset:case-flow; }
+.case-flow-guide li { min-width:0; padding:9px 10px; border-radius:8px; background:#f4f7fa; color:#40566d; font-size:10px; font-weight:800; line-height:1.45; counter-increment:case-flow; }
+.case-flow-guide li::before { content:counter(case-flow) ". "; color:#a17c28; font-weight:900; }
+.case-flow-guide p { margin:9px 0 0; color:#7b8795; font-size:10px; line-height:1.5; }
+@media (max-width: 900px) { .case-desk-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } .case-list-advanced-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 900px) { .case-flow-guide ol { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width: 576px) { .case-desk-summary { gap:8px; } .case-desk-stat { padding:13px; } .case-desk-stat-value { font-size:21px; } .case-list-filters { grid-template-columns:minmax(0,1fr) auto; } .case-list-advanced-grid { grid-template-columns:1fr; } .case-flow-guide ol { grid-template-columns:1fr 1fr; } }
+</style>
+
+
+<div class="case-list-page">
+
+    <!-- ======================================
+         PAGE HEADER
+    ======================================= -->
+
+    <div class="case-list-header">
+
+        <div class="case-list-heading">
+
+            <div class="case-list-eyebrow">
+                <span class="case-list-eyebrow-dot"></span>
+                KATARUNGANG PAMBARANGAY
+            </div>
+
+            <h1>
+                {% if is_case_supervisor %}Barangay Case Desk{% else %}My Assigned Cases{% endif %}
+            </h1>
+
+            <p>
+                {% if is_case_supervisor %}Review complaints, mediation (Pagpataliwala), sessions, outcomes, and the next action.{% else %}Review your assigned cases and complete the next action.{% endif %}
+            </p>
+
+        </div>
+
+        {% if is_case_supervisor %}
+            <a class="case-new-btn" href="{% url 'case_create' %}">
+                <span aria-hidden="true">📝</span>
+                Register New Case
+            </a>
+        {% endif %}
+
+    </div>
+
+    <p class="case-kp-guidance"><strong>Before processing:</strong> Confirm the proper venue and that the dispute is within Lupon authority. Some matters are excluded under the Local Government Code (RA 7160, Sections 408–409); refer uncertain cases to the Punong Barangay or legal officer.</p>
+
+    <section class="case-flow-guide" aria-labelledby="case-flow-guide-title">
+        <h2 id="case-flow-guide-title">Usual case flow</h2>
+        <ol>
+            <li>File the complaint and record the parties</li>
+            <li>Schedule mediation (Pagpataliwala)</li>
+            <li>Hold Pangkat conciliation (Pakig-uli) if unresolved</li>
+            <li>Record the minutes and outcome</li>
+            <li>Monitor agreement compliance or referral</li>
+        </ol>
+        <p>The case timeline inside each record shows which step is complete, active, or only needed if mediation is unsuccessful.</p>
+    </section>
+
+    <section class="case-desk-summary" aria-label="Case work summary">
+        <article class="case-desk-stat">
+            <div class="case-desk-stat-label">Needs attention</div>
+            <div class="case-desk-stat-value">{{ summary.needs_attention }}</div>
+            <div class="case-desk-stat-note">Active cases and agreement follow-ups</div>
+        </article>
+        <article class="case-desk-stat">
+            <div class="case-desk-stat-label">Sessions this week</div>
+            <div class="case-desk-stat-value">{{ summary.hearings_soon }}</div>
+            <div class="case-desk-stat-note">Mediation (Pagpataliwala) or conciliation (Pakig-uli) in the next 7 days</div>
+        </article>
+    </section>
+
+    <nav class="case-queue-tabs" aria-label="Case work queues">
+        <a class="case-queue-tab {% if case_queue == 'attention' %}active{% endif %}" href="?queue=attention">
+            Needs attention <span class="case-queue-count">{{ summary.needs_attention }}</span>
+        </a>
+        <a class="case-queue-tab {% if case_queue == 'all' %}active{% endif %}" href="?queue=all">
+            All cases <span class="case-queue-count">{{ summary.all_cases }}</span>
+        </a>
+        <a class="case-queue-tab {% if case_queue == 'closed' %}active{% endif %}" href="?queue=closed">
+            Closed / resolved <span class="case-queue-count">{{ summary.closed_cases }}</span>
+        </a>
+    </nav>
+
+    <!-- ======================================
+         CASES TABLE
+    ======================================= -->
+
+    <div class="case-list-card">
+
+        <div class="case-list-card-header">
+
+            <div class="case-list-card-heading">
+
+                <div class="case-list-card-icon">
+                📁
+                </div>
+
+                <div>
+                    <h2>{% if case_queue == "attention" %}Cases needing attention{% elif case_queue == "closed" %}Closed and resolved cases{% else %}All barangay cases{% endif %}</h2>
+                    <p>{% if case_queue == "attention" %}Open each case’s next step and work through the pending action.{% elif case_queue == "closed" %}Review cases whose resolution or agreement follow-up is complete.{% else %}Search and review every case in the registry.{% endif %}</p>
+                </div>
+
+            </div>
+
+            <span class="case-list-record-badge">
+                KP Case Register
+            </span>
+
+        </div>
+
+
+        <form class="case-list-filters" method="get" action="{% url 'cases' %}">
+            <input type="hidden" name="queue" value="{{ case_queue }}">
+            <div class="case-list-filter-field">
+                <label for="case-search">Search cases</label>
+                <input id="case-search" name="q" value="{{ search }}" type="search" placeholder="Case no., type, party name">
+            </div>
+            <button class="case-list-filter-submit" type="submit">Search</button>
+            <details class="case-list-advanced" {% if selected_year != "all" or selected_status or date_from or date_to %}open{% endif %}>
+                <summary>More filters</summary>
+                <div class="case-list-advanced-grid">
+                    <div class="case-list-filter-field">
+                        <label for="case-year">Filing year</label>
+                        <select id="case-year" name="year">
+                            <option value="all" {% if selected_year == "all" %}selected{% endif %}>All years</option>
+                            {% for year in year_options %}
+                                <option value="{{ year }}" {% if selected_year|stringformat:"s" == year|stringformat:"s" %}selected{% endif %}>{{ year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="case-list-filter-field">
+                        <label for="case-status">Status</label>
+                        <select id="case-status" name="status">
+                            <option value="">All statuses</option>
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="case-list-filter-field">
+                        <label for="case-date-from">Filed from</label>
+                        <input id="case-date-from" name="date_from" type="date" value="{{ date_from }}">
+                    </div>
+                    <div class="case-list-filter-field">
+                        <label for="case-date-to">Filed to</label>
+                        <input id="case-date-to" name="date_to" type="date" value="{{ date_to }}">
+                    </div>
+                    <button class="case-list-filter-submit" type="submit">Apply filters</button>
+                    <a class="case-list-filter-reset" href="{% url 'cases' %}?queue={{ case_queue }}">Clear filters</a>
+                </div>
+            </details>
+        </form>
+
+        <div class="case-list-result-count">
+            {% if total_count %}Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ total_count }} case{{ total_count|pluralize }}{% else %}No cases match these filters{% endif %}
+        </div>
+
+        <div class="case-list-table-wrapper">
+
+            <table class="case-list-table">
+
+                <thead>
+                    <tr>
+                        <th>Case</th>
+                        <th>Parties</th>
+                        <th>Status</th>
+                        <th>Next step</th>
+                        <th>Next session</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for x in items %}
+
+                    <tr>
+
+                        <!-- CASE RECORD -->
+
+                        <td class="case-list-case-record">
+                            <a class="case-list-number"
+                               href="{% url 'case_detail' x.pk %}">
+
+                                <span class="case-list-number-icon">
+                                    📁
+                                </span>
+
+                                {{ x.case_number }}
+
+                            </a>
+                            <span class="case-list-type">🏷️ {{ x.case_type }}</span>
+                            <span class="case-list-created">Filed {{ x.created_at|date:"M d, Y" }}</span>
+                        </td>
+
+
+                        <!-- PARTIES SUMMARY -->
+
+                        <td>
+                            <div class="case-list-parties">
+                                {{ x.parties_summary|default:"No parties listed." }}
+                            </div>
+                        </td>
+
+                        <td><span class="case-list-status-label">{{ x.get_status_display }}</span></td>
+
+                        <td>
+                            <div class="case-next-action">
+                                <strong>{{ x.next_action.label }}</strong>
+                                <p>{{ x.next_action.summary }}</p>
+                                {% if x.next_action.url %}
+                                    <a class="case-next-action-link" href="{{ x.next_action.url }}">Open next step →</a>
+                                {% endif %}
+                            </div>
+                        </td>
+
+
+                        <!-- NEXT SCHEDULED HEARING -->
+
+                        <td>
+                            {% with next_hearing=x.next_hearing %}
+                                {% if next_hearing %}
+                                    <div class="case-list-hearing">
+                                        <span class="case-list-hearing-icon">
+                                            🗓️
+                                        </span>
+
+                                        <div class="case-list-hearing-details">
+                                            <strong class="case-list-hearing-date">
+                                                {{ next_hearing.scheduled_at|date:"M d, Y" }}
+                                            </strong>
+
+                                            <span class="case-list-hearing-time">
+                                                ◷
+                                                {{ next_hearing.scheduled_at|date:"h:i A" }}
+                                            </span>
+
+                                            <span class="case-list-hearing-meta">
+                                                {{ next_hearing.get_hearing_type_display }}
+                                                {% if next_hearing.location %}
+                                                    · {{ next_hearing.location }}
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <span class="case-list-status">
+                                        <span class="case-list-status-dot"
+                                              style="background:#a0aab7;"></span>
+                                        No Upcoming Hearing
+                                    </span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5" class="case-list-empty">
+
+                            <div class="case-list-empty-icon">
+                                📂
+                            </div>
+
+                            <h3>No Cases Found</h3>
+
+                            <p>No cases match the selected filing year and filters.</p>
+                            {% if is_case_supervisor %}
+                                <a class="case-new-btn" href="{% url 'case_create' %}">
+                                    <span aria-hidden="true">📝</span>
+                                    Register First Case
+                                </a>
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="case-list-pagination" aria-label="Case list pages">
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                <div style="display:flex;gap:8px;">
+                    {% if page_obj.has_previous %}
+                        <a href="?queue={{ case_queue }}&amp;q={{ search|urlencode }}&amp;year={{ selected_year|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;date_from={{ date_from|urlencode }}&amp;date_to={{ date_to|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <a href="?queue={{ case_queue }}&amp;q={{ search|urlencode }}&amp;year={{ selected_year|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;date_from={{ date_from|urlencode }}&amp;date_to={{ date_to|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

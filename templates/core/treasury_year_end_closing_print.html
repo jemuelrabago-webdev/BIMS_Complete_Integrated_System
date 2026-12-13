@@ -1,0 +1,392 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year-End Treasury Closing - FY {{ closing.fiscal_year }}</title>
+
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 18mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #222;
+            background: #fff;
+            margin: 0;
+            font-size: 12px;
+        }
+
+        .print-actions {
+            max-width: 850px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .print-btn {
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            background: #17365d;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .document {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 15px 25px;
+        }
+
+        .official-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .seal-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .barangay-seal {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+        }
+
+        .republic {
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .province,
+        .municipality,
+        .barangay {
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: .6px;
+        }
+
+        .office {
+            font-size: 13px;
+            font-style: italic;
+            margin-top: 3px;
+        }
+
+        .header-divider {
+            width: 75%;
+            height: 2px;
+            background: #c5a45d;
+            margin: 12px auto 0;
+        }
+
+        .document-title {
+            text-align: center;
+            margin: 25px 0 5px;
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .document-subtitle {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border: 1px solid #777;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
+
+        .details {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .details th,
+        .details td {
+            border: 1px solid #bbb;
+            padding: 11px 12px;
+            text-align: left;
+        }
+
+        .details th {
+            background: #f0f2f5;
+            width: 65%;
+            font-weight: bold;
+        }
+
+        .details td.amount {
+            text-align: right;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .details tr.total th,
+        .details tr.total td {
+            background: #e9edf3;
+            font-weight: bold;
+        }
+
+        .details tr.ending th,
+        .details tr.ending td {
+            background: #e8f0e8;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .remarks {
+            margin-top: 25px;
+        }
+
+        .remarks-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .remarks-content {
+            min-height: 55px;
+            border: 1px solid #bbb;
+            padding: 10px;
+            white-space: pre-wrap;
+        }
+
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            margin-top: 65px;
+        }
+
+        .signature {
+            width: 45%;
+            text-align: center;
+        }
+
+        .signature-line {
+            border-top: 1px solid #333;
+            margin-bottom: 7px;
+        }
+
+        .signature-name {
+            font-weight: bold;
+            text-transform: uppercase;
+            min-height: 16px;
+        }
+
+        .signature-role {
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .approval-date {
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .footer {
+            margin-top: 45px;
+            padding-top: 8px;
+            border-top: 1px solid #bbb;
+            text-align: center;
+            color: #666;
+            font-size: 9px;
+        }
+
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .print-actions {
+                display: none !important;
+            }
+
+            .document {
+                max-width: none;
+                padding: 0;
+                margin: 0;
+            }
+        }
+
+        @media screen {
+            body {
+                background: #eee;
+            }
+
+            .document {
+                background: white;
+                min-height: 297mm;
+                padding: 20mm;
+                box-shadow: 0 2px 12px rgba(0,0,0,.12);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="print-actions">
+    <button class="print-btn" onclick="window.print()">
+        Print Year-End Closing
+    </button>
+</div>
+
+<main class="document">
+
+    <!-- OFFICIAL BARANGAY HEADER -->
+    <div class="official-header">
+
+        <div class="seal-container">
+            {% if barangay_settings and barangay_settings.barangay_seal %}
+                <img
+                    src="{{ barangay_settings.barangay_seal.url }}"
+                    alt="Official Barangay Seal"
+                    class="barangay-seal"
+                >
+            {% endif %}
+        </div>
+
+        <div class="republic">
+            REPUBLIC OF THE PHILIPPINES
+        </div>
+
+        <div class="province">
+            PROVINCE OF
+            {{ barangay_settings.province|default:"YOUR PROVINCE"|upper }}
+        </div>
+
+        <div class="municipality">
+            MUNICIPALITY OF
+            {{ barangay_settings.municipality|default:"YOUR MUNICIPALITY"|upper }}
+        </div>
+
+        <div class="barangay">
+            BARANGAY
+            {{ barangay_settings.barangay_name|default:"YOUR BARANGAY"|upper }}
+        </div>
+
+        <div class="office">
+            OFFICE OF THE PUNONG BARANGAY
+        </div>
+
+        <div class="header-divider"></div>
+    </div>
+
+    <div class="document-title">
+        Year-End Treasury Closing Statement
+    </div>
+
+    <div class="document-subtitle">
+        Fiscal Year {{ closing.fiscal_year }}
+        <br><br>
+        <span class="status">
+            {{ closing.get_status_display|upper }}
+        </span>
+    </div>
+
+    <!-- FINANCIAL SUMMARY -->
+    <table class="details">
+        <tbody>
+            <tr>
+                <th>Beginning Cash on Hand</th>
+                <td class="amount">
+                    ₱{{ closing.beginning_cash_on_hand|floatformat:2 }}
+                </td>
+            </tr>
+
+            <tr class="ending">
+                <th>Ending Cash on Hand</th>
+                <td class="amount">
+                    ₱{{ closing.ending_cash_on_hand|floatformat:2 }}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="remarks">
+        <div class="remarks-title">Remarks / Explanation</div>
+        <div class="remarks-content">
+            {{ closing.remarks|default:"No remarks provided." }}
+        </div>
+    </div>
+
+    <!-- PREPARATION AND APPROVAL -->
+    <div class="signature-section">
+
+        <div class="signature">
+            <div class="signature-line"></div>
+            <div class="signature-name">
+                {% if closing.prepared_by %}
+                    {{ closing.prepared_by.get_full_name|default:closing.prepared_by.username }}
+                {% else %}
+                    __________________________
+                {% endif %}
+            </div>
+            <div class="signature-role">
+                Prepared By
+            </div>
+        </div>
+
+        <div class="signature">
+            <div class="signature-line"></div>
+            <div class="signature-name">
+                {% if closing.approved_by %}
+                    {{ closing.approved_by.get_full_name|default:closing.approved_by.username }}
+                {% else %}
+                    __________________________
+                {% endif %}
+            </div>
+            <div class="signature-role">
+                Approved By
+            </div>
+
+            {% if closing.approved_at %}
+                <div class="approval-date">
+                    Approved on {{ closing.approved_at|date:"F d, Y h:i A" }}
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Official Year-End Treasury Closing Record |
+        Fiscal Year {{ closing.fiscal_year }}
+    </div>
+
+</main>
+
+<script>
+    window.addEventListener("load", function () {
+        window.print();
+    }, { once: true });
+</script>
+
+</body>
+</html>

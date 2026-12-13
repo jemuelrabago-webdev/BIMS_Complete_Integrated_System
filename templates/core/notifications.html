@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | BIMS{% endblock %}
+
+{% block content %}
+<style>
+    .notifications-page { max-width: 1100px; margin: 0 auto; }
+    .notifications-header { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin-bottom:22px; }
+    .notifications-header h1 { margin:0; color:#17324f; font-size:28px; font-weight:850; }
+    .notifications-header p { margin:7px 0 0; color:#718096; font-size:13px; }
+    .notification-card { display:flex; align-items:flex-start; gap:14px; padding:18px 20px; margin-bottom:10px; border:1px solid #dfe7f0; border-radius:14px; background:#fff; color:inherit; text-decoration:none; box-shadow:0 5px 16px rgba(20,42,67,.035); transition:border-color .15s, transform .15s, box-shadow .15s; }
+    .notification-card:hover { border-color:#b8c9dd; transform:translateY(-1px); box-shadow:0 9px 22px rgba(20,42,67,.075); }
+    .notification-card.unread { border-left:4px solid #c59b45; background:#fffdf8; }
+    .notification-mark { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; border-radius:12px; color:#17324f; background:#edf3f8; font-size:17px; font-weight:800; }
+    .notification-card.unread .notification-mark { color:#8a641e; background:#fbf1d9; }
+    .notification-copy { flex:1; min-width:0; }
+    .notification-title-row { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .notification-title { color:#1c3552; font-weight:800; font-size:14px; }
+    .notification-date { color:#8291a4; white-space:nowrap; font-size:11px; }
+    .notification-message { margin-top:5px; color:#607086; font-size:13px; line-height:1.55; }
+    .notification-meta { margin-top:8px; color:#8996a8; font-size:11px; }
+    .notification-state { display:inline-block; margin-left:8px; padding:3px 8px; border:1px solid #dfe7f0; border-radius:999px; color:#708096; font-size:10px; font-weight:800; text-transform:uppercase; }
+    .notification-empty { padding:26px 22px; border:1px dashed #ccd7e4; border-radius:16px; color:#77869a; text-align:center; background:#fff; }
+    .notification-empty strong { display:block; margin-bottom:5px; color:#1c3552; font-size:16px; }
+    @media (max-width:650px) { .notifications-header { flex-direction:column; } .notification-title-row { align-items:flex-start; flex-direction:column; gap:4px; } }
+</style>
+
+<section class="notifications-page">
+    <header class="notifications-header">
+        <div>
+            <h1>Notifications</h1>
+            <p>Workflow actions, account decisions, approvals, verifications, and resident links assigned to your account.</p>
+        </div>
+        {% if unread_count %}
+            <form method="post" action="{% url 'notifications_mark_all_read' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary">Mark all as read</button>
+            </form>
+        {% endif %}
+    </header>
+
+    {% for item in items %}
+        <a class="notification-card {% if not item.read_at %}unread{% endif %}" href="{% url 'notification_open' item.pk %}">
+            <span class="notification-mark" aria-hidden="true">{% if item.category == "action" %}◷{% elif item.category == "decision" %}✓{% else %}•{% endif %}</span>
+            <span class="notification-copy">
+                <span class="notification-title-row">
+                    <span class="notification-title">{{ item.title }}</span>
+                    <time class="notification-date" datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"M j, Y · g:i A" }}</time>
+                </span>
+                <span class="notification-message">{{ item.message }}</span>
+                <span class="notification-meta">From {% if item.actor %}{{ item.actor.get_full_name|default:item.actor.username }}{% else %}BIMS workflow{% endif %}{% if item.read_at %}<span class="notification-state">Read</span>{% else %}<span class="notification-state">Unread</span>{% endif %}</span>
+            </span>
+        </a>
+    {% empty %}
+        <div class="notification-empty">
+            <strong>You’re all caught up.</strong>
+            Notifications for approvals, verification, assignments, and resident links will appear here.
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Summons Service and Return{% endblock %}
+
+{% block content %}
+<style>
+.case-followup-page{max-width:850px;margin:0 auto;padding:clamp(14px,2.5vw,28px)}
+.case-followup-card{overflow:hidden;border:1px solid #e2e8f0;border-radius:15px;background:#fff;box-shadow:0 8px 24px rgba(20,43,74,.07)}
+.case-followup-head{padding:22px 24px;border-bottom:1px solid #e8edf3;background:#f9fbfd}
+.case-followup-head h1{margin:0;color:#142b4a;font-size:22px}
+.case-followup-head p{margin:6px 0 0;color:#718096;font-size:13px}
+.case-followup-body{padding:22px 24px}
+.case-followup-section{margin:0 0 18px;padding:16px;border:1px solid #e7edf4;border-radius:11px}
+.case-followup-section h2{margin:0 0 14px;color:#142b4a;font-size:15px}
+.case-followup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.case-followup-field label{display:block;margin-bottom:6px;color:#334b68;font-size:12px;font-weight:800}
+.case-followup-field textarea,.case-followup-field input,.case-followup-field select{width:100%;padding:10px 12px;border:1px solid #d8e1eb;border-radius:8px;background:#fff;font:inherit}
+.case-followup-wide{grid-column:1/-1}
+.case-followup-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.case-followup-actions a,.case-followup-actions button{padding:10px 14px;border:1px solid #dce4ed;border-radius:8px;background:#fff;color:#40546b;text-decoration:none;font-weight:750;cursor:pointer}
+.case-followup-actions button{border-color:#142b4a;background:#142b4a;color:#fff}
+@media(max-width:620px){.case-followup-grid{grid-template-columns:1fr}.case-followup-wide{grid-column:auto}.case-followup-body{padding:16px}.case-followup-head{padding:18px}}
+</style>
+<div class="case-followup-page">
+    <section class="case-followup-card">
+        <header class="case-followup-head">
+            <h1>Summons Service and Officer's Return</h1>
+            <p>{{ case.case_number }} · {{ summons.respondent.full_name }} · {{ summons.hearing.scheduled_at|date:"F d, Y · g:i A" }}</p>
+        </header>
+        <form method="post" class="case-followup-body">
+            {% csrf_token %}
+            <section class="case-followup-section">
+                <h2>Service attempt</h2>
+                <div class="case-followup-grid">
+                    {% for field in form %}
+                        {% if field.name != "return_filed_at" and field.name != "return_notes" %}
+                            <div class="case-followup-field {% if field.name == 'service_notes' %}case-followup-wide{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}{{ field.errors }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="case-followup-section">
+                <h2>Officer's return</h2>
+                <div class="case-followup-grid">
+                    {% for field in form %}
+                        {% if field.name == "return_filed_at" or field.name == "return_notes" %}
+                            <div class="case-followup-field {% if field.name == 'return_notes' %}case-followup-wide{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}{{ field.errors }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </section>
+            <div class="case-followup-actions">
+                <a href="{% url 'case_detail' case.pk %}#case-summons-records">Cancel</a>
+                <button type="submit">Save Service Record</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

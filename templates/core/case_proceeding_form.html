@@ -1,0 +1,436 @@
+
+{% extends "base.html" %}
+
+{% block title %}Record Case Proceedings - {{ case.case_number }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .proceeding-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 10px 0 30px;
+    }
+
+    .proceeding-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .proceeding-header h1 {
+        color: #142b4a;
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0 0 8px;
+    }
+
+    .proceeding-header p {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .proceeding-case-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 7px 13px;
+        border: 1px solid #dce5ef;
+        border-radius: 8px;
+        background: #edf3fa;
+        color: #214a78;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .proceeding-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border: 1px solid #dbe3ed;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #142b4a !important;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .proceeding-back-btn:hover {
+        background: #f1f5f9;
+        border-color: #c49a3d;
+        transform: translateY(-1px);
+    }
+
+    .proceeding-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(20, 43, 74, .07);
+    }
+
+    .proceeding-card-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 24px 30px;
+        background: linear-gradient(135deg, #142b4a, #235ca8);
+    }
+
+    .proceeding-header-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 13px;
+        background: rgba(255,255,255,.14);
+        border: 1px solid rgba(255,255,255,.2);
+        color: #ffffff;
+        font-size: 23px;
+    }
+
+    .proceeding-card-header h2 {
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .proceeding-card-header p {
+        color: #dbeafe;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .proceeding-card-body {
+        padding: 30px;
+    }
+
+    .proceeding-intro {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-bottom: 25px;
+    }
+
+    .proceeding-form .mb-3 {
+        margin-bottom: 24px !important;
+    }
+
+    .proceeding-form label,
+    .proceeding-form .form-label {
+        display: block;
+        color: #263b56;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .proceeding-form input:not([type="checkbox"]):not([type="radio"]),
+    .proceeding-form select,
+    .proceeding-form textarea {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #142b4a;
+        font-size: 14px;
+        transition: all .2s ease;
+    }
+
+    .proceeding-form input:focus,
+    .proceeding-form select:focus,
+    .proceeding-form textarea:focus {
+        outline: none;
+        border-color: #235ca8;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(35, 92, 168, .12);
+    }
+
+    .proceeding-form input[type="checkbox"],
+    .proceeding-form input[type="radio"] {
+        width: auto;
+        margin-right: 8px;
+    }
+
+    .proceeding-form .form-text,
+    .proceeding-form small {
+        display: block;
+        margin-top: 8px;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .proceeding-form .text-danger {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .proceeding-error {
+        padding: 15px 18px;
+        border-radius: 10px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        margin-bottom: 22px;
+        font-size: 13px;
+    }
+
+    .proceeding-info-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        background: #eff6ff;
+        border: 1px solid #d1e3f8;
+        border-left: 5px solid #235ca8;
+        border-radius: 11px;
+        padding: 17px 19px;
+        margin-top: 10px;
+        color: #23476d;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .proceeding-info-icon {
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .proceeding-info-notice strong {
+        display: block;
+        color: #142b4a;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .proceeding-form-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 23px;
+        margin-top: 25px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .proceeding-submit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #142b4a, #235ca8);
+        color: #ffffff !important;
+        border: none;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .proceeding-submit-btn:hover {
+        background: #0f223d;
+        box-shadow: 0 5px 15px rgba(20,43,74,.2);
+        transform: translateY(-1px);
+    }
+
+    .proceeding-cancel-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 24px;
+        background: #ffffff;
+        color: #475569 !important;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .proceeding-cancel-btn:hover {
+        background: #f1f5f9;
+        color: #142b4a !important;
+    }
+
+    .proceeding-security-footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #8793a4;
+        font-size: 11px;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .proceeding-page {
+            padding: 5px 0 20px;
+        }
+
+        .proceeding-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .proceeding-header h1 {
+            font-size: 23px;
+        }
+
+        .proceeding-card-header {
+            padding: 20px;
+        }
+
+        .proceeding-card-body {
+            padding: 20px;
+        }
+
+        .proceeding-form-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .proceeding-submit-btn,
+        .proceeding-cancel-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="proceeding-page">
+
+    <!-- Page Header -->
+    <div class="proceeding-header">
+        <div>
+            <h1>📝 Record Case Proceedings</h1>
+            <p>Document the official actions, minutes, and developments of the case.</p>
+
+            <div class="proceeding-case-badge">
+                <i class="bi bi-hash"></i>
+                Case No. {{ case.case_number }}
+            </div>
+        </div>
+
+        <a href="{% url 'case_detail' case.pk %}"
+           class="proceeding-back-btn">
+            ← Back to Case
+        </a>
+    </div>
+
+    <!-- Proceedings Form Card -->
+    <div class="proceeding-card">
+
+        <div class="proceeding-card-header">
+            <div class="proceeding-header-icon">
+                <i class="bi bi-journal-text"></i>
+            </div>
+
+            <div>
+                <h2>Proceedings Information</h2>
+                <p>Enter the details of the proceedings for this case.</p>
+            </div>
+        </div>
+
+        <div class="proceeding-card-body">
+
+            <p class="proceeding-intro">
+                Record the proceedings accurately and objectively.
+                Ensure that the information entered reflects the
+                actions taken, agreements discussed, and important
+                developments during the case hearing or session.
+            </p>
+
+            <form method="POST" class="proceeding-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="proceeding-error">
+                        <strong>⚠ Please correct the following errors:</strong>
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="mb-3">
+
+                        <label for="{{ field.id_for_label }}"
+                               class="form-label">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="form-text text-muted">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">
+                                ⚠ {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+                {% endfor %}
+
+                <!-- Recording Reminder -->
+                <div class="proceeding-info-notice">
+                    <span class="proceeding-info-icon">📌</span>
+
+                    <div>
+                        <strong>Official Recording Reminder</strong>
+                        Review the details before saving. These proceedings
+                        will become part of the official case record and
+                        may be used for future reference.
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="proceeding-form-actions">
+
+                    <button type="submit" class="proceeding-submit-btn">
+                        <i class="bi bi-save2"></i>
+                        Save Proceedings
+                    </button>
+
+                    <a href="{% url 'case_detail' case.pk %}"
+                       class="proceeding-cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+                <div class="proceeding-security-footer">
+                    <i class="bi bi-shield-check"></i>
+                    Barangay Case Management • Official Proceedings Record
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

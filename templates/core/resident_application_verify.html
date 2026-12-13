@@ -1,0 +1,593 @@
+
+{% extends "base.html" %}
+
+{% block title %}Verify Resident | BIMS{% endblock %}
+
+{% block content %}
+
+<style>
+/* ==========================================
+   RESIDENT PROFILE VERIFICATION
+   BIMS PREMIUM NAVY & GOLD THEME
+========================================== */
+
+.verification-container {
+    max-width: 1450px;
+    margin: 0 auto;
+    animation: verifyFade 0.4s ease;
+}
+
+@keyframes verifyFade {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.verification-header {
+    margin-bottom: 28px;
+}
+
+.verification-header h1 {
+    color: #142b4a;
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.verification-header p {
+    color: #8491a3;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.verification-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #fff7e5;
+    color: #a17c28;
+    border: 1px solid #f0dfb5;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    margin-bottom: 12px;
+}
+
+.verification-label span {
+    width: 7px;
+    height: 7px;
+    background: #c69a3b;
+    border-radius: 50%;
+}
+
+.verification-card {
+    background: #fff;
+    border: 1px solid #e7edf4;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px rgba(20, 43, 74, .04);
+}
+
+.verification-card-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 21px 25px;
+    border-bottom: 1px solid #edf1f5;
+    background: #fcfdff;
+}
+
+.verification-card-header h2 {
+    color: #142b4a;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.verification-card-header p {
+    color: #8995a5;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.verification-header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #edf3fa;
+    color: #214a78;
+    font-size: 21px;
+}
+
+.verification-header-icon.gold {
+    background: #fff4dc;
+    color: #a17c28;
+}
+
+.verification-card-body {
+    padding: 25px;
+}
+
+.applicant-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.applicant-info-item {
+    padding: 14px 16px;
+    border: 1px solid #edf1f5;
+    background: #f9fbfd;
+    border-radius: 10px;
+}
+
+.applicant-info-label {
+    display: block;
+    color: #8a96a6;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    margin-bottom: 7px;
+}
+
+.applicant-info-value {
+    color: #243b59;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.verification-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #e8f7ef;
+    color: #21804e;
+    border: 1px solid #c9ead7;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 20px;
+}
+
+.verification-status span {
+    width: 7px;
+    height: 7px;
+    background: #2e9b61;
+    border-radius: 50%;
+}
+
+/* Search form */
+
+.resident-search-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.resident-search-form input {
+    min-height: 45px;
+    border: 1px solid #dce4ed;
+    border-radius: 9px;
+    padding: 10px 15px;
+    font-size: 13px;
+    background: #fbfcfe;
+    transition: border .2s, box-shadow .2s;
+}
+
+.resident-search-form input:focus {
+    border-color: #285582;
+    box-shadow: 0 0 0 3px rgba(35, 91, 151, .09);
+    outline: none;
+    background: #fff;
+}
+
+.verification-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    border-radius: 8px;
+    padding: 10px 17px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all .2s ease;
+    white-space: nowrap;
+}
+
+.verification-btn-primary {
+    background: #142b4a;
+    color: #fff !important;
+}
+
+.verification-btn-primary:hover {
+    background: #234b78;
+    transform: translateY(-1px);
+}
+
+.verification-btn-success {
+    background: #238451;
+    color: #fff !important;
+}
+
+.verification-btn-success:hover {
+    background: #17683e;
+    transform: translateY(-1px);
+}
+
+.verification-btn-outline {
+    background: #fff;
+    color: #526174 !important;
+    border-color: #dce4ed;
+}
+
+.verification-btn-outline:hover {
+    background: #f5f8fb;
+    border-color: #cbd6e2;
+}
+
+/* Resident results table */
+
+.resident-verification-table {
+    border: 1px solid #edf1f5;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.resident-verification-table table {
+    margin-bottom: 0;
+    min-width: 800px;
+}
+
+.resident-verification-table thead th {
+    background: #f5f8fb;
+    color: #65758a;
+    padding: 15px 17px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    border-bottom: 1px solid #e7edf4;
+}
+
+.resident-verification-table tbody td {
+    padding: 15px 17px;
+    font-size: 12px;
+    color: #526174;
+    border-bottom: 1px solid #f0f3f7;
+}
+
+.resident-verification-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.resident-verification-table tbody tr:hover {
+    background: #f9fbfe;
+}
+
+.resident-name {
+    color: #1c3656;
+    font-weight: 700;
+}
+
+.resident-address {
+    max-width: 240px;
+    line-height: 1.6;
+}
+
+.verification-empty {
+    text-align: center;
+    padding: 24px 20px !important;
+    color: #8794a5 !important;
+    line-height: 1.8;
+}
+
+.verification-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 5px;
+    border-top: 1px solid #edf1f5;
+    margin-top: 5px;
+}
+
+.verification-actions-heading {
+    font-size: 12px;
+    color: #65758a;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+/* Django messages */
+
+.verification-message {
+    padding: 13px 17px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    border: 1px solid #cfe2f6;
+    background: #eff7ff;
+    color: #285582;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .verification-header h1 {
+        font-size: 22px;
+    }
+
+    .verification-card-header,
+    .verification-card-body {
+        padding: 18px;
+    }
+
+    .applicant-info-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .resident-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .resident-search-form button {
+        width: 100%;
+    }
+
+    .verification-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .verification-actions .verification-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="verification-container">
+
+    <!-- Page Header -->
+    <div class="verification-header">
+        <div class="verification-label">
+            <span></span> RESIDENT RECORD MANAGEMENT
+        </div>
+
+        <h1>Resident Profile Verification</h1>
+
+        <p>
+            Verify the applicant's identity before linking or creating
+            an official resident record.
+        </p>
+    </div>
+
+    <!-- System Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="verification-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Approved Applicant Information -->
+    <div class="verification-card">
+
+        <div class="verification-card-header">
+            <div class="verification-header-icon gold">👤</div>
+
+            <div>
+                <h2>Approved Applicant</h2>
+                <p>Review the applicant's submitted information.</p>
+            </div>
+        </div>
+
+        <div class="verification-card-body">
+
+            <div class="applicant-info-grid">
+
+                <div class="applicant-info-item">
+                    <span class="applicant-info-label">Full Name</span>
+                    <div class="applicant-info-value">
+                        {{ application.user.first_name }}
+                        {{ application.user.last_name }}
+                    </div>
+                </div>
+
+                <div class="applicant-info-item">
+                    <span class="applicant-info-label">Username</span>
+                    <div class="applicant-info-value">
+                        {{ application.user.username }}
+                    </div>
+                </div>
+
+                <div class="applicant-info-item">
+                    <span class="applicant-info-label">Date of Birth</span>
+                    <div class="applicant-info-value">
+                        {{ application.birth_date|date:"M d, Y" }}
+                    </div>
+                </div>
+
+                <div class="applicant-info-item">
+                    <span class="applicant-info-label">Contact Number</span>
+                    <div class="applicant-info-value">
+                        {{ application.contact_number|default:"—" }}
+                    </div>
+                </div>
+
+                <div class="applicant-info-item" style="grid-column: 1 / -1;">
+                    <span class="applicant-info-label">Complete Address</span>
+                    <div class="applicant-info-value">
+                        {{ application.address }}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="verification-status">
+                <span></span> Application Approved
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Existing Resident Search -->
+    <div class="verification-card">
+
+        <div class="verification-card-header">
+            <div class="verification-header-icon">🔎</div>
+
+            <div>
+                <h2>Find an Existing Resident</h2>
+                <p>
+                    Search the official resident registry before creating
+                    a new record to prevent duplicates.
+                </p>
+            </div>
+        </div>
+
+        <div class="verification-card-body">
+
+            <form method="get" class="resident-search-form">
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search }}"
+                    class="form-control"
+                    placeholder="Search by name, household number, or contact..."
+                    aria-label="Search existing resident records"
+                >
+
+                <button class="verification-btn verification-btn-primary"
+                        type="submit">
+                    🔍 Search Residents
+                </button>
+
+            </form>
+
+            <!-- Resident Search Results -->
+            <div class="resident-verification-table">
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Resident Name</th>
+                                <th>Birth Date</th>
+                                <th>Contact Number</th>
+                                <th>Address</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for resident in residents %}
+
+                            <tr>
+
+                                <td>
+                                    <div class="resident-name">
+                                        {{ resident.first_name }}
+                                        {{ resident.last_name }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ resident.birth_date|date:"M d, Y"|default:"—" }}
+                                </td>
+
+                                <td>
+                                    {{ resident.contact_number|default:"—" }}
+                                </td>
+
+                                <td>
+                                    <div class="resident-address">
+                                        {{ resident.address }}
+                                    </div>
+                                </td>
+
+                                <td class="text-center">
+
+                                    <form method="post"
+                                          action="{% url 'resident_application_link' application.id resident.id %}"
+                                          onsubmit="return confirm('Confirm that this is the correct resident record?');">
+
+                                        {% csrf_token %}
+
+                                        <button class="verification-btn verification-btn-success"
+                                                type="submit">
+                                            ✓ Link Resident
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="5" class="verification-empty">
+                                    <div style="font-size: 28px; margin-bottom: 10px;">
+                                        📋
+                                    </div>
+
+                                    <strong>No resident records found.</strong>
+                                    <br>
+
+                                    Please verify the applicant's identity
+                                    before creating a new resident record.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- Verification Actions -->
+            <div class="verification-actions">
+
+                <a href="{% url 'resident_application_create_resident' application.id %}"
+                   class="verification-btn verification-btn-success">
+                    ＋ Create New Resident Record
+                </a>
+
+                <a href="{% url 'resident_application_list' %}"
+                   class="verification-btn verification-btn-outline">
+                    ← Back to Applications
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

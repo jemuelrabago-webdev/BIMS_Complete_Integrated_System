@@ -1,0 +1,521 @@
+
+{% extends "base.html" %}
+
+{% block title %}Request a Certificate{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --cert-navy: #142b4a;
+        --cert-blue: #235ca8;
+        --cert-gold: #c49a3d;
+        --cert-bg: #f4f7fb;
+        --cert-border: #e1e8f0;
+        --cert-muted: #64748b;
+        --cert-white: #ffffff;
+        --cert-radius: 16px;
+    }
+
+    .certificate-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 10px 0 40px;
+    }
+
+    /* Header */
+    .certificate-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+    }
+
+    .certificate-heading {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .certificate-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--cert-navy), var(--cert-blue));
+        color: white;
+        font-size: 26px;
+        box-shadow: 0 8px 20px rgba(20, 43, 74, 0.18);
+        flex-shrink: 0;
+    }
+
+    .certificate-heading h1 {
+        color: var(--cert-navy);
+        font-size: clamp(24px, 3vw, 32px);
+        font-weight: 800;
+        margin: 0 0 6px;
+        letter-spacing: -0.6px;
+    }
+
+    .certificate-heading p {
+        color: var(--cert-muted);
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* Buttons */
+    .certificate-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 20px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .certificate-btn-primary {
+        background: var(--cert-navy);
+        color: white;
+        box-shadow: 0 5px 12px rgba(20, 43, 74, 0.15);
+    }
+
+    .certificate-btn-primary:hover {
+        background: var(--cert-blue);
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .certificate-btn-secondary {
+        background: white;
+        color: var(--cert-navy);
+        border-color: var(--cert-border);
+    }
+
+    .certificate-btn-secondary:hover {
+        background: var(--cert-bg);
+        border-color: var(--cert-gold);
+        color: var(--cert-navy);
+    }
+
+    /* Main Card */
+    .certificate-card {
+        background: var(--cert-white);
+        border: 1px solid var(--cert-border);
+        border-radius: var(--cert-radius);
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(20, 43, 74, 0.06);
+    }
+
+    .certificate-card-header {
+        padding: 24px 30px;
+        border-bottom: 1px solid var(--cert-border);
+        background: linear-gradient(135deg, #ffffff, #f8fafc);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .certificate-card-header .header-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #fff7e5;
+        color: #9a7424;
+        border: 1px solid #f0dfb5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .certificate-card-header h2 {
+        margin: 0 0 5px;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--cert-navy);
+    }
+
+    .certificate-card-header p {
+        margin: 0;
+        color: var(--cert-muted);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .certificate-card-body {
+        padding: 30px;
+    }
+
+    /* Information Notice */
+    .certificate-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        background: #f0f6ff;
+        border: 1px solid #d7e6fa;
+        border-left: 4px solid var(--cert-blue);
+        border-radius: 10px;
+        padding: 15px 17px;
+        margin-bottom: 26px;
+        color: #28496f;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .certificate-notice-icon {
+        font-size: 18px;
+        margin-top: 1px;
+        flex-shrink: 0;
+    }
+
+    /* Form Fields */
+    .certificate-form {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .certificate-form .field {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .certificate-form .field label {
+        color: var(--cert-navy);
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: 0.2px;
+    }
+
+    .certificate-form .field label:has(+ input[required])::after,
+    .certificate-form .field label:has(+ select[required])::after,
+    .certificate-form .field label:has(+ textarea[required])::after {
+        content: " Required";
+        color: #c24141;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .certificate-form input,
+    .certificate-form select,
+    .certificate-form textarea {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #d6deea;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #1e293b;
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .certificate-form input:focus,
+    .certificate-form select:focus,
+    .certificate-form textarea:focus {
+        outline: none;
+        border-color: var(--cert-blue);
+        box-shadow: 0 0 0 3px rgba(35, 92, 168, 0.12);
+    }
+
+    .certificate-form textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .certificate-form .muted {
+        color: var(--cert-muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .certificate-form .helptext,
+    .certificate-form .help-text {
+        color: var(--cert-muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    /* Django Validation Errors */
+    .certificate-form .errorlist,
+    .certificate-form ul.errorlist {
+        list-style: none;
+        margin: 0;
+        padding: 10px 13px;
+        background: #fff1f1;
+        border: 1px solid #f3cccc;
+        border-radius: 8px;
+        color: #b42323;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .certificate-form .errorlist li {
+        margin: 0;
+    }
+
+    .certificate-form .field:has(.errorlist) input,
+    .certificate-form .field:has(.errorlist) select,
+    .certificate-form .field:has(.errorlist) textarea {
+        border-color: #dc5555;
+        background: #fffafa;
+    }
+
+    .certificate-form .non-field-errors {
+        margin-bottom: 0;
+    }
+
+    /* Form Footer */
+    .certificate-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--cert-border);
+        padding-top: 24px;
+        margin-top: 8px;
+    }
+
+    .certificate-form-actions .certificate-btn {
+        min-width: 145px;
+    }
+
+    .certificate-submit-icon {
+        font-size: 16px;
+    }
+
+    /* Footer reminder */
+    .certificate-footer-note {
+        margin-top: 20px;
+        text-align: center;
+        color: var(--cert-muted);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .certificate-page {
+            padding: 5px 0 25px;
+        }
+
+        .certificate-header {
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .certificate-heading {
+            gap: 12px;
+        }
+
+        .certificate-icon {
+            width: 48px;
+            height: 48px;
+            font-size: 22px;
+            border-radius: 13px;
+        }
+
+        .certificate-heading h1 {
+            font-size: 23px;
+        }
+
+        .certificate-header > .certificate-btn {
+            width: 100%;
+        }
+
+        .certificate-card-header {
+            padding: 20px;
+        }
+
+        .certificate-card-body {
+            padding: 20px;
+        }
+
+        .certificate-form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .certificate-form-actions .certificate-btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .certificate-heading h1 {
+            font-size: 20px;
+        }
+
+        .certificate-heading p {
+            font-size: 12px;
+        }
+
+        .certificate-card-header h2 {
+            font-size: 17px;
+        }
+
+        .certificate-notice {
+            padding: 12px;
+            font-size: 12px;
+        }
+
+        .certificate-card-body {
+            padding: 16px;
+        }
+    }
+</style>
+
+
+<div class="certificate-page">
+
+    <!-- Page Header -->
+    <div class="certificate-header">
+
+        <div class="certificate-heading">
+            <div class="certificate-icon">
+                <i class="fas fa-file-signature"></i>
+            </div>
+
+            <div>
+                <h1>Request a Certificate</h1>
+                <p>
+                    Submit your certificate application online.
+                    Track your request through your resident account.
+                </p>
+            </div>
+        </div>
+
+        <a class="certificate-btn certificate-btn-secondary"
+           href="{% url 'resident_certificate_list' %}">
+            <i class="fas fa-list-alt"></i>
+            My Requests
+        </a>
+
+    </div>
+
+
+    <!-- Certificate Application Card -->
+    <div class="certificate-card">
+
+        <div class="certificate-card-header">
+
+            <div class="header-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+
+            <div>
+                <h2>Certificate Application Form</h2>
+                <p>
+                    Complete the required information to submit your request.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="certificate-card-body">
+
+            <!-- Resident Information Notice -->
+            <div class="certificate-notice">
+                <div class="certificate-notice-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+
+                <div>
+                    <strong>Important Information</strong><br>
+                    Select the certificate you need and provide its purpose.
+                    Your resident information will be retrieved automatically
+                    from your verified account. Please ensure that your request
+                    details are accurate before submitting.
+                </div>
+            </div>
+
+
+            <!-- Application Form -->
+            <form method="post" novalidate class="certificate-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="non-field-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+
+                {% for field in form %}
+
+                    <div class="field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}<span style="color:#c24141;">*</span>{% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="help-text">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            {{ field.errors }}
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+
+                <!-- Form Actions -->
+                <div class="certificate-form-actions">
+
+                    <a class="certificate-btn certificate-btn-secondary"
+                       href="{% url 'resident_certificate_list' %}">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </a>
+
+                    <button class="certificate-btn certificate-btn-primary"
+                            type="submit">
+                        <i class="fas fa-paper-plane certificate-submit-icon"></i>
+                        Submit Request
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <div class="certificate-footer-note">
+                <i class="fas fa-shield-alt"></i>
+                Your application will be processed by the Barangay Office.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

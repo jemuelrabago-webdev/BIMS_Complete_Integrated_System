@@ -1,0 +1,868 @@
+{% extends "base.html" %}
+
+{% block title %}Incident Management{% endblock %}
+
+{% block content %}
+
+<style>
+.incident-page {
+    padding: 10px 0 30px;
+}
+
+.inc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.inc-header h1 {
+    color: #142b4a;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.inc-header p {
+    color: #718096;
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+.inc-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.inc-btn-primary {
+    background: #142b4a;
+    color: #ffffff;
+    border-color: #142b4a;
+}
+
+.inc-btn-primary:hover {
+    background: #235ca8;
+    border-color: #235ca8;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.inc-btn-secondary {
+    background: #ffffff;
+    color: #42546a;
+    border-color: #d9e1ea;
+}
+
+.inc-btn-secondary:hover {
+    background: #f1f5f9;
+    color: #142b4a;
+}
+
+.inc-btn-danger {
+    background: #b42318;
+    color: #ffffff;
+    border-color: #b42318;
+}
+
+.inc-btn-danger:hover {
+    background: #921c13;
+    color: #ffffff;
+}
+
+.inc-table-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 5px 22px rgba(20, 43, 74, 0.05);
+}
+
+.inc-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.inc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.inc-table thead {
+    background: #142b4a;
+}
+
+.inc-table thead th {
+    color: #ffffff;
+    padding: 15px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    border-bottom: 3px solid #c49a3d;
+}
+
+.inc-table tbody td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #edf1f5;
+    color: #45566b;
+    vertical-align: top;
+}
+
+.inc-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.inc-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.inc-date {
+    color: #142b4a;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.inc-time {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #8793a3;
+}
+
+.inc-category {
+    color: #142b4a;
+    font-weight: 800;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.inc-location {
+    color: #8793a3;
+    font-size: 12px;
+}
+
+.inc-description {
+    min-width: 180px;
+    max-width: 300px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.inc-assignee {
+    color: #142b4a;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.inc-unassigned {
+    display: inline-block;
+    padding: 5px 9px;
+    background: #fff7e6;
+    color: #9a6b13;
+    border: 1px solid #f3dfae;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.inc-assignment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 155px;
+    margin-top: 10px;
+}
+
+.inc-assignment-form select,
+.inc-progress-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    background: #fbfcfe;
+    color: #33465d;
+    border: 1px solid #d9e1ea;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.inc-assignment-form select:focus,
+.inc-progress-form textarea:focus {
+    outline: none;
+    border-color: #235ca8;
+    box-shadow: 0 0 0 3px rgba(35, 92, 168, 0.10);
+}
+
+.inc-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.inc-status-open {
+    background: #eaf0ff;
+    color: #2854a3;
+}
+
+.inc-status-progress {
+    background: #fff4df;
+    color: #996515;
+}
+
+.inc-status-referred {
+    background: #f1eaff;
+    color: #7042a1;
+}
+
+.inc-status-closed {
+    background: #e7f6ec;
+    color: #237542;
+}
+
+.inc-status-default {
+    background: #eef1f5;
+    color: #536276;
+}
+
+.inc-confidential {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.inc-confidential-yes {
+    background: #fff0ef;
+    color: #b42318;
+}
+
+.inc-confidential-no {
+    background: #eef5f0;
+    color: #36734b;
+}
+
+.inc-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 155px;
+}
+
+.inc-actions form {
+    margin: 0;
+}
+
+.inc-actions button {
+    width: 100%;
+    text-align: center;
+}
+
+.inc-progress-form {
+    padding: 10px;
+    background: #f8fafc;
+    border: 1px solid #e5eaf0;
+    border-radius: 9px;
+}
+
+.inc-progress-form textarea {
+    min-height: 75px;
+    resize: vertical;
+    margin-bottom: 7px;
+}
+
+.inc-progress-form label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #526176;
+    margin-bottom: 7px;
+}
+
+.inc-view-only {
+    display: inline-block;
+    padding: 6px 9px;
+    background: #f1f5f9;
+    color: #7b8798;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.inc-details {
+    margin-top: 10px;
+    border: 1px solid #e5eaf0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.inc-details summary {
+    padding: 9px 11px;
+    background: #f8fafc;
+    color: #235ca8;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.inc-details summary:hover {
+    background: #edf3fa;
+}
+
+.inc-details-content {
+    padding: 12px;
+    color: #526176;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.inc-empty {
+    padding: 24px 20px !important;
+    text-align: center;
+    color: #8793a3 !important;
+}
+
+@media (max-width: 768px) {
+    .inc-header h1 {
+        font-size: 23px;
+    }
+
+    .inc-header > a {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .inc-table {
+        min-width: 1100px;
+    }
+}
+</style>
+
+<div class="incident-page">
+
+    <!-- Page Header -->
+    <div class="inc-header">
+
+        <div>
+            <h1>Incident Management</h1>
+            <p>Monitor, assign, and manage barangay incident reports.</p>
+        </div>
+
+        {% if can_create %}
+            <a class="inc-btn inc-btn-primary"
+               href="{% url 'incident_create' %}">
+                Log New Incident
+            </a>
+        {% endif %}
+
+    </div>
+    <!-- INCIDENT FILTERS -->
+    <div style="margin-bottom: 22px;">
+
+        <form method="GET"
+            style="display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: 12px;
+                    width: 100%;">
+
+            <!-- SEARCH -->
+            <input type="text"
+                name="q"
+                value="{{ search }}"
+                placeholder="Search category, description, location..."
+                style="flex: 1;
+                        min-width: 220px;
+                        padding: 11px 14px;
+                        border: 1px solid #d9e1ea;
+                        border-radius: 8px;
+                        font-size: 12px;
+                        color: #142b4a;
+                        background: #ffffff;">
+
+            <!-- CATEGORY -->
+            <select name="category"
+                    style="min-width: 180px;
+                        padding: 11px 14px;
+                        border: 1px solid #d9e1ea;
+                        border-radius: 8px;
+                        font-size: 12px;
+                        color: #142b4a;
+                        background: #ffffff;">
+
+                <option value="">All Categories</option>
+
+                {% for category in incident_categories %}
+                    <option value="{{ category }}"
+                        {% if selected_category == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <!-- STATUS -->
+            <select name="status"
+                    style="min-width: 160px;
+                        padding: 11px 14px;
+                        border: 1px solid #d9e1ea;
+                        border-radius: 8px;
+                        font-size: 12px;
+                        color: #142b4a;
+                        background: #ffffff;">
+
+                <option value="">All Statuses</option>
+
+                {% for value, label in incident_statuses %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <!-- DATE FROM -->
+            <input type="date"
+                name="date_from"
+                value="{{ date_from }}"
+                title="From date"
+                style="padding: 10px;
+                        border: 1px solid #d9e1ea;
+                        border-radius: 8px;
+                        font-size: 12px;
+                        color: #142b4a;
+                        background: #ffffff;">
+
+            <!-- DATE TO -->
+            <input type="date"
+                name="date_to"
+                value="{{ date_to }}"
+                title="To date"
+                style="padding: 10px;
+                        border: 1px solid #d9e1ea;
+                        border-radius: 8px;
+                        font-size: 12px;
+                        color: #142b4a;
+                        background: #ffffff;">
+
+            <!-- FILTER -->
+            <button type="submit"
+                    class="inc-btn inc-btn-primary">
+                🔍 Filter
+            </button>
+
+            <!-- RESET -->
+            <a href="{% url 'incidents' %}"
+            class="inc-btn inc-btn-secondary">
+                ↺ Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- Incident Records -->
+    <div class="inc-table-card">
+
+        <div class="inc-table-scroll">
+
+            <table class="inc-table">
+
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Category / Location</th>
+                        <th>Description &amp; Progress</th>
+                        <th>Assigned Personnel</th>
+                        <th>Status</th>
+                        <th>Confidentiality</th>
+                        <th>Incident Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for x in items %}
+
+                    <tr>
+
+                        <!-- Date and Time -->
+                        <td>
+                            <span class="inc-date">
+                                {{ x.incident_date|date:"M d, Y" }}
+                            </span>
+
+                            <small class="inc-time">
+                                {{ x.incident_date|date:"h:i A" }}
+                            </small>
+                        </td>
+
+                        <!-- Category and Location -->
+                        <td>
+                            <span class="inc-category">
+                                {{ x.category }}
+                            </span>
+
+                            <span class="inc-location">
+                                📍 {{ x.location|default:"No location specified" }}
+                            </span>
+                        </td>
+
+                        <!-- Description and Handling Progress -->
+                        <td>
+
+                            <div class="inc-description">
+                                {{ x.description|truncatechars:100 }}
+                            </div>
+
+                            {% if x.action_taken %}
+
+                                <details class="inc-details">
+
+                                    <summary>
+                                        📋 View Handling Progress
+                                    </summary>
+
+                                    <div class="inc-details-content">
+                                        {{ x.action_taken|linebreaksbr }}
+                                    </div>
+
+                                </details>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Assignment -->
+                        <td>
+
+                            {% if x.assigned_to %}
+
+                                <span class="inc-assignee">
+                                    {{ x.assigned_to.get_full_name|default:x.assigned_to.username }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="inc-unassigned">
+                                    Unassigned
+                                </span>
+
+                            {% endif %}
+
+                            {% if can_manage %}
+
+                                <form method="post"
+                                      action="{% url 'incident_assign' x.pk %}"
+                                      class="inc-assignment-form">
+
+                                    {% csrf_token %}
+
+                                    <select name="assigned_to" required>
+
+                                        <option value="">
+                                            Select Barangay Tanod
+                                        </option>
+
+                                        {% for tanod in tanod_users %}
+
+                                            <option value="{{ tanod.pk }}"
+                                                {% if x.assigned_to_id == tanod.pk %}selected{% endif %}>
+
+                                                {{ tanod.get_full_name|default:tanod.username }}
+
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <button type="submit"
+                                            class="inc-btn inc-btn-secondary">
+
+                                        {% if x.assigned_to %}
+                                            Reassign Personnel
+                                        {% else %}
+                                            Assign Personnel
+                                        {% endif %}
+
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Incident Status -->
+                        <td>
+
+                            {% if x.status == "OPEN" %}
+
+                                <span class="inc-status inc-status-open">
+                                    ● Open
+                                </span>
+
+                            {% elif x.status == "IN_PROGRESS" %}
+
+                                <span class="inc-status inc-status-progress">
+                                    ● In Progress
+                                </span>
+
+                            {% elif x.status == "REFERRED" %}
+
+                                <span class="inc-status inc-status-referred">
+                                    ● Referred
+                                </span>
+
+                            {% elif x.status == "CLOSED" %}
+
+                                <span class="inc-status inc-status-closed">
+                                    ● Closed
+                                </span>
+
+                            {% else %}
+
+                                <span class="inc-status inc-status-default">
+                                    {{ x.get_status_display }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Confidentiality -->
+                        <td>
+
+                            {% if x.confidential %}
+
+                                <span class="inc-confidential inc-confidential-yes">
+                                    🔒 Confidential
+                                </span>
+
+                            {% else %}
+
+                                <span class="inc-confidential inc-confidential-no">
+                                    Public
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Workflow Actions -->
+                        <td>
+
+                            <div class="inc-actions">
+
+                                {% if can_manage or x.assigned_to_id == current_user_id and is_tanod %}
+
+                                    <!-- Start Handling -->
+                                    {% if x.status == "OPEN" %}
+
+                                        <form method="post"
+                                              action="{% url 'incident_transition' x.pk 'start' %}">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="inc-btn inc-btn-primary">
+                                                ▶ Start Handling
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                    <!-- Resume Handling -->
+                                    {% if x.status == "REFERRED" %}
+
+                                        <form method="post"
+                                              action="{% url 'incident_transition' x.pk 'resume' %}">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="inc-btn inc-btn-primary">
+                                                ↻ Resume Handling
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                    <!-- Update Progress -->
+                                    {% if x.status == "IN_PROGRESS" or x.status == "REFERRED" %}
+
+                                        <form method="post"
+                                              action="{% url 'incident_update_progress' x.pk %}"
+                                              class="inc-progress-form">
+
+                                            {% csrf_token %}
+
+                                            <label>
+                                                Handling Progress
+                                            </label>
+
+                                            <textarea name="action_taken"
+                                                      rows="3"
+                                                      placeholder="Record handling progress..."
+                                                      required></textarea>
+
+                                            <button type="submit"
+                                                    class="inc-btn inc-btn-secondary">
+                                                Save Progress
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                                <!-- Management Actions -->
+                                {% if can_manage %}
+
+                                    <!-- Refer Incident -->
+                                    {% if x.status == "IN_PROGRESS" %}
+
+                                        <form method="post"
+                                              action="{% url 'incident_transition' x.pk 'refer' %}">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="inc-btn inc-btn-secondary">
+                                                ↗ Refer Incident
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                    <!-- Close Incident -->
+                                    {% if x.status == "IN_PROGRESS" or x.status == "REFERRED" %}
+
+                                        <form method="post"
+                                              action="{% url 'incident_transition' x.pk 'close' %}">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="inc-btn inc-btn-primary">
+                                                ✓ Close Incident
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                    <!-- Reopen Incident -->
+                                    {% if x.status == "CLOSED" %}
+
+                                        <form method="post"
+                                              action="{% url 'incident_transition' x.pk 'reopen' %}">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="inc-btn inc-btn-danger">
+                                                ↻ Reopen Incident
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                                <!-- Access Information -->
+                                {% if not can_manage and not is_tanod %}
+
+                                    <span class="inc-view-only">
+                                        View Only
+                                    </span>
+
+                                {% elif is_tanod and x.assigned_to_id != current_user_id and not can_manage %}
+
+                                    <span class="inc-view-only">
+                                        Not Assigned to You
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="inc-empty">
+
+                            <div style="font-size: 30px; margin-bottom: 12px;">
+                                📋
+                            </div>
+
+                            <strong>No Incident Records Found</strong>
+
+                            <div style="margin-top: 7px;">
+                                Incident reports will appear here once recorded.
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+    <!-- FILTER RESULT COUNT -->
+    <div style="margin-bottom: 12px;
+                font-size: 12px;
+                color: #718096;">
+
+        Showing
+        <strong style="color: #235ca8;">
+            {{ result_count }}
+        </strong>
+        matching incident record{{ result_count|pluralize }}
+
+    </div>
+
+</div>
+
+{% endblock %}

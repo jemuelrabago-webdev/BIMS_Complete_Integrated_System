@@ -1,0 +1,832 @@
+
+{% extends "core/list.html" %}
+
+{% block content %}
+
+<style>
+/* ==========================================
+   BIMS ARCHIVE REGISTER
+   PREMIUM NAVY & GOLD DESIGN
+========================================== */
+
+.archive-page {
+    animation: archiveFade .4s ease;
+}
+
+@keyframes archiveFade {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Page heading */
+
+.archive-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.archive-heading h1 {
+    color: #142b4a;
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.archive-heading p {
+    color: #8491a3;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 8px 0 0;
+}
+
+.archive-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #fff7e5;
+    color: #a17c28;
+    border: 1px solid #f0dfb5;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    margin-bottom: 12px;
+}
+
+.archive-eyebrow span {
+    width: 7px;
+    height: 7px;
+    background: #c69a3b;
+    border-radius: 50%;
+}
+
+/* Header action buttons */
+
+.archive-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.archive-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 11px 17px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .2s ease;
+    white-space: nowrap;
+}
+
+.archive-action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.archive-btn-gold {
+    background: #c49a3d;
+    color: #fff !important;
+    box-shadow: 0 4px 10px rgba(196,154,61,.15);
+}
+
+.archive-btn-gold:hover {
+    background: #a98228;
+}
+
+.archive-btn-primary {
+    background: #142b4a;
+    color: #fff !important;
+}
+
+.archive-btn-primary:hover {
+    background: #234b78;
+}
+
+/* Overview cards */
+
+.archive-overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 27px;
+}
+
+.archive-overview-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e7edf4;
+    border-radius: 15px;
+    padding: 21px;
+    box-shadow: 0 4px 14px rgba(20,43,74,.035);
+    transition: all .25s ease;
+}
+
+.archive-overview-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(20,43,74,.07);
+}
+
+.archive-overview-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.archive-overview-label {
+    color: #7b8798;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.archive-overview-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 41px;
+    height: 41px;
+    border-radius: 11px;
+    background: #edf3fa;
+    color: #214a78;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.archive-overview-icon.gold {
+    background: #fff4dc;
+    color: #a17c28;
+}
+
+.archive-overview-icon.green {
+    background: #e8f7ef;
+    color: #238456;
+}
+
+.archive-overview-icon.purple {
+    background: #f1eafd;
+    color: #7951b4;
+}
+
+.archive-overview-value {
+    color: #142b4a;
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    line-height: 1.3;
+}
+
+.archive-overview-description {
+    color: #97a1af;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 7px;
+}
+
+/* Archive records card */
+
+.archive-table-card {
+    background: #fff;
+    border: 1px solid #e7edf4;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(20,43,74,.035);
+}
+
+.archive-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 21px 24px;
+    border-bottom: 1px solid #edf1f5;
+    background: #fcfdff;
+}
+
+.archive-table-header h2 {
+    color: #142b4a;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.archive-table-header p {
+    color: #8995a5;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.archive-record-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #edf3fa;
+    color: #214a78;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* Table */
+
+.archive-table-wrapper {
+    overflow-x: auto;
+}
+
+.archive-table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+}
+
+.archive-table thead th {
+    background: #f5f8fb;
+    color: #65758a;
+    padding: 15px 17px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e7edf4;
+}
+
+.archive-table tbody td {
+    padding: 16px 17px;
+    font-size: 12px;
+    color: #526174;
+    border-bottom: 1px solid #f0f3f7;
+    vertical-align: middle;
+}
+
+.archive-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.archive-table tbody tr:hover {
+    background: #f9fbfe;
+}
+
+.archive-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #edf3fa;
+    color: #214a78;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.archive-record-id {
+    color: #334b68;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.archive-date {
+    white-space: nowrap;
+    color: #778598;
+    font-size: 11px;
+}
+
+/* Reason */
+
+.archive-reason {
+    max-width: 200px;
+    line-height: 1.7;
+    color: #64748b;
+}
+
+/* Integrity hash */
+
+.archive-hash {
+    display: block;
+    max-width: 190px;
+    padding: 8px 10px;
+    background: #f4f6f9;
+    border: 1px solid #e8edf3;
+    border-radius: 7px;
+    color: #68788c;
+    font-size: 10px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+/* Restoration badges */
+
+.archive-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.archive-status-restored {
+    background: #e8f7ef;
+    color: #21804e;
+    border: 1px solid #c9ead7;
+}
+
+.archive-status-pending {
+    background: #f1f5f9;
+    color: #68788c;
+    border: 1px solid #dce4ed;
+}
+
+.archive-restored-date {
+    display: block;
+    color: #8a96a6;
+    font-size: 10px;
+    margin-top: 7px;
+    white-space: nowrap;
+}
+
+/* Restore button */
+
+.archive-restore-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid #d5e3f2;
+    background: #edf4fc;
+    color: #214a78 !important;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .2s ease;
+}
+
+.archive-restore-btn:hover {
+    background: #214a78;
+    color: #fff !important;
+    border-color: #214a78;
+    transform: translateY(-1px);
+}
+
+.archive-action-disabled {
+    color: #a0aab7;
+    font-size: 11px;
+}
+
+/* Empty state */
+
+.archive-empty {
+    text-align: center;
+    padding: 26px 20px !important;
+}
+
+.archive-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    background: #f1f5f9;
+    font-size: 28px;
+    margin: 0 auto 12px;
+}
+
+.archive-empty h3 {
+    color: #33465f;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.archive-empty p {
+    color: #8a96a6;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* Security notice */
+
+.archive-security-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 20px 22px;
+    border-radius: 13px;
+    background: #edf4fc;
+    border: 1px solid #d5e3f2;
+    margin-top: 25px;
+}
+
+.archive-security-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #dceafb;
+    color: #214a78;
+    font-size: 19px;
+}
+
+.archive-security-notice h3 {
+    color: #214a78;
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.archive-security-notice p {
+    color: #617a96;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* Responsive */
+
+@media (max-width: 992px) {
+    .archive-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .archive-heading h1 {
+        font-size: 22px;
+    }
+
+    .archive-header-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .archive-header-actions form,
+    .archive-header-actions button {
+        width: 100%;
+    }
+
+    .archive-overview {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .archive-overview-card {
+        padding: 17px;
+    }
+
+    .archive-table-header {
+        padding: 17px;
+    }
+
+    .archive-security-notice {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="archive-page">
+
+    <!-- PAGE HEADER -->
+    <div class="archive-heading">
+
+        <div>
+            <div class="archive-eyebrow">
+                <span></span> RECORDS MANAGEMENT
+            </div>
+
+            <h1>Archive Register</h1>
+
+            <p>
+                Review archived records, verify snapshot integrity,
+                and restore eligible resident records.
+            </p>
+        </div>
+
+        <!-- ARCHIVE ACTIONS -->
+        <div class="archive-header-actions">
+
+            <form
+                method="post"
+                action="{% url 'archive_inactive_residents' %}"
+                onsubmit="return confirm('Archive all eligible inactive residents older than 365 days? Existing archive records will be skipped.');"
+            >
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="archive-action-btn archive-btn-gold">
+                    <i class="bi bi-archive"></i>
+                    Archive Eligible Residents
+                </button>
+            </form>
+
+            <form method="post" action="{% url 'verify_archives' %}">
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="archive-action-btn archive-btn-primary">
+                    <i class="bi bi-shield-check"></i>
+                    Verify Archives
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- ARCHIVE OVERVIEW -->
+    <div class="archive-overview">
+
+        <div class="archive-overview-card">
+
+            <div class="archive-overview-top">
+                <div class="archive-overview-label">
+                    Archive Records Displayed
+                </div>
+
+                <div class="archive-overview-icon">
+                    <i class="bi bi-archive"></i>
+                </div>
+            </div>
+
+            <div class="archive-overview-value">
+                {{ items|length }}
+            </div>
+
+            <div class="archive-overview-description">
+                Total archived records in this register.
+            </div>
+
+        </div>
+
+        <div class="archive-overview-card">
+
+            <div class="archive-overview-top">
+                <div class="archive-overview-label">
+                    Restoration Eligibility
+                </div>
+
+                <div class="archive-overview-icon green">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </div>
+            </div>
+
+            <div class="archive-overview-value">
+                <i class="bi bi-person-check"></i>
+            </div>
+
+            <div class="archive-overview-description">
+                Eligible resident records can be restored individually below.
+            </div>
+
+        </div>
+
+        <div class="archive-overview-card">
+
+            <div class="archive-overview-top">
+                <div class="archive-overview-label">
+                    Data Integrity
+                </div>
+
+                <div class="archive-overview-icon gold">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+            </div>
+
+            <div class="archive-overview-value">
+                SHA-256
+            </div>
+
+            <div class="archive-overview-description">
+                Verify archive signatures to check record integrity.
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ARCHIVE RECORDS TABLE -->
+    <div class="archive-table-card">
+
+        <div class="archive-table-header">
+
+            <div>
+                <h2>Archived Records</h2>
+                <p>Browse archived snapshots and manage eligible restorations.</p>
+            </div>
+
+            <span class="archive-record-count">
+                <i class="bi bi-database-lock"></i>
+                {{ items|length }} Records
+            </span>
+
+        </div>
+
+        <div class="archive-table-wrapper">
+
+            <table class="archive-table">
+
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Record ID</th>
+                        <th>Archived At</th>
+                        <th>Reason</th>
+                        <th>HMAC SHA-256</th>
+                        <th>Restoration Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in items %}
+
+                    <tr>
+
+                        <!-- Source -->
+                        <td>
+                            <span class="archive-source">
+                                <i class="bi bi-file-earmark-lock"></i>
+                                {{ item.source_model }}
+                            </span>
+                        </td>
+
+                        <!-- Record ID -->
+                        <td>
+                            <span class="archive-record-id">
+                                #{{ item.source_pk }}
+                            </span>
+                        </td>
+
+                        <!-- Archived date -->
+                        <td>
+                            <span class="archive-date">
+                                {{ item.archived_at|date:"M d, Y" }}
+                                <br>
+                                {{ item.archived_at|date:"h:i A" }}
+                            </span>
+                        </td>
+
+                        <!-- Archive reason -->
+                        <td>
+                            <div class="archive-reason">
+                                {{ item.reason }}
+                            </div>
+                        </td>
+
+                        <!-- Integrity hash -->
+                        <td>
+                            <code class="archive-hash">
+                                {{ item.hmac_sha256 }}
+                            </code>
+                        </td>
+
+                        <!-- Restoration status -->
+                        <td>
+
+                            {% if item.restored_at %}
+
+                                <span class="archive-status archive-status-restored">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Restored
+                                </span>
+
+                                <span class="archive-restored-date">
+                                    {{ item.restored_at|date:"M d, Y h:i A" }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="archive-status archive-status-pending">
+                                    <i class="bi bi-clock-history"></i>
+                                    Not Restored
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="text-end">
+
+                            {% if item.source_model == "Resident" and not item.restored_at %}
+
+                                <form
+                                    method="post"
+                                    action="{% url 'restore_archived_resident' item.pk %}"
+                                    onsubmit="return confirm('Restore resident record #{{ item.source_pk|escapejs }}? The archive signature will be checked and an existing resident record will not be overwritten.');"
+                                    class="d-inline"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="archive-restore-btn">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                        Restore
+                                    </button>
+
+                                </form>
+
+                            {% elif item.restored_at %}
+
+                                <span class="archive-action-disabled">
+                                    <i class="bi bi-check2-all"></i>
+                                    Already Restored
+                                </span>
+
+                            {% else %}
+
+                                <span class="archive-action-disabled">
+                                    <i class="bi bi-slash-circle"></i>
+                                    Not Supported
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <!-- EMPTY STATE -->
+                    <tr>
+                        <td colspan="7" class="archive-empty">
+
+                            <div class="archive-empty-icon">
+                                <i class="bi bi-archive"></i>
+                            </div>
+
+                            <h3>No Archived Records Found</h3>
+
+                            <p>
+                                Archived records will appear here when the archive workflow runs.
+                                <br>
+                                Use <strong>Archive Eligible Residents</strong> to archive qualified records.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- SECURITY NOTICE -->
+    <div class="archive-security-notice">
+
+        <div class="archive-security-icon">
+            <i class="bi bi-shield-check"></i>
+        </div>
+
+        <div>
+            <h3>Archive Security & Data Integrity</h3>
+
+            <p>
+                Restoring a resident requires a valid archive signature.
+                Existing resident IDs cannot be overwritten. A restoration failure
+                must leave the resident record unchanged.
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

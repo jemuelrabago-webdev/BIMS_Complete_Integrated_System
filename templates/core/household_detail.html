@@ -1,0 +1,522 @@
+{% extends "base.html" %}
+
+{% block title %}Household Details{% endblock %}
+
+{% block content %}
+
+<style>
+.household-detail-page {
+    padding: 10px 0 30px;
+}
+
+.hd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.hd-header h1 {
+    color: #142b4a;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.hd-header .subtitle {
+    color: #718096;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.hd-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.hd-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 17px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.hd-btn-primary {
+    background: #142b4a;
+    color: #ffffff;
+    border-color: #142b4a;
+}
+
+.hd-btn-primary:hover {
+    background: #235ca8;
+    border-color: #235ca8;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.hd-btn-secondary {
+    background: #ffffff;
+    color: #42546a;
+    border-color: #d9e1ea;
+}
+
+.hd-btn-secondary:hover {
+    background: #f1f5f9;
+    color: #142b4a;
+    border-color: #c49a3d;
+}
+
+.hd-btn-danger {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+}
+
+.hd-btn-danger:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
+
+.hd-overview-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(20, 43, 74, 0.05);
+    margin-bottom: 28px;
+}
+
+.hd-card-accent {
+    height: 5px;
+    background: linear-gradient(90deg, #142b4a, #235ca8, #c49a3d);
+}
+
+.hd-card-body {
+    padding: 25px;
+}
+
+.hd-household-number {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.hd-household-number h2 {
+    color: #142b4a;
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.hd-label {
+    display: inline-block;
+    padding: 5px 11px;
+    background: #fdf6e5;
+    color: #936b17;
+    border: 1px solid #f0dfb2;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.hd-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.hd-info-item {
+    padding: 15px 17px;
+    background: #f8fafc;
+    border: 1px solid #edf1f6;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.hd-info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.hd-info-label {
+    color: #8290a1;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+}
+
+.hd-info-value {
+    color: #263b53;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.hd-notes {
+    color: #526176;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-line;
+    font-weight: 400;
+}
+
+.hd-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 30px 0 17px;
+}
+
+.hd-section-header h2 {
+    color: #142b4a;
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.hd-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 9px;
+    background: #eaf0f8;
+    color: #235ca8;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.hd-table-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(20, 43, 74, 0.04);
+}
+
+.hd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.hd-table thead {
+    background: #142b4a;
+}
+
+.hd-table thead th {
+    padding: 15px 17px;
+    text-align: left;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    border-bottom: 3px solid #c49a3d;
+}
+
+.hd-table tbody td {
+    padding: 15px 17px;
+    color: #45566b;
+    border-bottom: 1px solid #edf1f5;
+    vertical-align: middle;
+}
+
+.hd-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.hd-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.hd-resident-name {
+    color: #142b4a;
+    font-weight: 700;
+}
+
+.hd-status {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #eaf7ee;
+    color: #237542;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.hd-empty-state {
+    padding: 24px 20px !important;
+    text-align: center;
+    color: #8793a3 !important;
+}
+
+.hd-empty-state .empty-icon {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+    .hd-header h1 {
+        font-size: 23px;
+    }
+
+    .hd-actions {
+        width: 100%;
+    }
+
+    .hd-actions .hd-btn {
+        flex: 1;
+    }
+
+    .hd-card-body {
+        padding: 17px;
+    }
+
+    .hd-info-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .hd-info-item.full-width {
+        grid-column: auto;
+    }
+
+    .hd-table-card {
+        overflow-x: auto;
+    }
+
+    .hd-table {
+        min-width: 700px;
+    }
+
+    .hd-section-header h2 {
+        font-size: 18px;
+    }
+}
+</style>
+
+<div class="household-detail-page">
+
+    <!-- Page Header -->
+    <div class="hd-header">
+
+        <div>
+            <h1>Household Details</h1>
+            <div class="subtitle">
+                View household information and registered family members.
+            </div>
+        </div>
+
+        <div class="hd-actions">
+
+            {% if can_write %}
+
+                <a class="hd-btn hd-btn-primary"
+                   href="{% url 'household_edit' household.pk %}">
+                    ✏️ Edit Household
+                </a>
+
+                {% if not members %}
+                    <form method="post"
+                          action="{% url 'household_delete' household.pk %}"
+                          style="display: inline;"
+                          onsubmit="return confirm('Are you sure you want to permanently delete household {{ household.household_no|escapejs }}? This action cannot be undone.');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="hd-btn hd-btn-danger">
+                            🗑 Delete Household
+                        </button>
+
+                    </form>
+                {% endif %}
+
+            {% endif %}
+
+            <a class="hd-btn hd-btn-secondary"
+               href="{% url 'households' %}">
+                ← Back to Households
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Household Overview -->
+    <div class="hd-overview-card">
+
+        <div class="hd-card-accent"></div>
+
+        <div class="hd-card-body">
+
+            <div class="hd-household-number">
+                <h2>{{ household.household_no }}</h2>
+                <span class="hd-label">Household Record</span>
+            </div>
+
+            <div class="hd-info-grid">
+
+                <div class="hd-info-item">
+                    <div class="hd-info-label">
+                        Household Head
+                    </div>
+
+                    <div class="hd-info-value">
+                        {{ household.head_name|default:"Not specified" }}
+                    </div>
+                </div>
+
+                <div class="hd-info-item">
+                    <div class="hd-info-label">
+                        Purok / Sitio
+                    </div>
+
+                    <div class="hd-info-value">
+                        {{ household.sitio_purok|default:"—" }}
+                    </div>
+                </div>
+
+                <div class="hd-info-item full-width">
+                    <div class="hd-info-label">
+                        Complete Address
+                    </div>
+
+                    <div class="hd-info-value">
+                        {{ household.address|default:"—" }}
+                    </div>
+                </div>
+
+                {% if household.notes %}
+                    <div class="hd-info-item full-width">
+
+                        <div class="hd-info-label">
+                            Additional Notes
+                        </div>
+
+                        <div class="hd-notes">
+                            {{ household.notes }}
+                        </div>
+
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Household Members -->
+    <div class="hd-section-header">
+
+        <h2>Household Members</h2>
+
+        <span class="hd-count">
+            {{ members|length }} Member{{ members|length|pluralize }}
+        </span>
+
+    </div>
+
+    <div class="hd-table-card">
+
+        <table class="hd-table">
+
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Birth Date</th>
+                    <th>Sex</th>
+                    <th>Contact Number</th>
+                    <th>Resident Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for resident in members %}
+
+                    <tr>
+
+                        <td>
+                            <span class="hd-resident-name">
+                                {{ resident.last_name }}, {{ resident.first_name }}
+                                {% if resident.middle_name %}
+                                    {{ resident.middle_name }}
+                                {% endif %}
+                                {% if resident.suffix %}
+                                    {{ resident.suffix }}
+                                {% endif %}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ resident.birth_date|date:"M d, Y"|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ resident.sex|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ resident.contact_number|default:"—" }}
+                        </td>
+
+                        <td>
+                            <span class="hd-status">
+                                {{ resident.get_status_display }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="hd-empty-state">
+
+                            <span class="empty-icon">👥</span>
+
+                            <strong>No Household Members Yet</strong>
+
+                            <div style="margin-top: 7px;">
+                                No residents are currently assigned to this household.
+                            </div>
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

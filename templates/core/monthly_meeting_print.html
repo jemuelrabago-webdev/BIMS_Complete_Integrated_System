@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meeting Minutes — {{ meeting.meeting_date|date:"F Y" }}</title>
+    <style>
+        @page{size:A4 portrait;margin:17mm 16mm}*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#202b38;font-family:Arial,sans-serif;font-size:11pt;line-height:1.5}.print-actions{display:flex;justify-content:center;gap:9px;padding:15px}.print-actions a,.print-actions button{padding:9px 13px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#193754;text-decoration:none;font:700 11px Arial;cursor:pointer}.sheet{max-width:850px;margin:0 auto 28px;padding:36px 42px;background:#fff;box-shadow:0 5px 25px #1a2d4518}.letterhead{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;gap:12px;padding-bottom:14px;border-bottom:3px double #24364b;text-align:center}.letterhead img{width:72px;height:72px;object-fit:contain}.letterhead p{margin:1px 0;font-size:9.5pt}.letterhead strong{display:block;margin-top:3px;font-size:13pt;letter-spacing:.04em}.document-title{text-align:center;margin:22px 0 16px}.document-title h1{margin:0;color:#172b45;font:700 16pt Georgia,serif;text-transform:uppercase;letter-spacing:.04em}.document-title p{margin:4px 0 0;color:#566579;font-size:10pt}.meeting-facts{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;padding:10px 12px;margin-bottom:18px;border:1px solid #d7dee7;background:#fafbfd}.meeting-facts div{font-size:10pt}.meeting-facts strong{color:#24364b}.section{margin:17px 0;break-inside:avoid}.section h2{margin:0 0 7px;padding-bottom:5px;border-bottom:1px solid #93a0ae;color:#24364b;font:700 11pt Georgia,serif;text-transform:uppercase;letter-spacing:.035em}.section p{margin:5px 0;white-space:pre-wrap}.attendance{width:100%;border-collapse:collapse;font-size:9.5pt}.attendance th,.attendance td{padding:6px 7px;border:1px solid #aeb9c6;text-align:left}.attendance th{background:#f0f3f6}.agenda-item{margin:12px 0 15px;break-inside:avoid}.agenda-item h3{margin:0 0 5px;font-size:10.5pt}.agenda-item p{margin:4px 0;white-space:pre-wrap}.agenda-label{display:inline-block;min-width:145px;color:#58697d;font-weight:bold}.signature-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:50px;text-align:center;break-inside:avoid}.signature{padding-top:7px;border-top:1px solid #273548;font-size:9.5pt}.signature strong{display:block;margin-bottom:2px;font-size:10pt}.status-note{margin-top:16px;color:#758295;text-align:center;font-size:8pt}
+        @media(max-width:650px){.sheet{padding:20px;margin:0 8px 18px}.letterhead{grid-template-columns:52px 1fr 52px;gap:6px}.letterhead img{width:50px;height:50px}.meeting-facts{grid-template-columns:1fr}.signature-grid{gap:25px}}
+        @media print{body{background:#fff;font-size:10pt}.print-actions{display:none!important}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}.letterhead img{width:68px;height:68px}.section,.agenda-item,.signature-grid{break-inside:avoid}.status-note{color:#555}}
+    </style>
+</head>
+<body>
+    <nav class="print-actions" aria-label="Print controls"><a href="{% url 'monthly_meeting_detail' meeting.pk %}"><i class="bi bi-arrow-left"></i> Back to meeting</a><button type="button" onclick="window.print()"><i class="bi bi-printer"></i> Print minutes</button></nav>
+    <main class="sheet">
+        <header class="letterhead">
+            <div>{% if barangay_settings and barangay_settings.barangay_seal %}<img src="{{ barangay_settings.barangay_seal.url }}" alt="Barangay seal">{% else %}<img src="{% static 'core/images/lindongan_seal.png' %}" alt="Barangay seal">{% endif %}</div>
+            <div><p>Republic of the Philippines</p><p>{{ barangay_settings.province|default:"Province" }}</p><p>{{ barangay_settings.municipality|default:"Municipality / City" }}</p><strong>BARANGAY {{ barangay_settings.barangay_name|default:"BARANGAY NAME"|upper }}</strong><p>{{ barangay_settings.office_address }}</p></div>
+            <div></div>
+        </header>
+        <div class="document-title"><h1>Minutes of the {{ meeting.get_meeting_type_display }}</h1><p>{{ meeting.meeting_date|date:"F d, Y" }}</p></div>
+        <section class="meeting-facts">
+            <div><strong>Date:</strong> {{ meeting.meeting_date|date:"l, F d, Y" }}</div>
+            <div><strong>Time:</strong> {{ meeting.start_time|time:"g:i A" }}{% if meeting.end_time %} to {{ meeting.end_time|time:"g:i A" }}{% endif %}</div>
+            <div><strong>Venue:</strong> {{ meeting.venue }}</div>
+            <div><strong>Presiding officer:</strong> {{ meeting.presiding_officer }}</div>
+        </section>
+        <section class="section"><h2>Attendance</h2><table class="attendance"><thead><tr><th>Name</th><th>Position / role</th><th>Attendance</th></tr></thead><tbody>{% for attendee in meeting.attendees.all %}<tr><td>{{ attendee.full_name }}</td><td>{{ attendee.position|default:"—" }}</td><td>{{ attendee.get_attendance_status_display }}</td></tr>{% empty %}<tr><td colspan="3">No attendance recorded.</td></tr>{% endfor %}</tbody></table></section>
+        {% if meeting.opening_notes %}<section class="section"><h2>Opening</h2><p>{{ meeting.opening_notes }}</p></section>{% endif %}
+        <section class="section"><h2>Agenda, discussion, and decisions</h2>
+            {% for item in meeting.agenda_items.all %}<article class="agenda-item"><h3>{{ forloop.counter }}. {{ item.title }}</h3>{% if item.discussion %}<p><span class="agenda-label">Discussion summary:</span> {{ item.discussion }}</p>{% endif %}{% if item.decision %}<p><span class="agenda-label">Decision / resolution:</span> {{ item.decision }}</p>{% endif %}{% if item.action_owner %}<p><span class="agenda-label">Person responsible:</span> {{ item.action_owner }}</p>{% endif %}{% if item.due_date %}<p><span class="agenda-label">Target date:</span> {{ item.due_date|date:"F d, Y" }}</p>{% endif %}</article>{% empty %}<p>No agenda items recorded.</p>{% endfor %}
+        </section>
+        {% if meeting.adjournment_notes %}<section class="section"><h2>Adjournment / closing</h2><p>{{ meeting.adjournment_notes }}</p></section>{% endif %}
+        {% if meeting.next_meeting_date %}<section class="section"><h2>Next meeting</h2><p>{{ meeting.next_meeting_date|date:"l, F d, Y" }}{% if meeting.next_meeting_venue %} · {{ meeting.next_meeting_venue }}{% endif %}</p></section>{% endif %}
+        <section class="signature-grid"><div class="signature"><strong>{{ meeting.secretary_name|default:meeting.prepared_by.get_full_name|default:meeting.prepared_by.username|default:"Barangay Secretary" }}</strong>Secretary / Prepared by</div><div class="signature"><strong>{{ meeting.presiding_officer }}</strong>Presiding Officer</div></section>
+        {% if meeting.status != "FINALIZED" %}<p class="status-note">DRAFT COPY — {{ meeting.get_status_display|upper }}</p>{% else %}<p class="status-note">Finalized by {{ meeting.finalized_by.get_full_name|default:meeting.finalized_by.username }} on {{ meeting.finalized_at|date:"F d, Y g:i A" }}</p>{% endif %}
+    </main>
+    <script>window.addEventListener("load",()=>window.setTimeout(()=>window.print(),250));</script>
+</body>
+</html>

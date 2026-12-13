@@ -1,0 +1,312 @@
+
+{% extends "base.html" %}
+{% block title %}My Transactions | BIMS{% endblock %}
+{% block content %}
+
+<style>
+.my-transactions {
+    --navy: #142b4a;
+    --blue: #235ca8;
+    --gold: #c49a3d;
+    --border: #e2e8f0;
+    --muted: #64748b;
+    color: #243247;
+    padding: 12px 0 32px;
+}
+
+.my-transactions * {
+    box-sizing: border-box;
+}
+
+.mt-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.mt-head h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 850;
+}
+
+.mt-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.mt-box {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: 0 4px 15px #142b4a08;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.mt-box-head {
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #fafcff;
+}
+
+.mt-box-head h2 {
+    font-size: 15px;
+    color: var(--navy);
+    margin: 0;
+    font-weight: 850;
+}
+
+.mt-badge {
+    display: inline-block;
+    border-radius: 30px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 800;
+    background: #edf2f7;
+    color: #526175;
+    white-space: nowrap;
+}
+
+.mt-badge.draft {
+    background: #fff7df;
+    color: #946c16;
+}
+
+.mt-badge.posted,
+.mt-badge.reconciled {
+    background: #e8f7ee;
+    color: #167344;
+}
+
+.mt-badge.void {
+    background: #fff0f1;
+    color: #b4233b;
+}
+
+.mt-table-wrap {
+    overflow-x: auto;
+}
+
+table.mt-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+    font-size: 12px;
+}
+
+table.mt-table th {
+    background: #f6f8fb;
+    color: #607086;
+    text-align: left;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: .4px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+table.mt-table td {
+    padding: 12px;
+    border-bottom: 1px solid #edf1f5;
+    vertical-align: middle;
+}
+
+table.mt-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.mt-empty {
+    text-align: center;
+    padding: 22px 16px !important;
+    color: #8794a6;
+}
+
+.mt-amount {
+    white-space: nowrap;
+    font-weight: 850;
+    color: var(--navy);
+}
+
+@media (max-width: 650px) {
+    .mt-box-head {
+        padding: 14px;
+    }
+}
+</style>
+
+<div class="my-transactions">
+
+    <header class="mt-head">
+        <div>
+            <h1>📒 My Transactions</h1>
+            <div class="mt-sub">
+                View your personal financial records and certificate requests.
+            </div>
+        </div>
+    </header>
+
+    {% if is_resident %}
+
+    <!-- RESIDENT CERTIFICATE REQUEST HISTORY -->
+    <div class="mt-box">
+
+        <div class="mt-box-head">
+            <h2>My Certificate Request History</h2>
+
+            <span class="mt-badge">
+                {{ certificate_requests|length }} record(s)
+            </span>
+        </div>
+
+        <div class="mt-table-wrap">
+            <table class="mt-table">
+                <thead>
+                    <tr>
+                        <th>Date Requested</th>
+                        <th>Certificate Type</th>
+                        <th>Purpose</th>
+                        <th>Reference</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for certificate in certificate_requests %}
+                    <tr>
+                        <td>
+                            {{ certificate.created_at|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ certificate.get_certificate_type_display|default:certificate.certificate_type }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ certificate.purpose|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ certificate.serial_number|default:"—" }}
+                        </td>
+
+                        <td class="mt-amount">
+                            ₱{{ certificate.fee_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <span class="mt-badge {{ certificate.status|lower }}">
+                                {{ certificate.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="mt-empty">
+                            <strong>No certificate requests found.</strong>
+                            <br><br>
+                            {% if is_resident_portal and not can_view_my_certificates %}
+                                {{ resident_portal_status|default:"Your account must be linked to an active resident record before resident transaction records are available." }}
+                            {% else %}
+                                Your personal certificate requests will appear here.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <!-- PERSONAL FINANCIAL TRANSACTION REGISTER -->
+    <div class="mt-box">
+
+        <div class="mt-box-head">
+            <h2>Personal Transaction Register</h2>
+
+            <span class="mt-badge">
+                {{ transactions|length }} record(s)
+            </span>
+        </div>
+
+        <div class="mt-table-wrap">
+            <table class="mt-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Transaction Type</th>
+                        <th>Description</th>
+                        <th>Reference</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr>
+                        <td>
+                            {{ transaction.transaction_date|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+                            <strong>{{ transaction.get_kind_display }}</strong>
+                        </td>
+
+                        <td>
+                            {{ transaction.description|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ transaction.receipt_reference|default:"—" }}
+                        </td>
+
+                        <td class="mt-amount">
+                            ₱{{ transaction.amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <span class="mt-badge {{ transaction.status|lower }}">
+                                {{ transaction.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="mt-empty">
+                            <strong>No transactions recorded yet.</strong>
+                            <br><br>
+                            Transactions you personally record will appear here.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

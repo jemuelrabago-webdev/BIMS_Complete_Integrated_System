@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Monthly Meetings{% endblock %}
+{% block content %}
+<style>
+.mm-page{max-width:1420px;margin:0 auto;padding:24px;color:#26384d}.mm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}.mm-head h1{margin:0;color:#142b4a;font-size:27px;font-weight:850}.mm-head p{margin:7px 0 0;color:#718096;font-size:13px}.mm-eyebrow{margin-bottom:8px;color:#a17c28;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}.mm-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:10px 15px;border:1px solid #193754;border-radius:9px;background:#193754;color:#fff!important;text-decoration:none;font-size:12px;font-weight:800}.mm-button.secondary{border-color:#dbe4ee;background:#fff;color:#304b68!important}.mm-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}.mm-stat,.mm-card{border:1px solid #e2e9f1;border-radius:13px;background:#fff;box-shadow:0 4px 14px rgba(20,43,74,.035)}.mm-stat{padding:16px 18px}.mm-stat span{display:block;color:#77869a;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.mm-stat strong{display:block;margin-top:6px;color:#173654;font-size:25px}.mm-stat small{color:#8996a7;font-size:10px}.mm-card{overflow:hidden}.mm-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid #e9eef4;background:#fbfcfe}.mm-card-head h2{margin:0;color:#173654;font-size:15px;font-weight:850}.mm-card-head p{margin:4px 0 0;color:#7b899b;font-size:11px}.mm-filters{display:flex;gap:9px;align-items:end;padding:14px 18px;border-bottom:1px solid #edf1f5}.mm-field label{display:block;margin-bottom:5px;color:#64748b;font-size:10px;font-weight:800;text-transform:uppercase}.mm-field input,.mm-field select{width:100%;min-height:38px;padding:8px 10px;border:1px solid #d9e2ec;border-radius:8px;background:white;color:#31445c;font:inherit;font-size:12px}.mm-search{flex:1;min-width:200px}.mm-table-wrap{overflow:auto}.mm-table{width:100%;border-collapse:collapse;min-width:760px}.mm-table th{padding:12px 15px;background:#f3f6fa;color:#65758a;text-align:left;font-size:10px;font-weight:850;letter-spacing:.045em;text-transform:uppercase}.mm-table td{padding:14px 15px;border-top:1px solid #edf1f5;color:#47586d;font-size:12px;vertical-align:middle}.mm-title{display:block;color:#173654;font-weight:850;text-decoration:none}.mm-muted{display:block;margin-top:4px;color:#8794a5;font-size:10px}.mm-status{display:inline-flex;padding:5px 9px;border-radius:99px;background:#eef3f8;color:#486078;font-size:10px;font-weight:850;white-space:nowrap}.mm-status.review{background:#fff3d7;color:#8a6413}.mm-status.final{background:#e7f5eb;color:#237246}.mm-status.changes{background:#fff0ed;color:#a34b36}.mm-status.draft{background:#edf2f7;color:#52677d}.mm-empty{text-align:center;padding:52px 18px!important}.mm-empty i{display:block;margin-bottom:12px;color:#99a8b8;font-size:28px}.mm-empty strong{display:block;color:#43566d;font-size:14px}.mm-empty span{display:block;margin-top:6px;color:#8592a3;font-size:11px}.mm-pages{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid #edf1f5;color:#76869a;font-size:11px}.mm-pages a{padding:7px 10px;border:1px solid #dce4ed;border-radius:7px;color:#294c72;text-decoration:none;font-weight:750}
+@media(max-width:1000px){.mm-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.mm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-head{flex-direction:column}.mm-filters{flex-wrap:wrap}.mm-search{flex-basis:100%}}
+@media(max-width:480px){.mm-page{padding:12px}.mm-head h1{font-size:23px}.mm-stats{gap:8px}.mm-stat{padding:13px}.mm-stat strong{font-size:21px}.mm-filters .mm-field{flex:1}}
+.mm-empty{padding:24px 18px!important}.mm-empty i{margin-bottom:9px;font-size:25px}
+</style>
+<main class="mm-page">
+    <header class="mm-head">
+        <div>
+            <div class="mm-eyebrow">Barangay records</div>
+            <h1><i class="bi bi-calendar2-week me-2"></i>Monthly Meetings</h1>
+            <p>Prepare, review, and print the official minutes for barangay meetings.</p>
+        </div>
+        {% if can_manage_meetings %}<a class="mm-button" href="{% url 'monthly_meeting_create' %}"><i class="bi bi-plus-lg"></i> Record a meeting</a>{% endif %}
+    </header>
+    <section class="mm-stats" aria-label="Meeting minutes summary">
+        <article class="mm-stat"><span>All meetings</span><strong>{{ counts.all }}</strong><small>Meeting records in the system</small></article>
+        <article class="mm-stat"><span>Drafts</span><strong>{{ counts.draft }}</strong><small>Still being prepared</small></article>
+        <article class="mm-stat"><span>Awaiting review</span><strong>{{ counts.review }}</strong><small>Sent to the Punong Barangay</small></article>
+        <article class="mm-stat"><span>Changes requested</span><strong>{{ counts.changes }}</strong><small>Returned to the Secretary</small></article>
+        <article class="mm-stat"><span>Finalized</span><strong>{{ counts.finalized }}</strong><small>Ready for the official file</small></article>
+    </section>
+    <section class="mm-card">
+        <div class="mm-card-head"><div><h2>Meeting records</h2><p>Choose a record to view its attendance, agenda, and decisions.</p></div></div>
+        <form class="mm-filters" method="get">
+            <div class="mm-field mm-search"><label for="mm-q">Search</label><input id="mm-q" name="q" value="{{ query }}" type="search" placeholder="Venue, officer, attendee, or agenda item"></div>
+            <div class="mm-field"><label for="mm-status">Status</label><select id="mm-status" name="status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <button class="mm-button" type="submit"><i class="bi bi-search"></i> Search</button>
+            {% if query or selected_status %}<a class="mm-button secondary" href="{% url 'monthly_meetings' %}">Clear</a>{% endif %}
+        </form>
+        <div class="mm-table-wrap"><table class="mm-table">
+            <thead><tr><th>Meeting</th><th>Date and time</th><th>Venue</th><th>Minutes status</th><th>Prepared by</th><th></th></tr></thead>
+            <tbody>
+            {% for meeting in items %}
+                <tr>
+                    <td><a class="mm-title" href="{% url 'monthly_meeting_detail' meeting.pk %}">{{ meeting.get_meeting_type_display }}</a><span class="mm-muted">{{ meeting.agenda_items.count }} agenda item{{ meeting.agenda_items.count|pluralize }}</span></td>
+                    <td>{{ meeting.meeting_date|date:"M d, Y" }}<span class="mm-muted">{{ meeting.start_time|time:"g:i A" }}{% if meeting.end_time %} – {{ meeting.end_time|time:"g:i A" }}{% endif %}</span></td>
+                    <td>{{ meeting.venue }}</td>
+                    <td><span class="mm-status {% if meeting.status == 'FOR_REVIEW' %}review{% elif meeting.status == 'FINALIZED' %}final{% elif meeting.status == 'CHANGES_REQUESTED' %}changes{% else %}draft{% endif %}">{{ meeting.get_status_display }}</span></td>
+                    <td>{{ meeting.prepared_by.get_full_name|default:meeting.prepared_by.username|default:"—" }}</td>
+                    <td><a class="mm-button secondary" href="{% url 'monthly_meeting_detail' meeting.pk %}">Open record <i class="bi bi-arrow-right"></i></a></td>
+                </tr>
+            {% empty %}
+                <tr><td class="mm-empty" colspan="6"><i class="bi bi-calendar2-x"></i><strong>No meeting records yet</strong><span>{% if query or selected_status %}Try another search or clear the status filter.{% else %}Start by recording this month’s meeting.{% endif %}</span>{% if can_manage_meetings and not query and not selected_status %}<div style="margin-top:16px"><a class="mm-button" href="{% url 'monthly_meeting_create' %}">Record the first meeting</a></div>{% endif %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% if page_obj.paginator.num_pages > 1 %}<nav class="mm-pages"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %} {% if page_obj.has_next %}<a href="?q={{ query|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}</div></nav>{% endif %}
+    </section>
+</main>
+{% endblock %}

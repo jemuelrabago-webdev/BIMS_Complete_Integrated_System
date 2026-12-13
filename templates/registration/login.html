@@ -1,0 +1,1018 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {{ barangay_settings.barangay_name|default:"BIMS" }} | BIMS
+{% endblock %}
+
+{% block public_content %}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+    }
+
+    /* =========================================
+       MAIN LOGIN PAGE - FIXED BACKGROUND
+    ========================================= */
+
+    .bims-login-page {
+        min-height: 100vh;
+        min-height: 100dvh;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        padding: clamp(18px, 3vw, 38px) clamp(16px, 4vw, 56px);
+
+        background:
+            linear-gradient(
+                90deg,
+                rgba(3, 30, 69, .84),
+                rgba(5, 46, 95, .48),
+                rgba(9, 71, 125, .25)
+            ),
+            {% if barangay_settings and barangay_settings.login_background %}
+                url("{{ barangay_settings.login_background.url }}");
+            {% else %}
+                url("{% static 'core/images/lindongan_login_bg.png' %}");
+            {% endif %}
+
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: scroll;
+
+        font-family: "Segoe UI", Arial, sans-serif;
+
+        position: relative;
+        overflow-x: hidden;
+        overflow-y: auto;
+        z-index: 100;
+    }
+
+    .bims-login-page::before {
+        content: "";
+
+        position: absolute;
+        inset: 0;
+
+        background: linear-gradient(
+            135deg,
+            rgba(3, 29, 65, .30),
+            transparent 55%,
+            rgba(4, 37, 79, .18)
+        );
+
+        pointer-events: none;
+    }
+
+    /* =========================================
+       MAIN CONTENT CONTAINER
+    ========================================= */
+
+    .bims-login-container {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+
+        max-width: 1250px;
+
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+
+        align-items: center;
+        gap: clamp(24px, 5vw, 65px);
+        margin: 0 auto;
+        padding: 20px 0;
+
+        position: relative;
+        z-index: 1;
+    }
+
+    /* =========================================
+       LEFT BRANDING
+    ========================================= */
+
+    .bims-brand-panel {
+        color: #ffffff;
+        text-align: center;
+        padding: 15px;
+    }
+
+    .bims-seal {
+        width: 145px;
+        height: 145px;
+
+        object-fit: contain;
+
+        margin: 0 auto 18px;
+        display: block;
+
+        filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .3));
+    }
+
+    .bims-republic {
+        font-size: 20px;
+        margin: 0 0 5px;
+
+        font-weight: 400;
+        letter-spacing: .5px;
+    }
+
+    .bims-barangay-name {
+        font-size: clamp(27px, 3vw, 43px);
+        font-weight: 800;
+        color:white;
+        letter-spacing: 1px;
+        margin: 0;
+
+        text-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+    }
+
+    .bims-location {
+        font-size: 17px;
+        letter-spacing: 5px;
+        font-weight: 600;
+
+        margin: 8px 0 20px;
+    }
+
+    .bims-gold-line {
+        height: 2px;
+        width: 90%;
+        max-width: 520px;
+
+        margin: 0 auto 22px;
+
+        background: linear-gradient(
+            90deg,
+            transparent,
+            #dcae35,
+            #ffe28a,
+            #dcae35,
+            transparent
+        );
+    }
+
+    .bims-system-name {
+        font-size: 24px;
+        font-weight: 500;
+
+        margin: 0 0 24px;
+    }
+
+    .bims-motto {
+        font-family: Georgia, serif;
+        font-style: italic;
+
+        font-size: 23px;
+        line-height: 1.5;
+
+        margin: 0 auto;
+        max-width: 500px;
+
+        text-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+    }
+
+    .bims-values {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+
+        margin: 45px auto 0;
+        max-width: 600px;
+    }
+
+    .bims-value {
+        padding: 5px 12px;
+
+        border-right: 1px solid rgba(255, 255, 255, .35);
+
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.4;
+
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    .bims-value:last-child {
+        border-right: none;
+    }
+
+    .bims-value-icon {
+        display: block;
+        font-size: 27px;
+
+        margin-bottom: 10px;
+    }
+
+    /* =========================================
+       RIGHT LOGIN CARD - INDEPENDENT SCROLL
+    ========================================= */
+
+    .bims-login-card {
+        width: 100%;
+        max-width: 420px;
+        min-width: 0;
+        box-sizing: border-box;
+        margin: 0 auto;
+        padding: 40px 35px;
+
+        overflow: visible;
+
+        background: rgba(255, 255, 255, .94);
+
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+
+        border: 1px solid rgba(255, 255, 255, .65);
+        border-radius: 23px;
+
+        box-shadow: 0 25px 65px rgba(0, 20, 55, .28);
+
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #b8cce3 transparent;
+    }
+
+    /* Custom scrollbar */
+
+    .bims-login-card::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .bims-login-card::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .bims-login-card::-webkit-scrollbar-thumb {
+        background: #b8cce3;
+        border-radius: 10px;
+    }
+
+    .bims-login-card::-webkit-scrollbar-thumb:hover {
+        background: #7899bf;
+    }
+
+    /* =========================================
+       LOGIN HEADINGS
+    ========================================= */
+
+    .bims-login-heading {
+        color: #0a3263;
+
+        font-size: 36px;
+        font-weight: 750;
+
+        margin: 0 0 8px;
+        letter-spacing: -.5px;
+    }
+
+    .bims-login-subtitle {
+        color: #63758f;
+
+        font-size: 17px;
+        line-height: 1.5;
+
+        margin: 0 0 32px;
+    }
+
+    /* =========================================
+       FORM ERRORS
+    ========================================= */
+
+    .bims-form-error {
+        background: #fff0f0;
+        color: #a12626;
+
+        padding: 11px 14px;
+        border-radius: 8px;
+
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    /* =========================================
+       INPUT FIELDS
+    ========================================= */
+
+    .bims-input-group {
+        display: flex;
+        align-items: stretch;
+
+        height: 59px;
+
+        border: 1px solid #c5d5e9;
+        border-radius: 12px;
+
+        overflow: hidden;
+
+        background: #ffffff;
+
+        margin-bottom: 18px;
+
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .bims-input-group:focus-within {
+        border-color: #1767b0;
+
+        box-shadow: 0 0 0 3px rgba(23, 103, 176, .12);
+    }
+
+    .bims-input-icon {
+        min-width: 58px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: #12477e;
+        background: #e5effc;
+
+        font-size: 21px;
+    }
+
+    .bims-input-group input {
+        width: 100%;
+        min-width: 0;
+
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+
+        background: transparent !important;
+
+        padding: 0 18px;
+
+        font-size: 16px;
+        color: #183c65;
+    }
+
+    .bims-input-group input::placeholder {
+        color: #8999b0;
+    }
+
+    /* =========================================
+       PASSWORD VISIBILITY BUTTON
+    ========================================= */
+
+    .bims-password-toggle {
+        border: none;
+        background: transparent;
+
+        color: #687f9d;
+
+        padding: 0 15px;
+
+        cursor: pointer;
+        font-size: 20px;
+    }
+
+    .bims-password-toggle:hover {
+        color: #0b4b88;
+    }
+
+    /* =========================================
+       REMEMBER ME & FORGOT PASSWORD
+    ========================================= */
+
+    .bims-login-options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 10px;
+
+        margin: 3px 0 27px;
+
+        font-size: 14px;
+    }
+
+    .bims-remember {
+        display: flex;
+        align-items: center;
+
+        gap: 9px;
+
+        color: #526987;
+        cursor: pointer;
+    }
+
+    .bims-remember input {
+        width: 17px;
+        height: 17px;
+
+        accent-color: #124b88;
+        cursor: pointer;
+    }
+
+    .bims-forgot-link {
+        color: #0873d1;
+        text-decoration: none;
+
+        font-weight: 500;
+    }
+
+    .bims-forgot-link:hover {
+        text-decoration: underline;
+    }
+
+    /* =========================================
+       SIGN IN BUTTON
+    ========================================= */
+
+    .bims-signin-btn {
+        width: 100%;
+        min-height: 60px;
+
+        border: none;
+        border-radius: 12px;
+
+        background: linear-gradient(
+            135deg,
+            #104780,
+            #0a3970
+        );
+
+        color: #ffffff;
+
+        font-size: 17px;
+        font-weight: 700;
+
+        letter-spacing: 1px;
+
+        cursor: pointer;
+
+        box-shadow: 0 8px 18px rgba(13, 63, 117, .18);
+
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .bims-signin-btn:hover {
+        transform: translateY(-2px);
+
+        box-shadow: 0 12px 25px rgba(13, 63, 117, .28);
+
+        background: linear-gradient(
+            135deg,
+            #165894,
+            #0b4381
+        );
+    }
+
+    .bims-signin-btn:active {
+        transform: translateY(0);
+    }
+
+    .bims-signin-icon {
+        margin-right: 12px;
+        font-size: 20px;
+    }
+
+    /* =========================================
+       SECURE FOOTER
+    ========================================= */
+
+    .bims-secure-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 17px;
+
+        margin-top: 34px;
+
+        color: #526987;
+        font-size: 12px;
+    }
+
+    .bims-secure-divider {
+        flex: 1;
+
+        height: 1px;
+
+        background: #d0dceb;
+    }
+
+    /* =========================================
+       RESIDENT REGISTRATION LINK
+    ========================================= */
+
+    .bims-register {
+        text-align: center;
+
+        margin-top: 23px;
+
+        color: #667991;
+        font-size: 13px;
+    }
+
+    .bims-register a {
+        color: #0873d1;
+
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .bims-register a:hover {
+        text-decoration: underline;
+    }
+
+    .bims-public-portal-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 16px;
+        padding: 12px 14px;
+        border: 1px solid #dbe7f4;
+        border-radius: 10px;
+        background: #f2f7fd;
+        color: #526987;
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+    .bims-public-portal-link a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        flex: 0 0 auto;
+        color: #155b9e;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .bims-public-portal-link a:hover {
+        color: #0b3970;
+        text-decoration: underline;
+    }
+
+    .bims-public-portal-link a:focus-visible {
+        outline: 3px solid #c49a3d;
+        outline-offset: 3px;
+        border-radius: 3px;
+    }
+
+    /* =========================================
+       BOTTOM LOCATION
+    ========================================= */
+
+    .bims-bottom-location {
+        position: relative;
+        width: 100%;
+        max-width: 1250px;
+        margin: 8px auto 0;
+        padding: 0 4px;
+        color: rgba(255, 255, 255, .85);
+        font-size: 12px;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+    }
+
+    /* Responsive layout: keep the login accessible at every viewport size. */
+    @media (max-width: 1050px) {
+        .bims-login-page {
+            justify-content: flex-start;
+            padding: 24px clamp(16px, 4vw, 36px) 28px;
+        }
+
+        .bims-login-container {
+            grid-template-columns: minmax(0, 1fr);
+            width: 100%;
+            max-width: 520px;
+            gap: 18px;
+            padding: 0;
+        }
+
+        .bims-brand-panel { padding: 0 8px; }
+        .bims-seal { width: 76px; height: 76px; margin-bottom: 8px; }
+        .bims-republic { font-size: 13px; margin-bottom: 2px; }
+        .bims-barangay-name { font-size: clamp(24px, 4vw, 32px); }
+        .bims-location {
+            margin: 5px 0 10px;
+            font-size: 11px;
+            letter-spacing: clamp(1px, 1vw, 3px);
+        }
+        .bims-gold-line { max-width: 300px; margin-bottom: 10px; }
+        .bims-system-name { font-size: 16px; margin-bottom: 8px; }
+        .bims-motto { max-width: 430px; font-size: 14px; }
+        .bims-values { display: none; }
+
+        .bims-login-card {
+            width: 100%;
+            max-width: none;
+            max-height: none;
+            padding: clamp(24px, 5vw, 36px) clamp(22px, 5vw, 36px);
+            overflow: visible;
+            border-radius: 18px;
+        }
+
+        .bims-bottom-location { display: none; }
+    }
+
+    @media (max-width: 600px) {
+        .bims-login-page { padding: 18px 13px 26px; }
+        .bims-login-container { gap: 13px; }
+        .bims-brand-panel { padding: 0 4px; }
+        .bims-seal { width: 58px; height: 58px; margin-bottom: 6px; }
+        .bims-republic { font-size: 11px; }
+        .bims-barangay-name { font-size: clamp(21px, 7vw, 28px); }
+        .bims-location { font-size: 10px; letter-spacing: 2px; margin: 4px 0 8px; }
+        .bims-gold-line { width: 78%; margin-bottom: 8px; }
+        .bims-system-name { font-size: 14px; margin-bottom: 5px; }
+        .bims-motto { font-size: 12px; line-height: 1.45; }
+
+        .bims-login-card { padding: 22px 18px; border-radius: 16px; }
+        .bims-login-heading { font-size: 27px; }
+        .bims-login-subtitle { font-size: 14px; margin-bottom: 18px; }
+        .bims-login-guidance { margin: -8px 0 17px; }
+        .bims-input-group { height: 54px; margin-bottom: 14px; }
+        .bims-input-icon { min-width: 46px; font-size: 19px; }
+        .bims-input-group input { padding: 0 12px; font-size: 16px; }
+        .bims-password-toggle { padding: 0 11px; }
+        .bims-login-options {
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+        .bims-secure-footer { gap: 8px; margin-top: 22px; font-size: 11px; }
+        .bims-register { margin-top: 18px; font-size: 12px; }
+        .bims-public-portal-link {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .bims-login-help { font-size: 11px; }
+    }
+
+    @media (max-width: 360px) {
+        .bims-login-page { padding-inline: 10px; }
+        .bims-login-container { gap: 10px; }
+        .bims-login-card { padding: 19px 14px; }
+        .bims-login-heading { font-size: 24px; }
+        .bims-input-icon { min-width: 42px; }
+        .bims-password-toggle { padding: 0 8px; }
+        .bims-login-options { gap: 8px 10px; }
+        .bims-public-portal-link { padding: 11px 12px; }
+    }
+
+    @media (max-height: 650px) and (min-width: 1051px) {
+        .bims-login-page { justify-content: flex-start; }
+        .bims-login-container { padding: 8px 0; }
+        .bims-seal { width: 100px; height: 100px; margin-bottom: 10px; }
+        .bims-values { display: none; }
+        .bims-login-card { padding-top: 26px; padding-bottom: 26px; }
+        .bims-login-subtitle { margin-bottom: 20px; }
+        .bims-secure-footer { margin-top: 22px; }
+    }
+
+</style>
+
+<!-- =========================================
+     LOGIN PAGE
+========================================= -->
+
+<div class="bims-login-page">
+
+    <div class="bims-login-container">
+
+        <!-- LEFT BRANDING -->
+
+        <div class="bims-brand-panel">
+
+{% if barangay_settings and barangay_settings.barangay_seal %}
+    <img
+        src="{{ barangay_settings.barangay_seal.url }}"
+        alt="{{ barangay_settings.barangay_name }} Official Seal"
+        class="bims-seal"
+    >
+        {% else %}
+            <img
+                src="{% static 'core/images/lindongan_seal.png' %}"
+                alt="Barangay Official Seal"
+                class="bims-seal"
+            >
+        {% endif %}
+
+            <p class="bims-republic">
+                Republic of the Philippines
+            </p>
+            <h1 class="bims-barangay-name">
+                {{ barangay_settings.barangay_name|default:"BARANGAY LINDONGAN"|upper }}
+            </h1>
+
+            <p class="bims-location">
+                {% if barangay_settings %}
+                    {% if barangay_settings.municipality %}
+                        {{ barangay_settings.municipality|upper }}
+                    {% endif %}
+                    {% if barangay_settings.province %}
+                        {% if barangay_settings.municipality %}, {% endif %}
+                        {{ barangay_settings.province|upper }}
+                    {% endif %}
+                {% else %}
+                    BAROY, LANAO DEL NORTE
+                {% endif %}
+            </p>
+
+            <div class="bims-gold-line"></div>
+
+            <p class="bims-system-name">
+                Barangay Information Management System
+            </p>
+
+            <p class="bims-motto">
+                Mas Maayos na Pamayanan,<br>
+                Mas Matatag na Kinabukasan
+            </p>
+
+            <div class="bims-values">
+
+                <div class="bims-value">
+                    <span class="bims-value-icon">♙</span>
+                    Serve<br>the People
+                </div>
+
+                <div class="bims-value">
+                    <span class="bims-value-icon">♢</span>
+                    Ensure<br>Transparency
+                </div>
+
+                <div class="bims-value">
+                    <span class="bims-value-icon">⚙</span>
+                    Improve<br>Efficiency
+                </div>
+
+                <div class="bims-value">
+                    <span class="bims-value-icon">♧</span>
+                    Build a<br>Better Barangay
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT LOGIN CARD -->
+
+        <div class="bims-login-card">
+
+            <h2 class="bims-login-heading">
+                Welcome Back!
+            </h2>
+
+            <p class="bims-login-subtitle">
+                Sign in to your
+                {{ barangay_settings.barangay_name|default:"Barangay" }}
+                account
+            </p>
+
+            <p class="bims-login-guidance">
+                Residents can sign in or register below. Staff should use their assigned account.
+            </p>
+
+            <form method="post" autocomplete="on">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="bims-form-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    {% if field.name == "username" %}
+
+                        <div class="bims-input-group">
+
+                            <span class="bims-input-icon">♙</span>
+
+                            {{ field }}
+
+                        </div>
+
+                        {% if field.errors %}
+                            <div class="bims-form-error">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+
+                    {% elif field.name == "password" %}
+
+                        <div class="bims-input-group">
+
+                            <span class="bims-input-icon">🔒</span>
+
+                            {{ field }}
+
+                            <button
+                                type="button"
+                                class="bims-password-toggle"
+                                onclick="toggleBimsPassword()"
+                                aria-label="Show or hide password"
+                                title="Show or hide password"
+                            >
+
+                                <span id="bims-eye-icon">◉</span>
+
+                            </button>
+
+                        </div>
+
+                        {% if field.errors %}
+                            <div class="bims-form-error">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="bims-input-group">
+                            {{ field }}
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                <!-- LOGIN OPTIONS -->
+
+                <div class="bims-login-options">
+
+                    <label class="bims-remember">
+
+                        <input
+                            type="checkbox"
+                            name="remember_me"
+                        >
+
+                        Remember Me
+
+                    </label>
+
+                    {% url 'password_reset' as password_reset_url %}
+
+                    {% if password_reset_url %}
+
+                        <a
+                            href="{{ password_reset_url }}"
+                            class="bims-forgot-link"
+                        >
+
+                            Forgot Password?
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- Redirect after login -->
+
+                <input
+                    type="hidden"
+                    name="next"
+                    value="{{ next }}"
+                >
+
+                <!-- SIGN IN BUTTON -->
+
+                <button
+                    type="submit"
+                    class="bims-signin-btn"
+                >
+
+                    <span class="bims-signin-icon">➜</span>
+
+                    SIGN IN
+
+                </button>
+
+            </form>
+
+            <!-- SECURITY FOOTER -->
+
+            <div class="bims-secure-footer">
+
+                <span class="bims-secure-divider"></span>
+
+                <span>Secure Access</span>
+
+                <span>•</span>
+
+                <span>
+                    {{ barangay_settings.barangay_name|default:"BIMS" }}
+                </span>
+
+                <span class="bims-secure-divider"></span>
+
+            </div>
+
+            <!-- RESIDENT REGISTRATION -->
+
+            <div class="bims-register">
+
+                Don't have a resident account?
+
+                <a href="{% url 'resident_register' %}">
+                    Register Here
+                </a>
+
+            </div>
+
+            <div class="bims-public-portal-link">
+                <span>Looking for announcements or public services?</span>
+                <a href="{% url 'public_portal' %}">
+                    <span aria-hidden="true">📢</span>
+                    Open Public Portal
+                </a>
+            </div>
+
+            {% if barangay_settings.contact_number or barangay_settings.official_email %}
+            <div class="bims-login-help">
+                Need help accessing your account? Contact the barangay office
+                {% if barangay_settings.contact_number %}at {{ barangay_settings.contact_number }}{% endif %}
+                {% if barangay_settings.contact_number and barangay_settings.official_email %}or{% endif %}
+                {% if barangay_settings.official_email %}<a href="mailto:{{ barangay_settings.official_email }}">{{ barangay_settings.official_email }}</a>{% endif %}.
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- BOTTOM LOCATION -->
+
+    <div class="bims-bottom-location">
+        📍
+        {% if barangay_settings %}
+            {{ barangay_settings.barangay_name|default:"Barangay" }}
+            {% if barangay_settings.municipality %}
+                , {{ barangay_settings.municipality }}
+            {% endif %}
+            {% if barangay_settings.province %}
+                , {{ barangay_settings.province }}
+            {% endif %}
+        {% else %}
+            Lindongan, Baroy, Lanao del Norte
+        {% endif %}
+        &nbsp; | &nbsp;
+        Philippines
+    </div>
+
+</div>
+
+<!-- =========================================
+     PASSWORD VISIBILITY SCRIPT
+========================================= -->
+
+<script>
+
+    function toggleBimsPassword() {
+
+        const passwordInput = document.querySelector(
+            '.bims-login-card input[name="password"]'
+        );
+
+        const eyeIcon = document.getElementById(
+            "bims-eye-icon"
+        );
+
+        if (!passwordInput || !eyeIcon) {
+            return;
+        }
+
+        if (passwordInput.type === "password") {
+
+            passwordInput.type = "text";
+
+            eyeIcon.textContent = "◎";
+
+        } else {
+
+            passwordInput.type = "password";
+
+            eyeIcon.textContent = "◉";
+
+        }
+
+    }
+
+</script>
+
+{% endblock %}

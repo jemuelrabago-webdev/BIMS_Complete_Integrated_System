@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ asset.asset_code }} · Asset{% endblock %}
+{% block content %}
+<style>
+.asset-detail{max-width:1400px;margin:0 auto;padding:8px 0 34px;color:#26384d}.asset-detail *{box-sizing:border-box}.asset-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}.asset-detail-kicker{margin-bottom:5px;color:#a17b28;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}.asset-detail h1{margin:0;color:#173451;font-size:clamp(24px,3vw,30px);font-weight:850;letter-spacing:-.45px}.asset-detail-sub{margin:6px 0 0;color:#718096;font-size:13px}.asset-detail-actions{display:flex;gap:8px;flex-wrap:wrap}.asset-detail-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #d8e2ec;border-radius:8px;background:#fff;color:#31516e!important;text-decoration:none;font-size:11px;font-weight:800}.asset-detail-btn.primary{background:#173451;border-color:#173451;color:white!important}.asset-detail-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.asset-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.asset-summary-card,.asset-detail-card{border:1px solid #e1e8ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(20,43,74,.035)}.asset-summary-card{padding:14px 16px}.asset-summary-card span{display:block;color:#748398;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}.asset-summary-card strong{display:block;margin-top:6px;color:#173451;font-size:18px;font-weight:850}.asset-detail-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:14px;align-items:start}.asset-detail-card{overflow:hidden;margin-bottom:14px}.asset-detail-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid #e9eef3;background:#fafbfd}.asset-detail-card-head h2{margin:0;color:#1e3d5a;font-size:13px;font-weight:850}.asset-detail-card-body{padding:16px}.asset-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}.asset-info label{display:block;margin-bottom:3px;color:#8491a1;font-size:9px;font-weight:850;letter-spacing:.055em;text-transform:uppercase}.asset-info strong{display:block;color:#344b63;font-size:12px;font-weight:750;overflow-wrap:anywhere}.asset-info.full{grid-column:1/-1}.asset-notes{color:#586b80!important;font-weight:500!important;line-height:1.6;white-space:pre-wrap}.asset-history{display:grid;gap:0}.asset-history-item{position:relative;padding:0 0 16px 22px;border-left:1px solid #dce5ee}.asset-history-item:last-child{padding-bottom:0;border-left-color:transparent}.asset-history-dot{position:absolute;top:3px;left:-5px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#bf9b51;box-shadow:0 0 0 1px #d3dfeb}.asset-history-item strong{display:block;color:#324a63;font-size:11px}.asset-history-item p{margin:4px 0 0;color:#66788c;font-size:11px;line-height:1.5;white-space:pre-wrap}.asset-history-meta{display:block;margin-top:4px;color:#8996a5;font-size:9px}.asset-empty-note{color:#8290a1;font-size:11px}.asset-qr-wrap{display:flex;align-items:center;gap:13px}.asset-qr-wrap img{width:105px;height:105px;padding:5px;border:1px solid #e0e7ef;border-radius:9px;background:#fff}.asset-qr-wrap p{margin:0;color:#758499;font-size:10px;line-height:1.5}.asset-activity-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.asset-activity-field.full{grid-column:1/-1}.asset-activity-field label{display:block;margin-bottom:4px;color:#52657a;font-size:10px;font-weight:800}.asset-activity-field input,.asset-activity-field select,.asset-activity-field textarea{width:100%;min-height:37px;padding:8px 9px;border:1px solid #d7e1ea;border-radius:7px;background:#fff;color:#344b63;font:inherit;font-size:11px}.asset-activity-field textarea{min-height:76px}.asset-activity-field .errorlist{margin:3px 0;color:#b5473b;font-size:10px}.asset-activity-submit{grid-column:1/-1;display:flex;justify-content:flex-end}.asset-danger-note{padding:12px;border-radius:8px;background:#fff5f3;color:#9e3e35;font-size:11px;line-height:1.5}
+.asset-activity-field input[type="checkbox"]{width:auto;min-height:0;margin-right:6px;vertical-align:middle}
+@media(max-width:900px){.asset-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-detail-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.asset-detail-head{flex-direction:column}.asset-detail-actions{width:100%}.asset-detail-actions .asset-detail-btn{flex:1}.asset-info-grid{grid-template-columns:1fr 1fr}.asset-detail-card-body{padding:13px}.asset-activity-form{grid-template-columns:1fr}.asset-activity-field.full,.asset-activity-submit{grid-column:auto}}
+</style>
+<main class="asset-detail">
+    <header class="asset-detail-head"><div><div class="asset-detail-kicker">Asset record</div><h1>{{ asset.name }}</h1><p class="asset-detail-sub">{{ asset.asset_code }}{% if asset.category %} · {{ asset.category }}{% endif %}</p></div><div class="asset-detail-actions"><a class="asset-detail-btn" href="{% url 'assets' %}">← Inventory</a><a class="asset-detail-btn" href="{% url 'asset_label' asset.pk %}">Print QR label</a>{% if can_manage_assets %}<a class="asset-detail-btn primary" href="{% url 'asset_edit' asset.pk %}">Edit record</a>{% endif %}</div></header>
+    <section class="asset-summary">
+        <article class="asset-summary-card"><span>Status</span><strong>{{ asset.get_status_display }}</strong></article>
+        <article class="asset-summary-card"><span>Condition</span><strong>{{ asset.get_condition_display }}</strong></article>
+        <article class="asset-summary-card"><span>Quantity</span><strong>{{ asset.quantity }}</strong></article>
+        <article class="asset-summary-card"><span>Recorded acquisition total</span><strong>₱{{ asset.recorded_value|floatformat:2 }}</strong></article>
+    </section>
+    <div class="asset-detail-grid">
+        <div>
+            <section class="asset-detail-card"><header class="asset-detail-card-head"><h2>Asset information</h2></header><div class="asset-detail-card-body"><div class="asset-info-grid">
+                <div class="asset-info"><label>Serial number</label><strong>{{ asset.serial_number|default:"Not recorded" }}</strong></div>
+                <div class="asset-info"><label>Asset category</label><strong>{{ asset.category|default:"Not categorized" }}</strong></div>
+                <div class="asset-info"><label>Current location</label><strong>{{ asset.location|default:"Not recorded" }}</strong></div>
+                <div class="asset-info"><label>Accountable custodian</label><strong>{{ asset.custodian|default:"No custodian assigned" }}</strong></div>
+                <div class="asset-info"><label>Acquisition date</label><strong>{{ asset.acquired_date|date:"F j, Y"|default:"Not recorded" }}</strong></div>
+                <div class="asset-info"><label>Funding source</label><strong>{{ asset.funding_source|default:"Not recorded" }}</strong></div>
+                <div class="asset-info"><label>Supplier / source</label><strong>{{ asset.supplier|default:"Not recorded" }}</strong></div>
+                <div class="asset-info"><label>Purchase / source reference</label><strong>{{ asset.purchase_reference|default:"Not recorded" }}</strong></div>
+                <div class="asset-info"><label>Unit acquisition cost</label><strong>₱{{ asset.unit_value|floatformat:2 }}</strong></div>
+                <div class="asset-info"><label>Warranty expiry</label><strong>{{ asset.warranty_expiry|date:"F j, Y"|default:"Not recorded" }}</strong></div>
+                {% if asset.disposed_date %}<div class="asset-info"><label>Disposal recorded</label><strong>{{ asset.disposed_date|date:"F j, Y" }}</strong></div>{% endif %}
+                <div class="asset-info full"><label>Notes</label><strong class="asset-notes">{{ asset.notes|default:"No notes recorded." }}</strong></div>
+            </div></div></section>
+            <section class="asset-detail-card"><header class="asset-detail-card-head"><h2>Custody and activity history</h2><span>{{ activities|length }} recent</span></header><div class="asset-detail-card-body">
+                {% if activities %}<div class="asset-history">{% for activity in activities %}<article class="asset-history-item"><span class="asset-history-dot"></span><strong>{{ activity.get_event_type_display }}</strong><p>{{ activity.details }}</p>{% if activity.previous_location != activity.new_location or activity.previous_custodian != activity.new_custodian %}<p>{% if activity.previous_location != activity.new_location %}Location: {{ activity.previous_location|default:"—" }} → {{ activity.new_location|default:"—" }}{% endif %}{% if activity.previous_custodian != activity.new_custodian %}{% if activity.previous_location != activity.new_location %}<br>{% endif %}Custodian: {{ activity.previous_custodian|default:"—" }} → {{ activity.new_custodian|default:"—" }}{% endif %}</p>{% endif %}{% if activity.previous_quantity != activity.new_quantity %}<p>Quantity: {{ activity.previous_quantity|default_if_none:"—" }} → {{ activity.new_quantity|default_if_none:"—" }}</p>{% endif %}<small class="asset-history-meta">{{ activity.created_at|date:"M j, Y g:i A" }} · {{ activity.recorded_by.get_full_name|default:activity.recorded_by.username|default:"System" }}{% if activity.new_status %} · {{ activity.get_new_status_display|default:activity.new_status }}{% endif %}</small></article>{% endfor %}</div>{% else %}<span class="asset-empty-note">No transfers, repairs, condition changes, or other activity have been recorded yet.</span>{% endif %}
+            </div></section>
+            <section class="asset-detail-card"><header class="asset-detail-card-head"><h2>Physical count history</h2><a class="asset-detail-btn" href="{% url 'asset_count_list' %}">All counts</a></header><div class="asset-detail-card-body">{% if recent_counts %}<div class="asset-history">{% for entry in recent_counts %}<article class="asset-history-item"><span class="asset-history-dot"></span><strong><a href="{% url 'asset_count_detail' entry.count.pk %}">{{ entry.count.title }}</a></strong><p>Expected {{ entry.expected_quantity }} · {% if entry.counted_quantity != None %}Counted {{ entry.counted_quantity }}{% else %}Not counted{% endif %}{% if entry.variance != None and entry.variance != 0 %} · Variance {{ entry.variance }}{% endif %}</p><small class="asset-history-meta">{{ entry.count.count_date|date:"M j, Y" }} · {{ entry.count.get_status_display }}</small></article>{% endfor %}</div>{% else %}<span class="asset-empty-note">This asset has not yet appeared in a physical count.</span>{% endif %}</div></section>
+        </div>
+        <aside>
+            <section class="asset-detail-card"><header class="asset-detail-card-head"><h2>Asset QR label</h2></header><div class="asset-detail-card-body"><div class="asset-qr-wrap"><img src="{{ asset_qr }}" alt="QR code linking to asset {{ asset.asset_code }}"><p>Print the label and scan it while checking the item. The record requires an authorized staff login.</p></div></div></section>
+            <section class="asset-detail-card"><header class="asset-detail-card-head"><h2>Record an asset action</h2></header><div class="asset-detail-card-body">
+                {% if not can_manage_assets %}<div class="asset-danger-note">Read-only oversight. Contact the Barangay Treasurer or System Administrator to record an asset action.</div>{% elif asset.status == "DISPOSED" %}<div class="asset-danger-note">This asset is disposed, so new activity is disabled. Its existing record and history remain available.</div>{% else %}
+                <form method="post" action="{% url 'asset_activity_create' asset.pk %}" class="asset-activity-form" id="asset-activity-form">{% csrf_token %}
+                    {% for field in activity_form %}<div class="asset-activity-field {% if field.name == 'details' %}full{% endif %}" data-asset-field="{{ field.name }}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+                    <div class="asset-activity-submit"><button class="asset-detail-btn primary" type="submit">Save activity</button></div>
+                </form>
+                {% endif %}
+            </div></section>
+        </aside>
+    </div>
+</main>
+<script>
+(() => {
+    const type = document.getElementById("id_event_type");
+    const form = document.getElementById("asset-activity-form");
+    if (!type || !form) return;
+    const show = (name, visible) => {
+        const field = form.querySelector(`[data-asset-field="${name}"]`);
+        if (field) field.hidden = !visible;
+    };
+    const update = () => {
+        const selected = type.value;
+        show("new_location", selected === "TRANSFER");
+        show("new_custodian", selected === "TRANSFER");
+        show("clear_location", selected === "TRANSFER");
+        show("clear_custodian", selected === "TRANSFER");
+        show("condition", selected === "CONDITION");
+        show("new_quantity", selected === "QUANTITY");
+    };
+    type.addEventListener("change", update);
+    update();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,862 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ certificate.get_certificate_type_display }} - {{ certificate.serial_number }}</title>
+
+    <style>
+        :root {
+            --green: #174a35;
+            --dark-green: #103625;
+            --gold: #c5a45d;
+            --light-gold: #e8d9a8;
+            --text: #222;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #e9edf1;
+            font-family: "Times New Roman", serif;
+            color: var(--text);
+        }
+
+        /* =====================================
+           ACTION BUTTONS
+        ===================================== */
+
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            font-family: Arial, sans-serif;
+        }
+
+        .toolbar button,
+        .toolbar a {
+            border: none;
+            padding: 11px 22px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .print-btn {
+            background: var(--green);
+            color: white;
+        }
+
+        .print-btn:hover {
+            background: var(--dark-green);
+        }
+
+        .back-btn {
+            background: #ffffff;
+            color: var(--green);
+            border: 1px solid var(--green) !important;
+        }
+
+        .back-btn:hover {
+            background: #f0f5f1;
+        }
+
+        /* =====================================
+           CERTIFICATE PAPER
+        ===================================== */
+
+        .certificate {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 13mm 17mm 15mm;
+
+            background: #ffffff;
+
+            border: 4px double var(--gold);
+
+            position: relative;
+
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        /* =====================================
+           DECORATIVE CORNERS
+        ===================================== */
+
+        .corner {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-color: var(--gold);
+            border-style: solid;
+        }
+
+        .top-left {
+            top: 10px;
+            left: 10px;
+            border-width: 2px 0 0 2px;
+        }
+
+        .top-right {
+            top: 10px;
+            right: 10px;
+            border-width: 2px 2px 0 0;
+        }
+
+        .bottom-left {
+            bottom: 10px;
+            left: 10px;
+            border-width: 0 0 2px 2px;
+        }
+
+        .bottom-right {
+            bottom: 10px;
+            right: 10px;
+            border-width: 0 2px 2px 0;
+        }
+
+        /* =====================================
+           OFFICIAL BARANGAY HEADER
+           CENTERED
+        ===================================== */
+
+        .official-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            width: 100%;
+            margin: 0 auto 8px;
+            padding: 0;
+
+            text-align: center;
+
+            position: relative;
+        }
+
+        .seal-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            width: 100%;
+            margin: 0 auto 5px;
+            padding: 0;
+        }
+
+        .barangay-seal {
+            display: block;
+
+            width: 70px;
+            height: 70px;
+
+            object-fit: contain;
+
+            margin: 0 auto;
+        }
+
+        .republic {
+            display: block;
+
+            width: 100%;
+            text-align: center;
+
+            font-size: 11px;
+            letter-spacing: 0.8px;
+
+            margin: 0 auto 2px;
+        }
+
+        .province,
+        .municipality,
+        .barangay {
+            display: block;
+
+            width: 100%;
+            text-align: center;
+
+            font-size: 12px;
+            font-weight: bold;
+
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+
+            margin: 2px auto;
+        }
+
+        .office {
+            display: block;
+
+            width: 100%;
+            text-align: center;
+
+            font-size: 11px;
+            font-style: italic;
+
+            margin: 3px auto 0;
+        }
+
+        .header-divider {
+            width: 75%;
+            height: 2px;
+
+            background: var(--gold);
+
+            margin: 7px auto 0;
+        }
+
+        /* =====================================
+           CERTIFICATE TITLE
+        ===================================== */
+
+        .certificate-title {
+            width: 100%;
+            text-align: center;
+            margin: 15px auto 12px;
+        }
+
+        .certificate-title h1 {
+            color: var(--green);
+
+            font-size: 24px;
+            letter-spacing: 1.5px;
+
+            text-transform: uppercase;
+
+            margin: 0;
+        }
+
+        .certificate-title h2 {
+            color: var(--gold);
+
+            font-size: 13px;
+            letter-spacing: 1px;
+
+            text-transform: uppercase;
+
+            margin: 5px 0 0;
+
+            font-weight: normal;
+        }
+
+        /* =====================================
+           SERIAL NUMBER
+        ===================================== */
+
+        .serial-number {
+            text-align: right;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .serial-number strong {
+            color: var(--green);
+        }
+
+        /* =====================================
+           CERTIFICATE BODY
+        ===================================== */
+
+        .certificate-body {
+            font-size: 14px;
+            line-height: 1.6;
+
+            text-align: justify;
+
+            margin-top: 8px;
+        }
+
+        .certificate-body p {
+            margin: 0 0 12px;
+            text-indent: 24px;
+        }
+
+        .certificate-salutation {
+            margin: 10px 0 14px !important;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-align: left;
+            text-indent: 0 !important;
+        }
+
+        .certificate-issued {
+            margin-top: 16px !important;
+            text-indent: 0 !important;
+        }
+
+        .resident-name {
+            font-weight: bold;
+            text-transform: uppercase;
+
+            color: var(--green);
+
+            border-bottom: 1px solid var(--gold);
+
+            padding: 0 5px;
+        }
+
+        .purpose {
+            font-weight: bold;
+        }
+
+        .certificate-type-panel {
+            margin: 14px auto;
+            padding: 14px 20px;
+            border: 1px solid #d9e3dc;
+            border-left: 5px solid var(--green);
+            background: #fbfcfa;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+
+        .certificate-type-panel.indigency { border-left-color: var(--gold); }
+        .certificate-type-panel.clearance { border-left-color: #235b87; }
+
+        .certificate-type-panel p {
+            margin: 0 0 8px;
+            text-indent: 0;
+        }
+
+        .certificate-type-panel p:last-child { margin-bottom: 0; }
+
+        .certificate-panel-label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--gold);
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .certificate-subject {
+            display: block;
+            margin: 3px 0 7px;
+            color: var(--green);
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.35;
+            text-transform: uppercase;
+        }
+
+        .certificate-address {
+            display: block;
+            margin-top: 3px;
+            color: #35483d;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .certificate-purpose {
+            margin: 14px 0;
+            padding: 10px 15px;
+            border: 1px solid var(--light-gold);
+            background: #fffdf7;
+            text-indent: 0;
+            page-break-inside: avoid;
+        }
+
+        .certificate-purpose-label {
+            display: block;
+            margin-bottom: 4px;
+            color: #8a6a2f;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .certificate-purpose-value {
+            color: #25362d;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* =====================================
+           SIGNATURE SECTION
+           PUNONG BARANGAY LEFT
+           SECRETARY RIGHT
+        ===================================== */
+
+        .signature-section {
+            display: flex;
+            flex-direction: row;
+
+            justify-content: space-between;
+            align-items: flex-end;
+
+            width: 100%;
+
+            gap: 28px;
+
+            margin: 32px auto 0;
+
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .signature-block {
+            flex: 1 1 0;
+
+            width: 50%;
+            max-width: 245px;
+            min-width: 0;
+
+            text-align: center;
+
+            position: relative;
+        }
+
+        .signature-space {
+            height: 42px;
+        }
+
+        .signatory-name {
+            display: block;
+
+            width: 100%;
+
+            font-family: "Times New Roman", serif;
+            font-size: 13px;
+            font-weight: bold;
+
+            text-transform: uppercase;
+            text-align: center;
+
+            border-bottom: 1px solid #333;
+
+            padding: 0 4px 5px;
+
+            overflow-wrap: anywhere;
+        }
+
+        .signatory-title {
+            display: block;
+
+            width: 100%;
+
+            font-family: "Times New Roman", serif;
+            font-size: 12px;
+
+            text-align: center;
+
+            margin-top: 6px;
+        }
+
+        /* =====================================
+           CERTIFICATE FOOTER
+        ===================================== */
+
+        .certificate-footer {
+            margin-top: 28px;
+            text-align: center;
+
+            font-size: 9px;
+            color: #666;
+        }
+
+        .certificate-footer p {
+            margin: 3px 0;
+        }
+
+        .verification {
+            color: var(--green);
+
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* =====================================
+           RESPONSIVE DESIGN
+        ===================================== */
+
+        @media screen and (max-width: 900px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .certificate {
+                width: 100%;
+                min-height: auto;
+
+                padding: 24px 20px 36px;
+            }
+
+            .barangay-seal {
+                width: 64px;
+                height: 64px;
+            }
+
+            .certificate-title h1 {
+                font-size: 22px;
+            }
+
+            .certificate-body {
+                font-size: 14px;
+                line-height: 1.65;
+            }
+
+            .signature-section {
+                gap: 20px;
+                margin-top: 30px;
+            }
+
+            .signature-block {
+                max-width: 50%;
+            }
+
+            .signatory-name {
+                font-size: 11px;
+            }
+
+            .signatory-title {
+                font-size: 10px;
+            }
+
+            .certificate-footer {
+                margin-top: 28px;
+            }
+        }
+
+        /* =====================================
+           PRINT SETTINGS - A4 PORTRAIT
+        ===================================== */
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+
+            html,
+            body {
+                width: 210mm;
+                margin: 0;
+                padding: 0;
+                background: #ffffff;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .toolbar {
+                display: none !important;
+            }
+
+            .certificate {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                padding: 12mm 16mm;
+                box-shadow: none;
+                display: flex;
+                flex-direction: column;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+            }
+
+            .barangay-seal {
+                width: 70px;
+                height: 70px;
+            }
+
+            .signature-section {
+                margin-top: 28px;
+            }
+
+            .signature-block {
+                max-width: 245px;
+            }
+
+            .signature-space {
+                height: 42px;
+            }
+
+            .certificate-footer {
+                margin-top: auto;
+                padding-top: 16px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================
+         ACTION BUTTONS
+    ===================================== -->
+
+    <div class="toolbar">
+
+        <button
+            type="button"
+            class="print-btn"
+            onclick="window.print()"
+        >
+            🖨 Print Certificate
+        </button>
+
+        <a
+            href="{% url 'certificates' %}"
+            class="back-btn"
+        >
+            ← Back to Certificates
+        </a>
+
+    </div>
+
+
+    <!-- =====================================
+         CERTIFICATE PAPER
+    ===================================== -->
+
+    <div class="certificate">
+
+        <!-- DECORATIVE CORNERS -->
+
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+
+<!-- =====================================
+     DYNAMIC OFFICIAL BARANGAY HEADER
+===================================== -->
+
+<div class="official-header">
+
+    <!-- OFFICIAL BARANGAY SEAL -->
+    <div class="seal-container">
+
+        {% if barangay_settings and barangay_settings.barangay_seal %}
+            <img
+                src="{{ barangay_settings.barangay_seal.url }}"
+                alt="Official Barangay Seal"
+                class="barangay-seal"
+            >
+        {% endif %}
+
+    </div>
+
+    <!-- GOVERNMENT HEADER -->
+
+    <div class="republic">
+        REPUBLIC OF THE PHILIPPINES
+    </div>
+
+    <div class="province">
+        PROVINCE OF
+        {{ barangay_settings.province|default:"YOUR PROVINCE"|upper }}
+    </div>
+
+    <div class="municipality">
+        MUNICIPALITY OF
+        {{ barangay_settings.municipality|default:"YOUR MUNICIPALITY"|upper }}
+    </div>
+
+    <div class="barangay">
+        BARANGAY
+        {{ barangay_settings.barangay_name|default:"YOUR BARANGAY"|upper }}
+    </div>
+
+    <div class="office">
+        OFFICE OF THE PUNONG BARANGAY
+    </div>
+
+    <div class="header-divider"></div>
+
+</div>
+
+        <!-- =====================================
+             CERTIFICATE TITLE
+        ===================================== -->
+
+        <div class="certificate-title">
+
+            <h1>
+                {{ certificate.get_certificate_type_display }}
+            </h1>
+
+            <h2>
+                {% if certificate.certificate_type == "RESIDENCY" %}
+                    Proof of Barangay Residence
+                {% elif certificate.certificate_type == "INDIGENCY" %}
+                    Certification of Indigency
+                {% elif certificate.certificate_type == "CLEARANCE" %}
+                    For the stated purpose
+                {% else %}
+                    Official Barangay Certification
+                {% endif %}
+            </h2>
+
+        </div>
+
+
+        <!-- =====================================
+             CERTIFICATE NUMBER
+        ===================================== -->
+
+        <div class="serial-number">
+
+            Certificate No.:
+            <strong>{{ certificate.serial_number }}</strong>
+
+        </div>
+
+
+        <!-- =====================================
+             CERTIFICATE BODY
+        ===================================== -->
+
+
+<div class="certificate-body">
+
+    <p class="certificate-salutation">
+        TO WHOM IT MAY CONCERN:
+    </p>
+
+    {% if certificate.certificate_type == "RESIDENCY" %}
+        <div class="certificate-type-panel residency">
+            <span class="certificate-panel-label">Certificate of Residency</span>
+            <p>This is to certify that</p>
+            <span class="certificate-subject">
+                {% if certificate.resident %}{{ certificate.resident.first_name }} {% if certificate.resident.middle_name %}{{ certificate.resident.middle_name }} {% endif %}{{ certificate.resident.last_name }}{% if certificate.resident.suffix %} {{ certificate.resident.suffix }}{% endif %}{% else %}{{ certificate.requested_by.get_full_name|default:certificate.requested_by.username }}{% endif %}
+            </span>
+            <p>is recorded as an active resident of Barangay {{ barangay_settings.barangay_name|default:"the Barangay"|title }}, {{ barangay_settings.municipality|default:"the Municipality"|title }}, {{ barangay_settings.province|default:"the Province"|title }}.</p>
+            {% if certificate.resident %}<span class="certificate-address"><strong>Recorded address:</strong> {{ certificate.resident.address|default:certificate.resident.sitio_purok|default:"Address on file with the Barangay" }}</span>{% endif %}
+        </div>
+    {% elif certificate.certificate_type == "INDIGENCY" %}
+        <div class="certificate-type-panel indigency">
+            <span class="certificate-panel-label">Certificate of Indigency</span>
+            <p>This is to certify that</p>
+            <span class="certificate-subject">
+                {% if certificate.resident %}{{ certificate.resident.first_name }} {% if certificate.resident.middle_name %}{{ certificate.resident.middle_name }} {% endif %}{{ certificate.resident.last_name }}{% if certificate.resident.suffix %} {{ certificate.resident.suffix }}{% endif %}{% else %}{{ certificate.requested_by.get_full_name|default:certificate.requested_by.username }}{% endif %}
+            </span>
+            <p>{% if certificate.resident %}is an active resident of Barangay {{ barangay_settings.barangay_name|default:"the Barangay"|title }} with recorded address at {{ certificate.resident.address|default:certificate.resident.sitio_purok|default:"the address on file" }}, and {% endif %}is certified by this Barangay as indigent for the purpose stated below{% if certificate.indigency_assessment_basis %}, based on a documented assessment recorded and reviewed by this office{% else %}, following the Barangay's approval of this request{% endif %}.</p>
+        </div>
+    {% elif certificate.certificate_type == "CLEARANCE" %}
+        <div class="certificate-type-panel clearance">
+            <span class="certificate-panel-label">Barangay Clearance</span>
+            <p>This clearance is issued to</p>
+            <span class="certificate-subject">
+                {% if certificate.resident %}{{ certificate.resident.first_name }} {% if certificate.resident.middle_name %}{{ certificate.resident.middle_name }} {% endif %}{{ certificate.resident.last_name }}{% if certificate.resident.suffix %} {{ certificate.resident.suffix }}{% endif %}{% else %}{{ certificate.requested_by.get_full_name|default:certificate.requested_by.username }}{% endif %}
+            </span>
+            <p>{% if certificate.resident %}is an active resident of Barangay {{ barangay_settings.barangay_name|default:"the Barangay"|title }}.{% endif %} This Barangay Clearance is issued for the purpose stated below, following this office's review of the information provided for this request.</p>
+        </div>
+    {% else %}
+        <div class="certificate-type-panel">
+            <span class="certificate-panel-label">Official Barangay Certification</span>
+            <p>This is to certify that</p>
+            <span class="certificate-subject">
+                {% if certificate.resident %}{{ certificate.resident.first_name }} {% if certificate.resident.middle_name %}{{ certificate.resident.middle_name }} {% endif %}{{ certificate.resident.last_name }}{% if certificate.resident.suffix %} {{ certificate.resident.suffix }}{% endif %}{% else %}{{ certificate.requested_by.get_full_name|default:certificate.requested_by.username }}{% endif %}
+            </span>
+            <p>{% if certificate.resident %}is listed in the resident records of Barangay {{ barangay_settings.barangay_name|default:"the Barangay"|title }}.{% else %}is requesting this certification in an official capacity.{% endif %}</p>
+        </div>
+    {% endif %}
+
+    <div class="certificate-purpose">
+        <span class="certificate-purpose-label">Issued for this purpose</span>
+        <div class="certificate-purpose-value">{{ certificate.purpose }}</div>
+    </div>
+
+    <p class="certificate-issued">
+        Issued this
+        {{ certificate.issued_at|date:"jS" }}
+        day of
+        {{ certificate.issued_at|date:"F Y" }}
+        at Barangay
+        {{ barangay_settings.barangay_name|default:"the Barangay"|title }},
+        {{ barangay_settings.municipality|default:"the Municipality"|title }},
+        {{ barangay_settings.province|default:"the Province"|title }},
+        Philippines.
+    </p>
+
+</div>
+
+
+        <!-- =====================================
+             SIGNATURE SECTION
+        ===================================== -->
+
+        <div class="signature-section">
+
+            <!-- PUNONG BARANGAY - LEFT -->
+
+            <div class="signature-block">
+
+                <div class="signature-space"></div>
+                <div class="signatory-name">
+                    {{ barangay_settings.punong_barangay_name|default:"PUNONG BARANGAY"|upper }}
+                </div>
+                <div class="signatory-title">
+                    PUNONG BARANGAY
+                </div>
+
+            </div>
+
+
+            <!-- BARANGAY SECRETARY - RIGHT -->
+
+            <div class="signature-block">
+
+                <div class="signature-space"></div>
+
+                <div class="signatory-name">
+                    {% if secretary_user %}{{ secretary_user.get_full_name|default:secretary_user.username|upper }}{% else %}DESIGNATED SECRETARY NOT ASSIGNED{% endif %}
+                </div>
+
+                <div class="signatory-title">
+                    BARANGAY SECRETARY
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             CERTIFICATE FOOTER
+        ===================================== -->
+
+        <div class="certificate-footer">
+
+            <p>
+                Generated through the Barangay Information Management System
+            </p>
+
+            <p class="verification">
+                OFFICIAL DOCUMENT • VERIFY CERTIFICATE NUMBER
+            </p>
+
+        </div>
+
+    </div>
+
+    <script>
+        window.addEventListener("load", function () {
+            window.print();
+        }, { once: true });
+    </script>
+
+</body>
+</html>

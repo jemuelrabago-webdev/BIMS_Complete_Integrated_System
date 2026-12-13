@@ -1,0 +1,814 @@
+{% extends "base.html" %}
+{% load bims_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<style>
+.generic-list-page {
+    padding: 10px 0 30px;
+}
+
+.gl-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.gl-header h1 {
+    color: #142b4a;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.gl-title { display: flex; align-items: center; gap: 12px; }
+.gl-module-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border: 1px solid #e2eaf2;
+    border-radius: 11px;
+    background: #edf4fa;
+    color: #315f89;
+}
+.gl-module-icon svg { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+
+.gl-health-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -4px 0 20px;
+    padding: 5px;
+    border: 1px solid #e4eaf1;
+    border-radius: 11px;
+    background: #f5f8fb;
+}
+
+.gl-health-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 8px 13px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #526176;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.gl-health-nav a:hover { background: #fff; color: #173451; }
+.gl-health-nav a.is-active { border-color: #dce5ef; background: #fff; color: #173451; box-shadow: 0 1px 3px rgba(16,38,61,.06); }
+
+.gl-due-worklist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: -7px 0 19px;
+}
+
+.gl-due-worklist a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 8px 13px;
+    border: 1px solid #e0e7ef;
+    border-radius: 9px;
+    background: #fff;
+    color: #42566d;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.gl-due-worklist a:hover,
+.gl-due-worklist a.is-active { border-color: #b9ccdf; background: #eff5fa; color: #173451; }
+.gl-due-count { color: #173451; font-variant-numeric: tabular-nums; }
+
+.gl-add-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #142b4a;
+    color: #ffffff;
+    border: 1px solid #142b4a;
+    border-radius: 9px;
+    padding: 11px 19px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.gl-add-btn:hover {
+    background: #235ca8;
+    border-color: #235ca8;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.gl-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.gl-print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid #d6e0eb;
+    border-radius: 9px;
+    background: #fff;
+    color: #294c6c;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.gl-print-btn:hover { border-color: #b7cadd; background: #f5f8fb; color: #173451; }
+
+.gl-note {
+    padding: 14px 17px;
+    margin-bottom: 22px;
+    background: #f0f5fb;
+    border: 1px solid #dbe6f4;
+    border-left: 4px solid #235ca8;
+    border-radius: 8px;
+    color: #526176;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Household filters */
+
+.gl-filter-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    padding: 19px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(20, 43, 74, 0.035);
+}
+
+.gl-filter-heading {
+    color: #142b4a;
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.gl-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) repeat(auto-fit, minmax(145px, 1fr));
+    align-items: end;
+    gap: 12px;
+}
+
+.gl-filter-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #526176;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.gl-filter-field input,
+.gl-filter-field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #d9e1ea;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #33465f;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.gl-filter-field input:focus,
+.gl-filter-field select:focus {
+    outline: none;
+    border-color: #235ca8;
+    box-shadow: 0 0 0 3px rgba(35, 92, 168, 0.10);
+}
+
+.gl-filter-btn,
+.gl-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 17px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.gl-filter-btn {
+    background: #142b4a;
+    color: #ffffff;
+    border: 1px solid #142b4a;
+}
+
+.gl-filter-btn:hover {
+    background: #235ca8;
+    color: #ffffff;
+}
+
+.gl-clear-btn {
+    background: #f1f4f8;
+    color: #526176;
+    border: 1px solid #dce3eb;
+}
+
+.gl-clear-btn:hover {
+    background: #e5ebf2;
+    color: #142b4a;
+}
+
+.gl-filter-results {
+    margin-top: 13px;
+    color: #8793a3;
+    font-size: 11px;
+}
+
+.gl-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 16px;
+    border-top: 1px solid #edf1f5;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.gl-pagination a {
+    padding: 7px 10px;
+    border: 1px solid #d9e1ea;
+    border-radius: 7px;
+    color: #33465f;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.gl-pagination a:hover {
+    background: #edf3fa;
+    border-color: #235ca8;
+}
+
+.gl-pagination-page {
+    margin: 0 4px;
+    font-weight: 700;
+}
+
+/* Main table */
+
+.gl-table-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 5px 22px rgba(20, 43, 74, 0.05);
+}
+
+.gl-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.gl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.gl-table thead {
+    background: #142b4a;
+}
+
+.gl-table thead th {
+    color: #ffffff;
+    padding: 15px 17px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.55px;
+    white-space: nowrap;
+    border-bottom: 3px solid #c49a3d;
+}
+
+.gl-table tbody td {
+    padding: 14px 17px;
+    color: #45566b;
+    border-bottom: 1px solid #edf1f5;
+    vertical-align: middle;
+}
+
+.gl-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.gl-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.gl-table tbody tr:hover {
+    background: #f7faff;
+}
+
+/* Action buttons */
+
+.gl-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    min-width: 120px;
+}
+
+.gl-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border: 1px solid #d9e1ea;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #42546a;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.gl-actions form { display: inline; margin: 0; }
+.gl-actions button.gl-action-btn { cursor: pointer; font-family: inherit; }
+
+.gl-action-btn:hover {
+    background: #edf3fa;
+    border-color: #235ca8;
+    color: #235ca8;
+}
+
+.gl-action-view {
+    background: #eaf0f8;
+    border-color: #dbe6f4;
+    color: #235ca8;
+}
+
+.gl-action-view:hover {
+    background: #dbe6f4;
+    color: #142b4a;
+}
+
+.gl-action-edit {
+    background: #fdf6e5;
+    border-color: #f0dfb2;
+    color: #936b17;
+}
+
+.gl-action-edit:hover {
+    background: #f8ebca;
+    border-color: #c49a3d;
+    color: #76550f;
+}
+
+/* Empty state */
+
+.gl-empty-state {
+    padding: 24px 20px !important;
+    text-align: center;
+    color: #8793a3 !important;
+}
+
+.gl-empty-icon {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.gl-empty-title {
+    display: block;
+    color: #526176;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.gl-empty-description {
+    color: #8793a3;
+    font-size: 12px;
+}
+
+@media (max-width: 900px) {
+    .gl-filter-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .gl-header h1 {
+        font-size: 23px;
+    }
+
+    .gl-header .gl-add-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .gl-table {
+        min-width: 650px;
+    }
+
+    .gl-note {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 576px) {
+    .gl-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gl-filter-btn,
+    .gl-clear-btn {
+        width: 100%;
+    }
+}
+
+/* Consistent records page palette */
+.gl-header h1, .gl-filter-heading { color: #17324f; }
+.gl-add-btn, .gl-filter-btn { background: #2f6da8; border-color: #2f6da8; }
+.gl-add-btn:hover, .gl-filter-btn:hover { background: #255985; border-color: #255985; }
+.gl-filter-card, .gl-table-card { border-color: #e4e9ef; box-shadow: 0 1px 3px rgba(16,38,61,.045); }
+.gl-filter-field input:focus, .gl-filter-field select:focus { border-color: #2f6da8; box-shadow: 0 0 0 3px rgba(47,109,168,.11); }
+.gl-table thead th { border-bottom-color: #c9a45d; }
+.gl-table tbody tr:hover { background: #f6f9fc; }
+.gl-action-edit { background: #f7f4ec; border-color: #e9dfc8; color: #806529; }
+.gl-action-edit:hover { background: #efe8d8; border-color: #d8c391; color: #624d20; }
+</style>
+
+<div class="generic-list-page">
+
+    <!-- Page Header -->
+    <div class="gl-header">
+
+        <div>
+            <div class="gl-title">
+                <span class="gl-module-icon" aria-hidden="true">
+                    {% if title == "Households" %}
+                    <svg viewBox="0 0 24 24"><path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/></svg>
+                    {% elif title == "Asset Inventory" %}
+                    <svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v8.5"/></svg>
+                    {% elif title == "Announcements" %}
+                    <svg viewBox="0 0 24 24"><path d="M4 14V9h4l9-4v13l-9-4zM8 14l2 6h4l-2-7"/><path d="M20 9v5"/></svg>
+                    {% elif title == "Restricted Health Profiles" %}
+                    <svg viewBox="0 0 24 24"><path d="M12 21s-8-4.7-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.3-8 11-8 11Z"/><path d="M8 12h2.5l1.2-2.5 2 5 1.2-2.5H17"/></svg>
+                    {% elif title == "Child Immunization Records" %}
+                    <svg viewBox="0 0 24 24"><path d="M12 21s-8-4.7-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.3-8 11-8 11Z"/><path d="M12 8v8M8 12h8"/></svg>
+                    {% elif title == "Public Incident Tickets" %}
+                    <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h5"/><path d="M17 15v2M17 11v1"/></svg>
+                    {% elif title == "Offline Sync Outbox" %}
+                    <svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.2 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 17.8 15"/></svg>
+                    {% else %}
+                    <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>
+                    {% endif %}
+                </span>
+                <h1>{{ title }}</h1>
+            </div>
+        </div>
+
+        {% if create_url or print_url %}
+            <div class="gl-header-actions">
+                {% if print_url %}
+                    <a class="gl-print-btn" href="{% url print_url %}?due={{ due_filter|urlencode }}&amp;q={{ search|urlencode }}">
+                        Print Worklist
+                    </a>
+                {% endif %}
+                {% if create_url %}
+                    <a class="gl-add-btn" href="{% url create_url %}">
+                        {{ create_label|default:"Add New Record" }}
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+
+    </div>
+
+    {% if health_nav %}
+        <nav class="gl-health-nav" aria-label="Health records">
+            <a href="{% url 'health_profiles' %}" {% if title == "Restricted Health Profiles" %}class="is-active" aria-current="page"{% endif %}>
+                Health Profiles
+            </a>
+            <a href="{% url 'child_health_records' %}" {% if title == "Child Registry" %}class="is-active" aria-current="page"{% endif %}>
+                Child Registry
+            </a>
+            <a href="{% url 'child_immunization_records' %}" {% if title == "Child Immunization Records" %}class="is-active" aria-current="page"{% endif %}>
+                Child Immunizations
+            </a>
+        </nav>
+    {% endif %}
+
+    {% if immunization_worklist %}
+        <nav class="gl-due-worklist" aria-label="Filter child immunization records">
+            <a href="{% url 'child_immunization_records' %}" {% if not due_filter %}class="is-active" aria-current="page"{% endif %}>
+                All records
+            </a>
+            <a href="{% url 'child_immunization_records' %}?due=overdue" {% if due_filter == "overdue" %}class="is-active" aria-current="page"{% endif %}>
+                Overdue <span class="gl-due-count">{{ overdue_count }}</span>
+            </a>
+            <a href="{% url 'child_immunization_records' %}?due=upcoming" {% if due_filter == "upcoming" %}class="is-active" aria-current="page"{% endif %}>
+                Due in next 30 days <span class="gl-due-count">{{ upcoming_count }}</span>
+            </a>
+        </nav>
+    {% endif %}
+
+    <!-- Informational Note -->
+    {% if note %}
+        <div class="gl-note">
+            ℹ️ {{ note }}
+        </div>
+    {% endif %}
+
+    {% if list_url %}
+
+        <div class="gl-filter-card">
+
+            <div class="gl-filter-heading">
+                <i class="bi bi-funnel"></i> Search and Filters
+            </div>
+
+            <form method="GET" action="{% url list_url %}">
+
+                <div class="gl-filter-grid">
+
+                    <div class="gl-filter-field">
+                        <label for="list-search">Search records</label>
+
+                        <input
+                            type="search"
+                            id="list-search"
+                            name="q"
+                            value="{{ search }}"
+                            placeholder="Search by keyword..."
+                        >
+                    </div>
+
+                    {% for filter in list_filters %}
+                        <div class="gl-filter-field">
+                            <label for="list-filter-{{ filter.name }}">{{ filter.label }}</label>
+                            <select id="list-filter-{{ filter.name }}" name="{{ filter.name }}">
+                                {% for choice in filter.choices %}
+                                    <option value="{{ choice.value }}" {% if choice.selected %}selected{% endif %}>
+                                        {{ choice.label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="gl-filter-btn">
+                        <i class="bi bi-search"></i>
+                        Search / Filter
+                    </button>
+
+                    <a href="{% url list_url %}" class="gl-clear-btn">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Clear
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+    <div class="gl-filter-results" aria-live="polite">
+        {% if result_count %}
+            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ result_count }} records
+        {% else %}
+            No matching records
+        {% endif %}
+    </div>
+
+    <!-- Records Table -->
+    <div class="gl-table-card">
+
+        <div class="gl-table-scroll">
+
+            <table class="gl-table">
+
+                <thead>
+                    <tr>
+
+                        {% for c in columns %}
+                            <th>{{ c|title|cut:"_" }}</th>
+                        {% endfor %}
+
+                        {% if edit_url or detail_url or ticket_status_edit_url or row_print_url or row_immunization_url or child_link_url or row_create_resident_url or row_guardian_link_url %}
+                            <th>Actions</th>
+                        {% endif %}
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in items %}
+
+                        <tr>
+
+                            {% for c in columns %}
+                                <td>
+                                    {{ item|attr:c|default:"—" }}
+                                </td>
+                            {% endfor %}
+
+                            {% if edit_url or detail_url or ticket_status_edit_url or row_print_url or row_immunization_url or child_link_url or row_create_resident_url or row_guardian_link_url %}
+
+                                <td>
+
+                                    <div class="gl-actions">
+
+                                        {% if detail_url %}
+                                            <a
+                                                class="gl-action-btn gl-action-view"
+                                                href="{% url detail_url item.pk %}"
+                                            >
+                                                👁 View
+                                            </a>
+                                        {% endif %}
+
+                                        {% if edit_url %}
+                                            <a
+                                                class="gl-action-btn gl-action-edit"
+                                                href="{% url edit_url item.pk %}"
+                                            >
+                                                ✏️ Edit
+                                            </a>
+                                        {% endif %}
+
+                                        {% if row_print_url %}
+                                            <a
+                                                class="gl-action-btn"
+                                                href="{% url row_print_url item.resident_id %}"
+                                            >
+                                                Print History
+                                            </a>
+                                        {% endif %}
+
+                                        {% if row_immunization_url %}
+                                            <a
+                                                class="gl-action-btn"
+                                                href="{% url row_immunization_url %}?child_profile={{ item.pk }}"
+                                            >
+                                                Add Dose
+                                            </a>
+                                        {% endif %}
+
+                                        {% if child_link_url and not item.resident_id %}
+                                            <a
+                                                class="gl-action-btn gl-action-edit"
+                                                href="{% url child_link_url item.pk %}"
+                                            >
+                                                Link Resident
+                                            </a>
+                                        {% endif %}
+
+                                        {% if row_guardian_link_url %}
+                                            <a
+                                                class="gl-action-btn gl-action-edit"
+                                                href="{% url row_guardian_link_url item.pk %}"
+                                            >
+                                                Manage Guardians
+                                            </a>
+                                        {% endif %}
+
+                                        {% if row_create_resident_url and not item.resident_id and item.first_name and item.last_name %}
+                                            <form method="post" action="{% url row_create_resident_url item.pk %}">
+                                                {% csrf_token %}
+                                                <button class="gl-action-btn gl-action-edit" type="submit">
+                                                    Create Pending Resident &amp; Link
+                                                </button>
+                                            </form>
+                                        {% endif %}
+
+                                        {% if ticket_status_edit_url %}
+                                            {% if item.status == "SUBMITTED" %}
+                                                <form method="post" action="{% url ticket_status_edit_url item.pk %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="REVIEW">
+                                                    <button class="gl-action-btn" type="submit">Start Review</button>
+                                                </form>
+                                            {% elif item.status == "REVIEW" %}
+                                                <form method="post" action="{% url ticket_status_edit_url item.pk %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="REFERRED">
+                                                    <button class="gl-action-btn" type="submit">Refer</button>
+                                                </form>
+                                                <form method="post" action="{% url ticket_status_edit_url item.pk %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="CLOSED">
+                                                    <button class="gl-action-btn" type="submit">Close</button>
+                                                </form>
+                                            {% elif item.status == "REFERRED" %}
+                                                <form method="post" action="{% url ticket_status_edit_url item.pk %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="REVIEW">
+                                                    <button class="gl-action-btn" type="submit">Resume Review</button>
+                                                </form>
+                                                <form method="post" action="{% url ticket_status_edit_url item.pk %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="CLOSED">
+                                                    <button class="gl-action-btn" type="submit">Close</button>
+                                                </form>
+                                            {% endif %}
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            {% endif %}
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="9" class="gl-empty-state">
+
+                                <span class="gl-empty-icon">
+                                    📂
+                                </span>
+
+                                <span class="gl-empty-title">
+                                    No Records Found
+                                </span>
+
+                                    <span class="gl-empty-description">
+                                    No records match your search or selected filters.
+                                </span>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="gl-pagination" aria-label="Record pages">
+                {% if page_obj.has_previous %}
+                    {% query_transform page=1 as first_page_query %}
+                    <a href="?{{ first_page_query }}" aria-label="First page">First</a>
+                    {% query_transform page=page_obj.previous_page_number as previous_page_query %}
+                    <a href="?{{ previous_page_query }}" aria-label="Previous page">Previous</a>
+                {% endif %}
+
+                <span class="gl-pagination-page">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    {% query_transform page=page_obj.next_page_number as next_page_query %}
+                    <a href="?{{ next_page_query }}" aria-label="Next page">Next</a>
+                    {% query_transform page=page_obj.paginator.num_pages as last_page_query %}
+                    <a href="?{{ last_page_query }}" aria-label="Last page">Last</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

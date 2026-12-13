@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}My Children & Immunizations{% endblock %}
+
+{% block content %}
+<style>
+    .my-children-page{max-width:1180px;margin:0 auto;padding:10px 0 40px;color:#26384b}
+    .my-children-head{margin-bottom:22px;padding-bottom:19px;border-bottom:1px solid #e5ebf2}
+    .my-children-eyebrow{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;color:#9a772e;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+    .my-children-eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#c9a45d}
+    .my-children-head h1{margin:0;color:#142b4a;font-size:clamp(24px,3vw,31px);font-weight:800}
+    .my-children-head p{margin:7px 0 0;color:#718096;font-size:13px;line-height:1.6}
+    .my-children-notice{margin:0 0 20px;padding:14px 16px;border:1px solid #ecdba9;border-left:4px solid #c9a45d;border-radius:10px;background:#fffaf0;color:#765b1d;font-size:13px;line-height:1.6}
+    .my-child-card{margin:0 0 20px;overflow:hidden;border:1px solid #e1e8f0;border-radius:15px;background:#fff;box-shadow:0 6px 22px rgba(20,43,74,.05)}
+    .my-child-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;padding:20px 22px;border-bottom:1px solid #e8edf3;background:#fcfdff}
+    .my-child-head h2{margin:0;color:#173451;font-size:18px;font-weight:800}
+    .my-child-meta{display:flex;flex-wrap:wrap;gap:7px 17px;margin-top:7px;color:#728197;font-size:11px}
+    .my-child-relationship{padding:6px 10px;border:1px solid #dce7f1;border-radius:999px;background:#edf4fc;color:#285b87;font-size:10px;font-weight:800;white-space:nowrap}
+    .my-immunization-wrap{overflow-x:auto}
+    .my-immunization-table{width:100%;border-collapse:collapse;min-width:680px}
+    .my-immunization-table th{padding:11px 14px;background:#142b4a;color:#fff;text-align:left;font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+    .my-immunization-table td{padding:13px 14px;border-bottom:1px solid #edf1f5;color:#344b63;font-size:12px;vertical-align:top}
+    .my-vaccine{font-weight:750;color:#253b52}
+    .my-dose{color:#75859a;font-size:11px}
+    .my-due-badge{display:inline-flex;padding:5px 8px;border-radius:999px;background:#e8f6ed;color:#16723b;font-size:10px;font-weight:800}
+    .my-due-badge.overdue{background:#feeceb;color:#ad3027}
+    .my-due-badge.soon{background:#fff4df;color:#946515}
+    .my-due-badge.unscheduled{background:#f0f3f7;color:#617287}
+    .my-child-empty{padding:22px;color:#74849a;font-size:13px;text-align:center}
+    .my-no-links{padding:24px;border:1px dashed #cdd8e4;border-radius:14px;background:#fff;text-align:center}
+    .my-no-links h2{margin:0;color:#173451;font-size:18px}
+    .my-no-links p{max-width:620px;margin:8px auto 0;color:#718096;font-size:13px;line-height:1.7}
+    @media(max-width:650px){.my-child-head{flex-direction:column}.my-child-relationship{white-space:normal}}
+</style>
+
+<main class="my-children-page">
+    <header class="my-children-head">
+        <div class="my-children-eyebrow">Resident Portal · Child Health</div>
+        <h1>My Children &amp; Immunizations</h1>
+        <p>View the vaccine doses recorded by your Barangay Health Worker and their next due dates.</p>
+    </header>
+
+    {% if not portal_verified %}
+        <div class="my-children-notice" role="status">
+            This page is available to approved resident accounts linked to an active, verified resident record. Please contact the Barangay Secretary if your account needs verification.
+        </div>
+    {% elif children %}
+        <div class="my-children-notice" role="note">
+            This is a read-only view. For corrections or questions about a dose, please contact your Barangay Health Worker. A due date shown here follows the date recorded by the BHW.
+        </div>
+        {% for guardian_link in children %}
+            <section class="my-child-card" aria-labelledby="child-{{ guardian_link.child.pk }}">
+                <header class="my-child-head">
+                    <div>
+                        <h2 id="child-{{ guardian_link.child.pk }}">{{ guardian_link.child.child_name }}</h2>
+                        <div class="my-child-meta">
+                            <span>Born {{ guardian_link.child.birth_date|date:"M j, Y" }}</span>
+                            {% if guardian_link.child.sex %}<span>{{ guardian_link.child.sex }}</span>{% endif %}
+                            {% if guardian_link.child.sitio_purok %}<span>{{ guardian_link.child.sitio_purok }}</span>{% endif %}
+                        </div>
+                    </div>
+                    <span class="my-child-relationship">{{ guardian_link.get_relationship_display }}</span>
+                </header>
+                <div class="my-immunization-wrap">
+                    {% if guardian_link.child.portal_immunizations %}
+                        <table class="my-immunization-table">
+                            <thead><tr><th>Vaccine</th><th>Date given</th><th>Next due date</th><th>Facility</th><th>Status</th></tr></thead>
+                            <tbody>
+                            {% for record in guardian_link.child.portal_immunizations %}
+                                <tr>
+                                    <td><span class="my-vaccine">{{ record.vaccine_name }}</span>{% if record.dose %}<div class="my-dose">{{ record.dose }}</div>{% endif %}</td>
+                                    <td>{{ record.administered_date|date:"M j, Y" }}</td>
+                                    <td>{{ record.next_due_date|date:"M j, Y"|default:"Not recorded" }}</td>
+                                    <td>{{ record.facility|default:"—" }}</td>
+                                    <td>
+                                        {% if record.portal_due_status == "Overdue" %}<span class="my-due-badge overdue">Overdue</span>
+                                        {% elif record.portal_due_status == "Due soon" %}<span class="my-due-badge soon">Due soon</span>
+                                        {% elif record.portal_due_status == "Not scheduled" %}<span class="my-due-badge unscheduled">Not scheduled</span>
+                                        {% else %}<span class="my-due-badge">Scheduled</span>{% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="my-child-empty">No immunization doses have been recorded for this child yet. Please contact your BHW for the child’s schedule.</div>
+                    {% endif %}
+                </div>
+            </section>
+        {% endfor %}
+    {% else %}
+        <section class="my-no-links">
+            <h2>No child records are linked yet</h2>
+            <p>For privacy, a child’s record appears here only after barangay staff verify your relationship and link this resident account. Please contact the Barangay Secretary to request verification.</p>
+        </section>
+    {% endif %}
+</main>
+{% endblock %}

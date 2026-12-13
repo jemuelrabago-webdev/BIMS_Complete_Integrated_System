@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report_title }} | {{ barangay_settings.barangay_name|default:"BIMS" }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #e9edf1;
+            color: #25364a;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto 18px;
+        }
+        .toolbar a, .toolbar button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 9px 16px;
+            border: 1px solid #173451;
+            border-radius: 7px;
+            background: #173451;
+            color: #fff;
+            font: 700 13px Arial, sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .toolbar a { border-color: #d1dbe5; background: #fff; color: #294c6c; }
+        .sheet {
+            width: min(100%, 275mm);
+            min-height: 190mm;
+            margin: 0 auto;
+            padding: 14mm 16mm;
+            background: #fff;
+            box-shadow: 0 5px 24px rgba(20, 43, 74, .12);
+        }
+        .official-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin: 0 auto 20px;
+            text-align: center;
+        }
+        .barangay-seal { display: block; width: 74px; height: 74px; margin: 0 auto 8px; object-fit: contain; }
+        .republic { margin-bottom: 3px; font-family: "Times New Roman", serif; font-size: 12px; letter-spacing: .8px; }
+        .province, .municipality, .barangay {
+            margin: 2px auto;
+            font-family: "Times New Roman", serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+        }
+        .office { margin-top: 5px; font-family: "Times New Roman", serif; font-size: 12px; font-style: italic; }
+        .header-divider { width: 72%; height: 2px; margin: 11px auto 0; background: #c5a45d; }
+        .report-heading { margin: 0 0 14px; text-align: center; }
+        .report-heading h1 { margin: 0; color: #173451; font-size: 21px; letter-spacing: 1px; text-transform: uppercase; }
+        .report-heading p { margin: 6px 0 0; color: #64758a; font-size: 11px; }
+        .confidential { margin: 0 0 14px; color: #855d23; font-size: 9px; font-weight: 700; letter-spacing: .8px; text-align: right; text-transform: uppercase; }
+        .child-summary { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 17px; padding: 10px 12px; border: 1px solid #dce5ee; border-radius: 6px; background: #f8fafc; font-size: 11px; }
+        .child-summary strong { color: #173451; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
+        thead { display: table-header-group; }
+        th { padding: 9px 8px; background: #173451; color: #fff; font-size: 9px; letter-spacing: .35px; text-align: left; text-transform: uppercase; }
+        td { padding: 9px 8px; border-bottom: 1px solid #dfe6ed; vertical-align: top; overflow-wrap: anywhere; }
+        tbody tr:nth-child(even) { background: #f7f9fb; }
+        .empty { padding: 22px; color: #718096; text-align: center; }
+        .print-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 9px; border-top: 1px solid #dfe6ed; color: #718096; font-size: 9px; }
+        @page { size: A4 landscape; margin: 12mm; }
+        @media print {
+            html, body { width: 100%; margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .toolbar { display: none !important; }
+            .sheet { width: 100%; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+            .official-header { break-inside: avoid; }
+            tr { break-inside: avoid; }
+            .print-footer { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar" aria-label="Print controls">
+        <button type="button" onclick="window.print()">Print Report</button>
+        <a href="{% url 'child_immunization_records' %}">Back to Worklist</a>
+    </div>
+
+    <main class="sheet">
+        <header class="official-header">
+            {% if barangay_settings and barangay_settings.barangay_seal %}
+                <img class="barangay-seal" src="{{ barangay_settings.barangay_seal.url }}" alt="Official Barangay Seal">
+            {% endif %}
+            <div class="republic">REPUBLIC OF THE PHILIPPINES</div>
+            <div class="province">PROVINCE OF {{ barangay_settings.province|default:"YOUR PROVINCE"|upper }}</div>
+            <div class="municipality">MUNICIPALITY OF {{ barangay_settings.municipality|default:"YOUR MUNICIPALITY"|upper }}</div>
+            <div class="barangay">BARANGAY {{ barangay_settings.barangay_name|default:"YOUR BARANGAY"|upper }}</div>
+            <div class="office">OFFICE OF THE PUNONG BARANGAY</div>
+            <div class="header-divider"></div>
+        </header>
+
+        <div class="confidential">Confidential · Authorized Health Personnel</div>
+        <div class="report-heading">
+            <h1>{{ report_title }}</h1>
+            <p>{{ due_label }} · Printed {{ printed_at|date:"F j, Y g:i A" }}</p>
+        </div>
+
+        {% if child %}
+            <div class="child-summary">
+                <span><strong>Child:</strong> {{ child.child_name }}</span>
+                <span><strong>Date of birth:</strong> {{ child.birth_date|date:"F j, Y" }}</span>
+                {% if child.sex %}<span><strong>Sex:</strong> {{ child.sex }}</span>{% endif %}
+                <span><strong>Parent / guardian:</strong> {{ child.parent_guardian_name }}</span>
+                {% if child.place_of_birth %}<span><strong>Place of birth:</strong> {{ child.place_of_birth }}</span>{% endif %}
+                {% if child.household_no %}<span><strong>Household:</strong> {{ child.household_no }}</span>{% endif %}
+                {% if child.sitio_purok %}<span><strong>Purok:</strong> {{ child.sitio_purok }}</span>{% endif %}
+            </div>
+        {% endif %}
+
+        <table>
+            <thead>
+                <tr>
+                    {% if not child %}<th style="width: 17%;">Child</th>{% endif %}
+                    <th style="width: 18%;">Vaccine</th>
+                    <th style="width: 11%;">Dose / Series</th>
+                    <th style="width: 14%;">Date Administered</th>
+                    <th style="width: 14%;">Next Due Date</th>
+                    <th style="width: 11%;">Status</th>
+                    <th style="width: 15%;">Facility</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        {% if not child %}<td>{{ item.child_profile.child_name }}</td>{% endif %}
+                        <td>{{ item.vaccine_name }}</td>
+                        <td>{{ item.dose|default:"—" }}</td>
+                        <td>{{ item.administered_date|date:"M j, Y" }}</td>
+                        <td>{{ item.next_due_date|date:"M j, Y"|default:"—" }}</td>
+                        <td>{{ item.due_status }}</td>
+                        <td>{{ item.facility|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td class="empty" colspan="{% if child %}6{% else %}7{% endif %}">No immunization records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <footer class="print-footer">
+            <span>Generated by {{ request.user.get_full_name|default:request.user.username }}</span>
+            <span>{{ barangay_settings.barangay_name|default:"BIMS" }}</span>
+        </footer>
+    </main>
+
+    <script>
+        window.addEventListener("load", function () {
+            window.setTimeout(function () { window.print(); }, 300);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1114 @@
+
+{% extends "base.html" %}
+
+{% block title %}Case Details - {{ case.case_number }}{% endblock %}
+
+{% block content %}
+
+<style>
+:root{--case-navy:#142b4a;--case-navy-2:#203e63;--case-gold:#c99a2e;--case-bg:#f4f7fb;--case-card:#fff;--case-border:#e2e8f0;--case-text:#243449;--case-muted:#718096;--case-shadow:0 8px 24px rgba(20,43,74,.07)}
+.case-page{max-width:1440px;margin:0 auto;padding:clamp(14px,2.5vw,30px);color:var(--case-text);font-family:inherit}
+.case-page *{box-sizing:border-box}
+.case-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;padding:28px 30px;margin-bottom:22px;border:1px solid #dbe4ef;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f4f8fc 100%);box-shadow:var(--case-shadow)}
+.case-hero-main{min-width:0}.case-eyebrow{display:flex;align-items:center;gap:9px;color:#6b7e93;font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:10px}.case-eyebrow-dot{width:8px;height:8px;border-radius:50%;background:var(--case-gold);box-shadow:0 0 0 4px #f6e9c9}
+.case-hero h1{margin:0;color:var(--case-navy);font-size:clamp(1.55rem,3vw,2.15rem);font-weight:800;letter-spacing:-.035em;line-height:1.2}.case-hero h1 i{color:var(--case-gold);margin-right:8px}.case-hero-description{margin:9px 0 16px;color:var(--case-muted);font-size:.94rem;line-height:1.6}.case-hero-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.case-number-badge,.case-badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 12px;font-size:.78rem;font-weight:750;line-height:1.2}.case-number-badge{background:#eaf0f7;color:var(--case-navy);border:1px solid #d6e1ee}.case-badge-blue{background:#e8f1ff;color:#245b9e}.case-badge-green{background:#e5f5ec;color:#21734b}.case-badge-gray{background:#edf0f3;color:#596574}.case-badge-gold{background:#fff3d6;color:#8b6513}
+.case-action-panel,.case-section,.case-confidential-section{background:var(--case-card);border:1px solid var(--case-border);border-radius:16px;box-shadow:var(--case-shadow);margin-bottom:22px;overflow:hidden}
+.case-action-panel{padding:18px 20px}.case-action-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.case-action-panel-title{font-size:.75rem;font-weight:850;letter-spacing:.1em;color:var(--case-navy)}.case-action-panel-hint{font-size:.82rem;color:var(--case-muted)}.case-header-actions{display:flex;flex-wrap:wrap;gap:9px}
+.case-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:9px 13px;border:1px solid transparent;border-radius:9px;text-decoration:none!important;font-size:.82rem;font-weight:750;line-height:1.25;white-space:normal;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}.case-action-btn:hover{transform:translateY(-1px);box-shadow:0 5px 12px #182f4d18;filter:brightness(.98)}.case-btn-navy{background:var(--case-navy);color:#fff!important}.case-btn-gold{background:var(--case-gold);color:#fff!important}.case-btn-blue{background:#eaf2ff;color:#245b9e!important;border-color:#d5e4fb}.case-btn-green{background:#e6f5ec;color:#24734b!important;border-color:#d1eadb}.case-btn-warning{background:#fff3d9;color:#8a6413!important;border-color:#f2dfb0}.case-btn-info{background:#e6f5f8;color:#176b7b!important;border-color:#d0e9ee}.case-btn-disabled{background:#eef1f5;color:#8793a2!important;border-color:#e1e6ec;cursor:not-allowed}.case-back-link{flex-shrink:0;margin-top:4px}
+.case-section-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 22px;padding:12px 14px;background:#fff;border:1px solid var(--case-border);border-radius:13px}.case-section-nav-label{font-size:.72rem;font-weight:800;color:var(--case-muted);letter-spacing:.08em;text-transform:uppercase;margin:0 8px 0 2px}.case-section-nav a{display:inline-flex;align-items:center;padding:7px 10px;border-radius:8px;background:#f1f5f9;color:#40546b;text-decoration:none;font-size:.78rem;font-weight:700;transition:background .15s,color .15s}.case-section-nav a:hover{background:#e3ebf5;color:var(--case-navy)}
+.case-section-header{display:flex;align-items:center;gap:13px;padding:18px 22px;border-bottom:1px solid var(--case-border);background:linear-gradient(90deg,#f9fbfd,#fff)}.case-section-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:11px;background:#e9eff7;color:var(--case-navy);font-size:1.1rem}.case-section-icon.gold{background:#fff2d5;color:#956b16}.case-section-icon.green{background:#e3f4e9;color:#28744b}.case-section-icon.purple{background:#f0eaff;color:#7051a3}.case-section-heading{margin:0;color:var(--case-navy);font-size:1rem;font-weight:800}.case-section-body{padding:20px 22px}.case-table-wrapper{width:100%;overflow-x:auto;border:1px solid #e6ebf1;border-radius:11px}.case-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.86rem;background:#fff}.case-table thead th{padding:12px 14px;background:#f2f6fa;color:#62758a;text-align:left;text-transform:uppercase;letter-spacing:.055em;font-size:.7rem;font-weight:850;border-bottom:1px solid #e1e8f0;white-space:nowrap}.case-table tbody td{padding:13px 14px;border-bottom:1px solid #edf1f5;vertical-align:top;line-height:1.5}.case-table tbody tr:last-child td{border-bottom:0}.case-table tbody tr:hover td{background:#fafcff}.case-info-table th{width:23%;min-width:140px;background:#f8fafc;color:#6b7b8d;font-weight:750;text-align:left}.case-info-table td{color:#263b53;font-weight:600}.case-person-name{font-weight:800;color:#213b59}.case-record-text{white-space:pre-line;overflow-wrap:anywhere;color:#43566b}.case-muted{color:var(--case-muted);font-size:.82rem}.case-table-action{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:7px;background:#edf3fa;color:#294c72!important;text-decoration:none!important;font-size:.76rem;font-weight:750;border:1px solid #dce6f1}.case-table-action-danger{background:#fff0f0;color:#a33d3d!important;border-color:#f3d7d7}
+.case-empty{display:flex;align-items:center;gap:14px;padding:22px;border:1px dashed #d8e1eb;border-radius:12px;background:#f9fbfd;color:var(--case-muted)}.case-empty-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#eaf0f6;color:#75879a;font-size:1.1rem}.case-empty strong{display:block;color:#4b6076;font-size:.88rem;margin-bottom:3px}
+.case-confidential-section{border-color:#ead9b2;background:#fffdf8}.case-confidential-header{display:flex;align-items:center;gap:12px;padding:17px 21px;background:#fff7e5;border-bottom:1px solid #efdfbd}.case-confidential-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:11px;background:#f5e5bd;color:#896415;font-size:1.1rem}.case-confidential-header h2,.case-confidential-header h3{margin:0;color:#745416;font-size:1rem;font-weight:850}.case-confidential-warning{margin:16px 20px 0;padding:11px 13px;border-radius:9px;background:#fff2d6;color:#866315;font-size:.8rem;line-height:1.5}.case-confidential-content{padding:18px 21px;color:#4b4536;line-height:1.75;overflow-wrap:anywhere}.case-confidential-empty{margin:16px 20px;padding:16px;border:1px dashed #e6d7b7;border-radius:10px;color:#8b7a57;background:#fffaf0}
+.case-footer-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:5px 0 12px}.case-print-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:9px;background:var(--case-navy);color:#fff!important;text-decoration:none!important;font-size:.83rem;font-weight:800;box-shadow:0 4px 10px #142b4a20}
+.case-workflow{margin:0 0 20px;padding:20px 22px;border:1px solid #dce5ef;border-radius:15px;background:#fff;box-shadow:var(--case-shadow)}
+.case-workflow-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:17px}
+.case-workflow-head h2{margin:0;color:var(--case-navy);font-size:1rem;font-weight:850}
+.case-workflow-head p{margin:5px 0 0;color:var(--case-muted);font-size:.8rem;line-height:1.5}
+.case-next-action-card{min-width:250px;max-width:420px;padding:13px 15px;border:1px solid #f0dfb5;border-radius:11px;background:#fff9ea}
+.case-next-action-label{display:block;margin-bottom:5px;color:#98721f;font-size:.64rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.case-next-action-card strong{display:block;color:#203b59;font-size:.9rem}
+.case-next-action-card p{margin:5px 0 10px;color:#687a90;font-size:.75rem;line-height:1.45}
+.case-next-action-card a{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:8px;background:var(--case-navy);color:#fff!important;text-decoration:none!important;font-size:.73rem;font-weight:800}
+.case-next-action-done{border-color:#d8ebdf;background:#f0faf4}.case-next-action-done .case-next-action-label{color:#28744b}
+.case-detail-tabs{display:flex;gap:5px;overflow-x:auto;margin:0 0 18px;padding:5px;border:1px solid var(--case-border);border-radius:11px;background:#f8fafc}
+.case-detail-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:#60748a;font:inherit;font-size:.75rem;font-weight:800;white-space:nowrap;cursor:pointer}
+.case-detail-tabs button[aria-selected="true"]{background:#fff;color:var(--case-navy);box-shadow:0 2px 7px rgba(20,43,74,.09)}
+.case-detail-tabs button:focus-visible{outline:3px solid rgba(47,109,168,.28);outline-offset:1px}
+[data-case-panel][hidden]{display:none!important}
+[data-case-panel]{scroll-margin-top:110px}
+@media(max-width:900px){.case-workflow-head{flex-direction:column}.case-next-action-card{width:100%;max-width:none}}
+@media(max-width:560px){.case-workflow{padding:16px}}
+@media(max-width:800px){.case-hero{padding:22px;flex-direction:column}.case-back-link{margin-top:0}.case-action-panel{padding:16px}.case-action-panel-heading{align-items:flex-start;flex-direction:column;gap:4px}.case-section-header{padding:15px 17px}.case-section-body{padding:15px}.case-section-nav{align-items:flex-start}.case-info-table th{min-width:115px;width:36%}}
+@media(max-width:520px){.case-page{padding:10px}.case-hero{padding:18px;border-radius:13px}.case-hero-description{font-size:.86rem}.case-action-btn{flex:1 1 auto;font-size:.77rem;padding:9px 10px}.case-header-actions{gap:7px}.case-section-nav-label{width:100%;margin-bottom:3px}.case-section-nav a{font-size:.73rem}.case-section-body{padding:12px}.case-table thead th,.case-table tbody td{padding:10px;font-size:.78rem}.case-confidential-header{padding:14px}.case-confidential-content{padding:15px}.case-empty{padding:15px;align-items:flex-start}}
+.case-process{margin:0 0 20px;padding:20px 22px;border:1px solid #dce5ef;border-radius:15px;background:#fff;box-shadow:var(--case-shadow)}
+.case-process-heading{margin-bottom:15px}.case-process-heading h2{margin:0;color:var(--case-navy);font-size:1rem;font-weight:850}.case-process-heading p{margin:5px 0 0;color:var(--case-muted);font-size:.8rem;line-height:1.5}
+.case-process-timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.case-process-step{position:relative;min-width:0;min-height:178px;padding:13px 12px;border:1px solid #e2e8f0;border-radius:12px;background:#f9fbfd}
+.case-process-step:not(:last-child)::after{content:"";position:absolute;z-index:2;top:24px;right:-11px;width:11px;height:2px;background:#d5dee8}
+.case-process-step.complete{border-color:#d7ebde;background:#f4fbf6}.case-process-step.current{border-color:#eddbad;background:#fffaf0;box-shadow:0 0 0 2px #f7edcf}.case-process-step.conditional,.case-process-step.not_required{background:#f6f8fa}
+.case-process-step-top{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:11px}
+.case-process-number{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:#e7edf4;color:#50657c;font-size:.72rem;font-weight:850}
+.case-process-step.complete .case-process-number{background:#d9f0e1;color:#267249}.case-process-step.current .case-process-number{background:#f4e6bf;color:#846118}
+.case-process-state{display:inline-flex;align-items:center;max-width:calc(100% - 30px);padding:4px 7px;border-radius:999px;background:#edf1f5;color:#68788a;font-size:.6rem;font-weight:850;line-height:1.2;text-align:center}
+.case-process-step.complete .case-process-state{background:#e1f3e7;color:#28744b}.case-process-step.current .case-process-state{background:#f8edcf;color:#886516}.case-process-step.conditional .case-process-state{background:#eaf1f8;color:#4e6e8c}
+.case-process-step h3{margin:0 0 6px;color:#233e5d;font-size:.82rem;font-weight:850;line-height:1.35}.case-process-step p{margin:0;color:#687a8f;font-size:.72rem;line-height:1.5}.case-process-date{display:block;margin-top:9px;color:#8995a3;font-size:.65rem;font-weight:750}
+.case-process-step-action{display:inline-flex;align-items:center;gap:5px;margin-top:11px;padding:7px 9px;border-radius:7px;background:var(--case-navy);color:#fff!important;text-decoration:none!important;font-size:.68rem;font-weight:800;line-height:1.25;cursor:pointer}.case-process-step-action:hover{background:var(--case-navy-2);box-shadow:0 3px 8px #142b4a20}
+@media(max-width:1050px){.case-process-timeline{grid-template-columns:repeat(3,minmax(0,1fr))}.case-process-step:nth-child(3)::after{display:none}}
+@media(max-width:650px){.case-process{padding:16px}.case-process-timeline{grid-template-columns:1fr;gap:8px}.case-process-step{min-height:0;padding:12px}.case-process-step:not(:last-child)::after{top:auto;right:auto;bottom:-9px;left:23px;width:2px;height:10px}.case-process-step:nth-child(3)::after{display:block}}
+@media print{.case-page{max-width:none;padding:0;color:#111}.case-hero,.case-action-panel,.case-section,.case-confidential-section{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.case-action-panel,.case-section-nav,.case-header-actions,.case-back-link,.case-footer-actions{display:none!important}.case-hero{padding:14px;background:#fff!important}.case-section{margin-bottom:12px}.case-section-header{background:#f5f5f5!important}.case-table thead th{background:#eee!important;color:#111!important}.case-confidential-section{break-inside:avoid}}
+@media print{.case-process{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.case-process-timeline{grid-template-columns:repeat(5,minmax(0,1fr))}.case-detail-tabs{display:none!important}[data-case-panel][hidden]{display:block!important}}
+</style>
+
+<div class="case-page">
+
+    <!-- ======================================
+         CASE HEADER
+    ======================================= -->
+
+    <section class="case-hero" aria-labelledby="case-page-title">
+        <div class="case-hero-main">
+            <div class="case-eyebrow">
+                <span class="case-eyebrow-dot"></span>
+                LUPON CASE MANAGEMENT
+            </div>
+            <h1 id="case-page-title">KP Case Details</h1>
+            <p class="case-hero-description">Complaint, parties, mediation (Pagpataliwala) or conciliation (Pakig-uli) sessions, and recorded outcomes.</p>
+            <div class="case-hero-meta">
+                <span class="case-number-badge"># {{ case.case_number }}</span>
+                {% if case.status == "SETTLED" %}
+                    <span class="case-badge case-badge-green">✓ {{ case.get_status_display }}</span>
+                {% elif case.status == "CLOSED" %}
+                    <span class="case-badge case-badge-gray">🔒 {{ case.get_status_display }}</span>
+                {% else %}
+                    <span class="case-badge case-badge-blue">● {{ case.get_status_display }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <a class="case-action-btn case-btn-blue case-back-link" href="{% url 'cases' %}">
+            ← Back to Cases
+        </a>
+    </section>
+
+    <section class="case-process" aria-labelledby="case-process-title">
+        <div class="case-process-heading">
+            <h2 id="case-process-title">Case Process Timeline</h2>
+            <p>Follow the case from filing to outcome. Conciliation is used only when mediation does not resolve the dispute.</p>
+        </div>
+        <ol class="case-process-timeline">
+            {% for step in case_timeline %}
+                <li class="case-process-step {{ step.status }}">
+                    <div class="case-process-step-top">
+                        <span class="case-process-number">{{ step.number }}</span>
+                        <span class="case-process-state">{{ step.status_label }}</span>
+                    </div>
+                    <h3>{{ step.title }}</h3>
+                    <p>{{ step.detail }}</p>
+                    {% if step.date %}<time class="case-process-date" datetime="{{ step.date|date:'Y-m-d' }}">{{ step.date|date:"M j, Y" }}</time>{% endif %}
+                    {% if step.status == "current" and case_workflow.next_action.url %}
+                        <a class="case-process-step-action" href="{{ case_workflow.next_action.url }}">Open this step →</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    <section class="case-workflow" aria-labelledby="case-workflow-title">
+        <div class="case-workflow-head">
+            <div>
+                <h2 id="case-workflow-title">Next action</h2>
+                <p>This recommendation updates as sessions, minutes, and outcomes are recorded. Personnel assignment can be managed separately.</p>
+            </div>
+            <div class="case-next-action-card {% if case_workflow.is_finalized %}case-next-action-done{% endif %}">
+                <span class="case-next-action-label">Recommended action</span>
+                <strong>{{ case_workflow.next_action.label }}</strong>
+                <p>{{ case_workflow.next_action.summary }}</p>
+                {% if case_workflow.next_action.url %}
+                    <a href="{{ case_workflow.next_action.url }}">Open next step →</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <nav class="case-detail-tabs" role="tablist" aria-label="Case record sections">
+        <button type="button" role="tab" aria-selected="true" data-case-tab="overview">ℹ️ Overview</button>
+        <button type="button" role="tab" aria-selected="false" data-case-tab="people">👥 People &amp; Lupon</button>
+        <button type="button" role="tab" aria-selected="false" data-case-tab="hearings">🗓️ Hearings &amp; Summons</button>
+        <button type="button" role="tab" aria-selected="false" data-case-tab="resolution">🤝 Outcome &amp; follow-up</button>
+        <button type="button" role="tab" aria-selected="false" data-case-tab="documents">📄 Documents</button>
+        {% if can_view_confidential_notes %}
+            <button type="button" role="tab" aria-selected="false" data-case-tab="confidential">🔒 Confidential</button>
+        {% endif %}
+    </nav>
+
+
+    <div class="case-section" id="case-information" data-case-panel="overview">
+
+        <div class="case-section-header">
+
+            <div class="case-section-heading">
+
+                <div class="case-section-icon">
+                    ℹ️
+                </div>
+
+                <div>
+                    <h2>Case Information</h2>
+                    <p>Official case details and filing information.</p>
+                </div>
+
+            </div>
+
+            <span class="case-badge case-badge-blue">
+                📁
+                Case Overview
+            </span>
+
+        </div>
+
+        <div class="case-table-wrapper">
+
+            <table class="case-table case-info-table">
+
+                <tbody>
+
+                    <tr>
+                        <th>
+                            #
+                            Case Number
+                        </th>
+                        <td>{{ case.case_number }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>
+                            🏷️
+                            Dispute / complaint type
+                        </th>
+                        <td>{{ case.case_type }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Complaint summary</th>
+                        <td><div class="case-record-text">{{ case.complaint_summary|default:"No complaint summary recorded for this older case." }}</div></td>
+                    </tr>
+
+                    <tr>
+                        <th>
+                            🗓️
+                            Incident Date
+                        </th>
+                        <td>
+                            {{ case.incident_date|date:"F d, Y"|default:"Not specified" }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>
+                            ●
+                            Case Status
+                        </th>
+                        <td>
+                            <span class="case-badge case-badge-gold">
+                                •
+                                {{ case.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>
+                            ◷
+                            Date Filed
+                        </th>
+                        <td>
+                            {{ case.created_at|date:"F d, Y - h:i A" }}
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="case-section" id="case-parties" data-case-panel="people">
+
+        <div class="case-section-header">
+
+            <div class="case-section-heading">
+
+                <div class="case-section-icon green">
+                    👥
+                </div>
+
+                <div>
+                    <h2>Parties Involved</h2>
+                    <p>Individuals associated with this case.</p>
+                </div>
+
+            </div>
+
+            <span class="case-badge case-badge-green">
+                🪪
+                Case Parties
+            </span>
+
+        </div>
+
+        <div class="case-table-wrapper">
+
+            <table class="case-table">
+
+                <thead>
+                    <tr>
+                        <th>Party Type</th>
+                        <th>Full Name</th>
+                        <th>Contact Number</th>
+                        <th>Address</th>
+                        <th>Primary Party</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for party in parties %}
+
+                    <tr>
+
+                        <td>
+                            <span class="case-badge case-badge-blue">
+                                {{ party.get_party_type_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="case-person-name">
+                                {{ party.full_name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ party.contact_number|default:"—" }}
+                        </td>
+
+                        <td>
+                            <div class="case-record-text">
+                                {{ party.address|default:"—" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if party.is_primary %}
+                                <span class="case-badge case-badge-green">
+                                    ✓
+                                    Primary
+                                </span>
+                            {% else %}
+                                <span class="case-badge case-badge-gray">
+                                    Secondary
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="case-empty">
+                            <div class="case-empty-icon">
+                                👥
+                            </div>
+                            <p>No parties registered for this case.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="case-section" id="case-assignments" data-case-panel="people">
+
+        <div class="case-section-header">
+
+            <div class="case-section-heading">
+
+                <div class="case-section-icon purple">
+                    👥
+                </div>
+
+                <div>
+                    <h2>Case Assignments</h2>
+                    <p>Current personnel and assignment history.</p>
+                </div>
+
+            </div>
+
+            <span class="case-badge case-badge-blue">
+                👥
+                Assigned Personnel
+            </span>
+
+        </div>
+
+        <div class="case-table-wrapper">
+
+            <table class="case-table">
+
+                <thead>
+                    <tr>
+                        <th>Assigned Personnel</th>
+                        <th>Role</th>
+                        <th>Date Assigned</th>
+                        <th>Assigned By</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for assignment in assignments %}
+
+                    <tr>
+
+                        <td>
+                            <span class="case-person-name">
+                                {{ assignment.assigned_to.get_full_name|default:assignment.assigned_to.username }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="case-badge case-badge-blue">
+                                {{ assignment.assignment_role }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="case-record-text">
+                                {{ assignment.assigned_at|date:"F d, Y - h:i A" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ assignment.assigned_by|default:"—" }}
+                        </td>
+
+                        <td>
+
+                            {% if assignment.is_active %}
+
+                                <span class="case-badge case-badge-green">
+                                    ✓
+                                    Active
+                                </span>
+
+                            {% else %}
+
+                                <span class="case-badge case-badge-gray">
+                                    Ⅱ
+                                    Inactive
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if can_manage_case_assignments and assignment.is_active and case.status != "SETTLED" and case.status != "CLOSED" %}
+
+                                <form method="POST"
+                                      action="{% url 'case_assignment_deactivate' assignment.pk %}"
+                                      style="display: inline;"
+                                      onsubmit="return confirm('Are you sure you want to deactivate this assignment? The assignment will remain in the case history.');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="case-table-action case-table-action-danger">
+                                        −
+                                        Deactivate
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="case-muted">—</span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="case-empty">
+                            <div class="case-empty-icon">
+                                👤
+                            </div>
+                            <p>No personnel assigned to this case yet.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="case-section" id="case-hearings" data-case-panel="hearings">
+
+        <div class="case-section-header">
+
+            <div class="case-section-heading">
+
+                <div class="case-section-icon gold">
+                    🗓️
+                </div>
+
+                <div>
+                    <h2>Hearings</h2>
+                    <p>Scheduled hearings and their corresponding details.</p>
+                </div>
+
+            </div>
+
+            {% if case.status != "SETTLED" and case.status != "CLOSED" %}
+                <a href="{% url 'case_hearing_create' case.pk %}" class="case-table-action">
+                    • Add Hearing
+                </a>
+            {% endif %}
+
+        </div>
+
+        <div class="case-table-wrapper">
+
+            <table class="case-table">
+
+                <thead>
+                    <tr>
+                        <th>Hearing Type</th>
+                        <th>Schedule</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                        <th>Attendance</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for hearing in hearings %}
+
+                    <tr>
+
+                        <td>
+                            <span class="case-person-name">
+                                {{ hearing.get_hearing_type_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="case-record-text">
+                                🗓️
+                                {{ hearing.scheduled_at|date:"F d, Y" }}
+                                <br>
+                                ◷
+                                {{ hearing.scheduled_at|date:"h:i A" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ hearing.location|default:"—" }}
+                        </td>
+
+                        <td>
+                            <span class="case-badge case-badge-blue">
+                                {{ hearing.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="case-record-text">
+                                {{ hearing.notes|default:"—" }}
+                                {% if hearing.postponement_reason %}
+                                    <br><strong>Postponement reason:</strong> {{ hearing.postponement_reason }}
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% for record in hearing.attendance_records.all %}
+                                <div class="case-record-text">
+                                    <strong>{{ record.party.full_name }}</strong> · {{ record.get_status_display }}
+                                    {% if record.notes %}<br><small>{{ record.notes }}</small>{% endif %}
+                                </div>
+                            {% empty %}
+                                <span class="case-muted">Attendance not initialized.</span>
+                            {% endfor %}
+                        </td>
+
+                        <td>
+                            <a class="case-table-action" href="{% url 'case_hearing_update' hearing.pk %}">
+                                ✓ Update
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="case-empty">
+                            <div class="case-empty-icon">
+                                ×
+                            </div>
+                            <p>No hearings scheduled for this case.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="case-section" id="case-summons-records" data-case-panel="hearings">
+        <div class="case-section-header">
+            <div class="case-section-heading">
+                <div class="case-section-icon gold">✉️</div>
+                <div>
+                    <h2>Summons Service and Return</h2>
+                    <p>Track service attempts and the filing of each officer's return.</p>
+                </div>
+            </div>
+            <span class="case-badge case-badge-blue">{{ summons_records|length }} record{{ summons_records|length|pluralize }}</span>
+        </div>
+        <div class="case-table-wrapper">
+            <table class="case-table">
+                <thead>
+                    <tr>
+                        <th>Respondent</th>
+                        <th>Hearing</th>
+                        <th>Service Status</th>
+                        <th>Served / Attempted</th>
+                        <th>Officer's Return</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for summons in summons_records %}
+                        <tr>
+                            <td><span class="case-person-name">{{ summons.respondent.full_name }}</span></td>
+                            <td>{{ summons.hearing.get_hearing_type_display }}<br><span class="case-muted">{{ summons.hearing.scheduled_at|date:"M d, Y · g:i A" }}</span></td>
+                            <td><span class="case-badge {% if summons.service_status == 'SERVED' %}case-badge-green{% elif summons.service_status == 'FAILED' %}case-badge-gray{% else %}case-badge-gold{% endif %}">{{ summons.get_service_status_display }}</span></td>
+                            <td>{{ summons.served_at|date:"M d, Y · g:i A"|default:"—" }}{% if summons.service_method %}<br><span class="case-muted">{{ summons.service_method }}</span>{% endif %}</td>
+                            <td>{% if summons.return_filed_at %}<span class="case-badge case-badge-green">Filed</span><br><span class="case-muted">{{ summons.return_filed_at|date:"M d, Y · g:i A" }}</span>{% else %}<span class="case-muted">Not filed</span>{% endif %}</td>
+                            <td><a class="case-table-action" href="{% url 'case_summons_service_update' summons.pk %}">✎ Update service</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="case-empty"><div class="case-empty-icon">✉️</div><p>No summons have been prepared for this case.</p></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="case-section" id="case-proceedings" data-case-panel="hearings">
+
+        <div class="case-section-header">
+
+            <div class="case-section-heading">
+
+                <div class="case-section-icon">
+                    📝
+                </div>
+
+                <div>
+                    <h2>Proceedings and Minutes</h2>
+                    <p>Documented actions, discussions, and official minutes.</p>
+                </div>
+
+            </div>
+
+            {% if case.status != "SETTLED" and case.status != "CLOSED" %}
+                <a href="{% url 'case_proceeding_create' case.pk %}" class="case-table-action">
+                    • Record Proceedings
+                </a>
+            {% endif %}
+
+        </div>
+
+        <div class="case-table-wrapper">
+
+            <table class="case-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Title</th>
+                        <th>Hearing</th>
+                        <th>Action Taken</th>
+                        <th>Recorded By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for proceeding in proceedings %}
+
+                    <tr>
+
+                        <td>
+                            <div class="case-record-text">
+                                {{ proceeding.proceeding_date|date:"F d, Y - h:i A" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="case-person-name">
+                                {{ proceeding.title }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ proceeding.hearing|default:"—" }}
+                        </td>
+
+                        <td>
+                            <div class="case-record-text">
+                                {{ proceeding.action_taken|default:"—" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ proceeding.recorded_by|default:"—" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="case-empty">
+                            <div class="case-empty-icon">
+                                ×
+                            </div>
+                            <p>No proceedings have been recorded.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="case-section" id="case-settlements" data-case-panel="resolution">
+
+        <div class="case-section-header">
+
+            <div class="case-section-heading">
+
+                <div class="case-section-icon green">
+                    🤝
+                </div>
+
+                <div>
+                    <h2>Settlement Records</h2>
+                    <p>Agreements, settlement outcomes, and compliance deadlines.</p>
+                </div>
+
+            </div>
+
+            {% if case.status != "SETTLED" and case.status != "CLOSED" %}
+                <a href="{% url 'case_settlement_create' case.pk %}" class="case-table-action">
+                    • Record Outcome
+                </a>
+            {% endif %}
+
+        </div>
+
+        <div class="case-table-wrapper">
+
+            <table class="case-table">
+
+                <thead>
+                    <tr>
+                        <th>Outcome</th>
+                        <th>Settlement Date</th>
+                        <th>Compliance Deadline</th>
+                        <th>Compliance Status</th>
+                        <th>Prepared By</th>
+                        <th>Agreement</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for settlement in settlements %}
+
+                    <tr>
+
+                        <td>
+                            <span class="case-badge case-badge-green">
+                                ✓
+                                {{ settlement.get_outcome_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ settlement.settlement_date|date:"F d, Y"|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ settlement.compliance_deadline|date:"F d, Y"|default:"—" }}
+                        </td>
+
+                        <td>
+                            {% if settlement.outcome == "SETTLED" %}
+                                <span class="case-badge {% if settlement.compliance_status == 'COMPLIED' %}case-badge-green{% elif settlement.compliance_status == 'BREACHED' %}case-badge-gray{% else %}case-badge-gold{% endif %}">{{ settlement.get_compliance_status_display }}</span>
+                                {% if settlement.compliance_deadline and settlement.compliance_deadline < today %}
+                                    {% if settlement.compliance_status == "PENDING" or settlement.compliance_status == "PARTIAL" %}<br><span class="case-muted" style="color:#b91c1c;font-weight:800;">Past due</span>{% endif %}
+                                {% endif %}
+                            {% else %}
+                                <span class="case-muted">Not applicable</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ settlement.prepared_by|default:"—" }}
+                        </td>
+
+                        <td>
+                            <div class="case-record-text">
+                                {{ settlement.agreement_details|default:"—"|truncatewords:20 }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if settlement.outcome == "SETTLED" %}
+                                <a class="case-table-action" href="{% url 'case_settlement_compliance' settlement.pk %}">✓ Update follow-up</a>
+                            {% else %}
+                                <span class="case-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="case-empty">
+                            <div class="case-empty-icon">
+                                📄
+                            </div>
+                            <p>No settlement records available.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="case-section" id="case-documents" data-case-panel="documents">
+
+        <div class="case-section-header">
+
+            <div class="case-section-heading">
+
+                <div class="case-section-icon purple">
+                    📄
+                </div>
+
+                <div>
+                    <h2>Case Documents</h2>
+                    <p>Uploaded supporting documents and official case files.</p>
+                </div>
+
+            </div>
+
+            <a href="{% url 'case_document_upload' case.pk %}"
+               class="case-table-action">
+                ⬆
+                Upload Document
+            </a>
+
+        </div>
+
+        <div class="case-table-wrapper">
+
+            <table class="case-table">
+
+                <thead>
+                    <tr>
+                        <th>Document Title</th>
+                        <th>Description</th>
+                        <th>Uploaded By</th>
+                        <th>Date Uploaded</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for document in documents %}
+
+                    <tr>
+
+                        <td>
+                            <a href="{% url 'case_document_view' document.pk %}"
+                               class="case-table-action">
+                                📄
+                                {{ document.title }}
+                            </a>
+                        </td>
+
+                        <td>
+                            <div class="case-record-text">
+                                {{ document.description|default:"—" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ document.uploaded_by|default:"—" }}
+                        </td>
+
+                        <td>
+                            <div class="case-record-text">
+                                {{ document.created_at|date:"F d, Y - h:i A" }}
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="case-empty">
+                            <div class="case-empty-icon">
+                                📄
+                            </div>
+                            <p>No case documents uploaded.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         CONFIDENTIAL CASE NOTES
+         PRESERVED PERMISSION CHECK
+    ======================================= -->
+
+    {% if can_view_confidential_notes %}
+
+    <div class="case-confidential-section" id="case-confidential" data-case-panel="confidential">
+
+        <div class="case-confidential-header">
+
+            <div class="case-confidential-icon">
+                🔒
+            </div>
+
+            <div>
+                <h2>Confidential Case Notes</h2>
+                <p>Restricted information accessible only to authorized personnel.</p>
+            </div>
+
+            <span class="case-badge case-badge-gold ms-auto">
+                🔒
+                Confidential
+            </span>
+
+        </div>
+
+        <div class="case-section-body">
+
+            <div class="case-confidential-warning">
+
+                ⚠️
+
+                <div>
+                    <strong>Restricted Information</strong>
+
+                    <p>
+                        These notes contain confidential information.
+                        Access is limited to authorized barangay officials
+                        and assigned Lupon Personnel.
+                    </p>
+                </div>
+
+            </div>
+
+            {% if case.confidential_notes %}
+
+                <div class="case-confidential-content">
+                    {{ case.confidential_notes|linebreaks }}
+                </div>
+
+            {% else %}
+
+                <div class="case-confidential-empty">
+                    ℹ️
+                    No confidential notes recorded.
+                </div>
+
+            {% endif %}
+
+            <div class="mt-4">
+
+                <a href="{% url 'case_confidential_notes_edit' case.pk %}"
+                   class="case-action-btn case-btn-warning">
+                    🔒
+                    Edit Confidential Notes
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ======================================
+         PRINT CASE DETAILS
+    ======================================= -->
+
+    <div class="case-footer-actions">
+
+        <a href="{% url 'case_print' case.pk %}"
+           class="case-print-btn">
+
+            🖨️
+            Print Case Details
+
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+    const tabs = Array.from(document.querySelectorAll("[data-case-tab]"));
+    const panels = Array.from(document.querySelectorAll("[data-case-panel]"));
+    if (!tabs.length || !panels.length) return;
+
+    function activateTab(key) {
+        const matchingTab = tabs.find((tab) => tab.dataset.caseTab === key);
+        if (!matchingTab) return;
+        tabs.forEach((tab) => {
+            tab.setAttribute("aria-selected", tab === matchingTab ? "true" : "false");
+        });
+        panels.forEach((panel) => {
+            panel.hidden = !panel.dataset.casePanel.split(/\s+/).includes(key);
+        });
+    }
+
+    function revealHashTarget({ scroll = false } = {}) {
+        const targetId = window.location.hash.slice(1);
+        if (!targetId) return;
+        const target = document.getElementById(targetId);
+        if (!target) return;
+
+        const panelKey = target.dataset.casePanel
+            ?.split(/\s+/)
+            .find((key) => tabs.some((tab) => tab.dataset.caseTab === key));
+        if (panelKey) activateTab(panelKey);
+
+        if (scroll) {
+            window.requestAnimationFrame(() => {
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+        }
+    }
+
+    tabs.forEach((tab) => {
+        tab.addEventListener("click", () => activateTab(tab.dataset.caseTab));
+        tab.addEventListener("keydown", (event) => {
+            if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+            event.preventDefault();
+            const direction = event.key === "ArrowRight" ? 1 : -1;
+            const index = tabs.indexOf(tab);
+            const nextTab = tabs[(index + direction + tabs.length) % tabs.length];
+            nextTab.focus();
+            activateTab(nextTab.dataset.caseTab);
+        });
+    });
+
+    document.addEventListener("click", (event) => {
+        const link = event.target.closest('a[href*="#case-"]');
+        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        const destination = new URL(link.href, window.location.href);
+        if (destination.pathname !== window.location.pathname || destination.search !== window.location.search) return;
+
+        const target = document.getElementById(destination.hash.slice(1));
+        if (!target) return;
+
+        event.preventDefault();
+        if (window.location.hash !== destination.hash) {
+            window.history.pushState(null, "", destination.hash);
+        }
+        revealHashTarget({ scroll: true });
+    });
+
+    window.addEventListener("hashchange", () => revealHashTarget({ scroll: true }));
+    window.addEventListener("popstate", () => revealHashTarget({ scroll: Boolean(window.location.hash) }));
+
+    if (window.location.hash) {
+        revealHashTarget({ scroll: true });
+    } else {
+        activateTab("overview");
+    }
+})();
+</script>
+
+{% endblock %}

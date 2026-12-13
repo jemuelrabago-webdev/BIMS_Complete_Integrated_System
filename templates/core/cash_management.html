@@ -1,0 +1,468 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.cash-dashboard {
+    --cash-navy: #142747;
+    --cash-gold: #d6a84f;
+    --cash-bg: #f4f7fb;
+    --cash-muted: #718096;
+}
+
+.cash-dashboard {
+    padding: 24px;
+    background: var(--cash-bg);
+    border-radius: 18px;
+}
+
+.cash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.cash-header h2 {
+    color: var(--cash-navy);
+    font-weight: 800;
+    margin: 0;
+}
+
+.cash-header p {
+    color: var(--cash-muted);
+    margin: 6px 0 0;
+}
+
+.cash-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cash-navy);
+    color: white !important;
+    padding: 11px 18px;
+    border-radius: 10px;
+    text-decoration: none !important;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+}
+
+.cash-btn:hover {
+    background: #203b66;
+}
+
+.cash-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.cash-card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    border: 1px solid #e5eaf1;
+    box-shadow: 0 5px 18px rgba(20, 39, 71, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.cash-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 4px;
+    width: 100%;
+    background: var(--cash-gold);
+}
+
+.cash-card-label {
+    font-size: 13px;
+    color: var(--cash-muted);
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.cash-card-amount {
+    font-size: clamp(20px, 2vw, 30px);
+    font-weight: 800;
+    color: var(--cash-navy);
+    overflow-wrap: anywhere;
+}
+
+.cash-card-icon {
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.cash-section {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid #e5eaf1;
+    box-shadow: 0 5px 18px rgba(20, 39, 71, 0.04);
+    margin-bottom: 24px;
+}
+
+.cash-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.cash-section-heading h4 {
+    color: var(--cash-navy);
+    font-weight: 800;
+    margin: 0;
+}
+
+.cash-table-wrapper {
+    overflow-x: auto;
+}
+
+.cash-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.cash-table th {
+    background: #f3f6fa;
+    color: var(--cash-navy);
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: .5px;
+    padding: 14px;
+    text-align: left;
+}
+
+.cash-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #edf0f5;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.cash-table tbody tr:hover {
+    background: #fafbfd;
+}
+
+.cash-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.status-pending {
+    background: #fff4d6;
+    color: #8a6500;
+}
+
+.status-verified {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.cash-action-form {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 150px;
+}
+
+.cash-action-form textarea {
+    width: 100%;
+    padding: 7px;
+    border: 1px solid #dbe2eb;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.cash-action-btn {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cash-verify-btn {
+    background: #166534;
+    color: white;
+}
+
+.cash-reject-btn {
+    background: #991b1b;
+    color: white;
+}
+
+.cash-empty {
+    text-align: center;
+    padding: 24px 15px;
+    color: var(--cash-muted);
+}
+
+@media (max-width: 1100px) {
+    .cash-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .cash-dashboard {
+        padding: 12px;
+    }
+
+    .cash-cards {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .cash-section {
+        padding: 15px;
+    }
+
+    .cash-header h2 {
+        font-size: 22px;
+    }
+}
+</style>
+
+<div class="cash-dashboard">
+
+    <!-- Header -->
+    <div class="cash-header">
+        <div>
+            <h2>💰 Cash Management</h2>
+            <p>Barangay Treasury • Cash monitoring and verification</p>
+        </div>
+
+        {% if can_enter and not active_fiscal_year_closed %}
+        <a href="{% url 'cash_management_create' %}" class="cash-btn">
+            ＋ New Cash Entry
+        </a>
+        {% endif %}
+    </div>
+    <!-- BEGINNING CASH ON HAND -->
+    <div class="cash-card">
+        <div class="cash-card-icon">💰</div>
+        <div class="cash-card-label">Beginning Cash on Hand</div>
+        <div class="cash-card-amount">
+            ₱{{ beginning_cash_on_hand|floatformat:2 }}
+        </div>
+        <small style="color: #718096;">
+            Automatically carried forward
+        </small>
+    </div>
+    <!-- Financial Summary Cards -->
+    <div class="cash-cards">
+
+        <div class="cash-card">
+            <div class="cash-card-icon">💵</div>
+            <div class="cash-card-label">Total Collections</div>
+            <div class="cash-card-amount">
+                ₱{{ total_collections|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="cash-card">
+            <div class="cash-card-icon">🏦</div>
+            <div class="cash-card-label">Verified Bank Deposits</div>
+            <div class="cash-card-amount">
+                ₱{{ verified_deposits|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="cash-card">
+            <div class="cash-card-icon">📉</div>
+            <div class="cash-card-label">Verified Cash Deductions</div>
+            <div class="cash-card-amount">
+                ₱{{ verified_deductions|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="cash-card">
+            <div class="cash-card-icon">🪙</div>
+            <div class="cash-card-label">Official Cash on Hand</div>
+            <div class="cash-card-amount">
+                ₱{{ cash_on_hand|floatformat:2 }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Pending Verification -->
+    <div class="cash-section">
+        <div class="cash-section-heading">
+            <h4>⏳ Pending Verification</h4>
+            <span class="cash-status status-pending">
+                {{ pending_items.count }} Pending
+            </span>
+        </div>
+
+        <div class="cash-table-wrapper">
+            <table class="cash-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Reference</th>
+                        <th>Submitted By</th>
+                        {% if can_approve %}
+                        <th>Verification Action</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for item in pending_items %}
+                    <tr>
+                        <td>{{ item.transaction_date|date:"M d, Y" }}</td>
+
+                        <td>
+                            {% if item.transaction_type == "BANK_DEPOSIT" %}
+                                🏦 Bank Deposit
+                            {% else %}
+                                📉 Cash Deduction
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.description }}</td>
+
+                        <td>
+                            <strong>₱{{ item.amount|floatformat:2 }}</strong>
+                        </td>
+
+                        <td>
+                            {{ item.reference_number|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ item.entered_by.get_full_name|default:item.entered_by.username }}
+                        </td>
+
+                        {% if can_approve %}
+                        <td>
+                            {% if active_fiscal_year_closed %}
+                                <span class="cash-status status-pending">
+                                    Fiscal year closed — locked
+                                </span>
+                            {% elif item.entered_by_id != request.user.id %}
+                            <form
+                                method="POST"
+                                action="{% url 'cash_management_transition' item.pk 'verify' %}"
+                                class="cash-action-form"
+                            >
+                                {% csrf_token %}
+                                <textarea
+                                    name="remarks"
+                                    rows="2"
+                                    placeholder="Optional verification remarks..."
+                                ></textarea>
+                                <button
+                                    type="submit"
+                                    class="cash-action-btn cash-verify-btn"
+                                    onclick="return confirm('Verify this cash management entry?');"
+                                >
+                                    ✓ Verify Entry
+                                </button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="{% url 'cash_management_transition' item.pk 'reject' %}"
+                                class="cash-action-form"
+                                style="margin-top: 8px;"
+                            >
+                                {% csrf_token %}
+                                <textarea
+                                    name="remarks"
+                                    rows="2"
+                                    placeholder="Required rejection reason..."
+                                    required
+                                ></textarea>
+                                <button
+                                    type="submit"
+                                    class="cash-action-btn cash-reject-btn"
+                                    onclick="return confirm('Reject this cash management entry?');"
+                                >
+                                    ✕ Reject Entry
+                                </button>
+                            </form>
+                            {% else %}
+                                <span class="cash-status status-pending">
+                                    Awaiting independent verifier
+                                </span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="cash-empty">
+                            <div style="font-size: 30px; margin-bottom: 10px;">✓</div>
+                            <strong>No pending cash entries</strong>
+                            <p>All submitted deposits and deductions have been processed.</p>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Financial Explanation -->
+    <div class="cash-section">
+        <h4 style="color: #142747; font-weight: 800;">
+            📊 Cash Balance Computation
+        </h4>
+
+        <p style="color: #718096; margin-top: 12px;">
+            Official Cash on Hand is automatically calculated based on verified
+            transactions only.
+        </p>
+
+        <div style="
+            background: #f3f6fa;
+            border-left: 4px solid #d6a84f;
+            padding: 16px;
+            border-radius: 8px;
+            color: #142747;
+            font-weight: 700;
+            line-height: 2;
+        ">
+            Beginning Cash on Hand
+            + Total Collections
+            − Verified Bank Deposits
+            − Verified Cash Deductions
+            = Official Cash on Hand
+        </div>
+
+        <p style="font-size: 12px; color: #718096; margin-top: 12px;">
+            Certificate fees automatically collected through the certificate
+            payment process are included in Total Collections.
+            Do not record them again as separate collection transactions.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}

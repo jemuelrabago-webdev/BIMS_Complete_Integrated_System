@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if asset %}Edit asset{% else %}Register asset{% endif %}{% endblock %}
+{% block content %}
+<style>
+.asset-form-page{max-width:1060px;margin:0 auto;padding:8px 0 34px;color:#26384d}.asset-form-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.asset-form-kicker{margin-bottom:5px;color:#a17b28;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}.asset-form-head h1{margin:0;color:#173451;font-size:27px;font-weight:850}.asset-form-head p{margin:6px 0 0;color:#718096;font-size:13px}.asset-form-card{overflow:hidden;border:1px solid #e1e8ef;border-radius:13px;background:#fff;box-shadow:0 4px 16px rgba(20,43,74,.045)}.asset-form-card-head{padding:15px 20px;border-bottom:1px solid #e9eef3;background:#fafbfd}.asset-form-card-head strong{color:#1e3c59;font-size:13px}.asset-form-card-head p{margin:4px 0 0;color:#8190a2;font-size:11px}.asset-form-body{padding:21px}.asset-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.asset-field.full{grid-column:1/-1}.asset-field label{display:block;margin-bottom:5px;color:#43566c;font-size:11px;font-weight:800}.asset-field label .required{color:#b5473b}.asset-field input,.asset-field select,.asset-field textarea{display:block;width:100%;min-height:40px;padding:9px 11px;border:1px solid #d5dfe9;border-radius:8px;background:#fff;color:#2e435a;font:inherit;font-size:12px}.asset-field textarea{min-height:100px;resize:vertical}.asset-field input:focus,.asset-field select:focus,.asset-field textarea:focus{outline:none;border-color:#6685a5;box-shadow:0 0 0 3px rgba(49,91,131,.1)}.asset-field .helptext{display:block;margin-top:5px;color:#8391a2;font-size:10px;line-height:1.45}.asset-field .errorlist{margin:5px 0 0;padding:0;list-style:none;color:#b5473b;font-size:11px}.asset-form-errors{margin:0 21px;padding:11px 13px;border:1px solid #f2cbc7;border-radius:8px;background:#fff5f4;color:#a03932;font-size:12px}.asset-form-footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid #e9eef3;background:#fafbfd}.asset-form-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:9px 14px;border:1px solid #d6e0e9;border-radius:8px;background:#fff;color:#34516c!important;text-decoration:none;font-size:12px;font-weight:800;cursor:pointer}.asset-form-btn.primary{border-color:#173451;background:#173451;color:#fff!important}.asset-form-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:640px){.asset-form-head{flex-direction:column}.asset-form-head h1{font-size:23px}.asset-form-grid{grid-template-columns:1fr}.asset-field.full{grid-column:auto}.asset-form-body{padding:15px}.asset-form-footer{padding:12px 15px}}
+</style>
+<main class="asset-form-page">
+    <header class="asset-form-head"><div><div class="asset-form-kicker">Property and Accountability</div><h1>{% if asset %}Edit asset record{% else %}Register a new asset{% endif %}</h1><p>{% if asset %}Update this record’s identification, custody, and acquisition details.{% else %}Add the item’s identifying details and current accountability information.{% endif %}</p></div><a class="asset-form-btn" href="{% if asset %}{% url 'asset_detail' asset.pk %}{% else %}{% url 'assets' %}{% endif %}">← Back</a></header>
+    <section class="asset-form-card">
+        <div class="asset-form-card-head"><strong>Asset information</strong><p>Fields marked with * are required.</p></div>
+        {% if form.non_field_errors %}<div class="asset-form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="asset-form-body"><div class="asset-form-grid">
+                {% for field in form %}
+                    <div class="asset-field {% if field.name == 'notes' %}full{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required">*</span>{% endif %}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+            </div></div>
+            <footer class="asset-form-footer"><a class="asset-form-btn" href="{% if asset %}{% url 'asset_detail' asset.pk %}{% else %}{% url 'assets' %}{% endif %}">Cancel</a><button class="asset-form-btn primary" type="submit"><svg viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3z"/><path d="M7 3v6h10V3M7 21v-7h10v7"/></svg>Save asset</button></footer>
+        </form>
+    </section>
+</main>
+{% endblock %}

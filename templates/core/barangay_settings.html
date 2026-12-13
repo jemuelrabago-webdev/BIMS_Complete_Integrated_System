@@ -1,0 +1,545 @@
+
+{% extends "base.html" %}
+{% block title %}Barangay Settings{% endblock %}
+
+{% block content %}
+
+<style>
+    .settings-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 10px;
+    }
+
+    .settings-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .settings-header .header-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e8f0ff;
+        color: #2457a7;
+        border-radius: 16px;
+        font-size: 26px;
+    }
+
+    .settings-header h1 {
+        margin: 0;
+        font-size: 27px;
+        font-weight: 750;
+        color: #172b4d;
+        letter-spacing: -0.5px;
+    }
+
+    .settings-header p {
+        margin: 6px 0 0;
+        color: #748198;
+        font-size: 14px;
+    }
+
+    .settings-card {
+        background: #ffffff;
+        border: 1px solid #e5eaf1;
+        border-radius: 16px;
+        box-shadow: 0 5px 22px rgba(15, 35, 70, 0.045);
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+    .settings-card-header {
+        padding: 22px 28px;
+        border-bottom: 1px solid #edf0f5;
+        background: #fbfcfe;
+    }
+
+    .settings-card-header h2 {
+        font-size: 17px;
+        font-weight: 700;
+        color: #243652;
+        margin: 0;
+    }
+
+    .settings-card-header p {
+        font-size: 13px;
+        color: #8390a5;
+        margin: 6px 0 0;
+    }
+
+    .settings-card-body {
+        padding: 28px;
+    }
+
+    .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .settings-field {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .settings-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .settings-field label {
+        font-size: 13px;
+        font-weight: 650;
+        color: #40516b;
+    }
+
+    .settings-field input:not([type="checkbox"]):not([type="file"]),
+    .settings-field select,
+    .settings-field textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #dce3ed;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #26364f;
+        font-size: 14px;
+        font-family: inherit;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        box-sizing: border-box;
+    }
+
+    .settings-field input:focus,
+    .settings-field select:focus,
+    .settings-field textarea:focus {
+        outline: none;
+        border-color: #3974d5;
+        box-shadow: 0 0 0 3px rgba(57, 116, 213, 0.12);
+    }
+
+    .settings-field textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .settings-field input[type="file"] {
+        width: 100%;
+        padding: 12px;
+        border: 1px dashed #cbd5e4;
+        border-radius: 9px;
+        background: #f8fafc;
+        font-size: 13px;
+        box-sizing: border-box;
+    }
+
+    .settings-field small {
+        font-size: 12px;
+        color: #8491a5;
+    }
+
+    .settings-field .errorlist {
+        margin: 0;
+        padding-left: 18px;
+        color: #c0392b;
+        font-size: 12px;
+    }
+
+    .seal-upload-section {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 24px;
+        align-items: center;
+    }
+
+    .seal-preview {
+        width: 145px;
+        height: 145px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .seal-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 8px;
+        box-sizing: border-box;
+    }
+
+    .seal-placeholder {
+        text-align: center;
+        color: #94a3b8;
+        padding: 12px;
+    }
+
+    .seal-placeholder span {
+        display: block;
+        font-size: 35px;
+        margin-bottom: 8px;
+    }
+
+    .settings-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        padding: 22px 28px;
+        border-top: 1px solid #edf0f5;
+        background: #fbfcfe;
+    }
+
+    .btn-save-settings {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 9px;
+        background: #2457a7;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn-save-settings:hover {
+        background: #194585;
+        transform: translateY(-1px);
+    }
+
+    .settings-notice {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 16px 20px;
+        background: #f0f6ff;
+        border: 1px solid #dbe8fc;
+        border-radius: 12px;
+        color: #3d5e8c;
+        font-size: 13px;
+        margin-bottom: 24px;
+    }
+
+    .settings-notice span {
+        font-size: 19px;
+    }
+
+
+    /* Login and Resident Registration background previews */
+    .background-preview {
+        width: 100%;
+        max-width: 360px;
+        height: 145px;
+        margin: 0 0 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #f1f5f9;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    .background-preview img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .background-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        text-align: center;
+    }
+
+    .background-placeholder span {
+        font-size: 28px;
+        margin-bottom: 6px;
+    }
+
+    .background-placeholder p {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    @media (max-width: 768px) {
+        .settings-container {
+            padding: 16px 4px;
+        }
+
+        .background-preview {
+            max-width: 100%;
+            height: 130px;
+        }
+
+        .settings-card-body {
+            padding: 20px;
+        }
+
+        .settings-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .settings-field.full-width {
+            grid-column: auto;
+        }
+
+        .seal-upload-section {
+            grid-template-columns: 1fr;
+        }
+
+        .settings-header h1 {
+            font-size: 22px;
+        }
+
+        .settings-footer {
+            padding: 18px 20px;
+        }
+
+        .btn-save-settings {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="settings-container">
+
+    <div class="settings-header">
+        <div class="header-icon">⚙</div>
+        <div>
+            <h1>Barangay System Settings</h1>
+            <p>Manage official Barangay information and document branding.</p>
+        </div>
+    </div>
+
+    <div class="settings-notice">
+        <span>ℹ️</span>
+        <div>
+            <strong>Official Information</strong><br>
+            Information saved here will automatically appear on certificates
+            and other official Barangay documents.
+        </div>
+    </div>
+    <!-- ACTIVE FISCAL YEAR STATUS -->
+    <div class="settings-card">
+        <div class="settings-card-header">
+            <h2>📅 Active Fiscal Year</h2>
+            <p>Current year used by active records and reports.</p>
+        </div>
+
+        <div class="settings-card-body">
+            <div class="settings-field">
+                <strong>FY {{ barangay_settings.active_fiscal_year }}</strong>
+                <small>
+                    The system uses January 1 to December 31. Change the year
+                    with the selector in the top bar. A later year needs an
+                    official opening balance carried forward from the previous
+                    approved year-end closing.
+                </small>
+            </div>
+        </div>
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h2>🏛 Barangay Information</h2>
+                <p>Official identification and administrative location.</p>
+            </div>
+
+            <div class="settings-card-body">
+                <div class="settings-grid">
+
+                    {% for field in form %}
+       {% if field.name != "barangay_seal" and field.name != "login_background" and field.name != "registration_background" and field.name != "punong_barangay_name" %}
+                        <div class="settings-field
+                            {% if field.name == 'office_address' %}full-width{% endif %}">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small>{{ field.help_text }}</small>
+                            {% endif %}
+
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h2>🖼 Official Barangay Seal</h2>
+                <p>Upload the official seal to be displayed on certificates.</p>
+            </div>
+
+            <div class="settings-card-body">
+                <div class="seal-upload-section">
+
+                    <div class="seal-preview">
+                        {% if form.instance.barangay_seal %}
+                            <img src="{{ form.instance.barangay_seal.url }}"
+                                 alt="Official Barangay Seal">
+                        {% else %}
+                            <div class="seal-placeholder">
+                                <span>🏛</span>
+                                No seal uploaded
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="settings-field">
+                        <label for="{{ form.barangay_seal.id_for_label }}">
+                            Upload / Change Barangay Seal
+                        </label>
+
+                        {{ form.barangay_seal }}
+
+                        <small>
+                            Recommended: High-resolution PNG image with a
+                            transparent background for a clean official appearance.
+                        </small>
+
+                        {{ form.barangay_seal.errors }}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+<!-- LOGIN AND REGISTRATION BACKGROUNDS -->
+<div class="settings-card">
+
+    <div class="settings-card-header">
+        <h2>🖼️ Login & Registration Backgrounds</h2>
+        <p>Customize the background images displayed on the system login and resident registration pages.</p>
+    </div>
+
+    <div class="settings-card-body">
+
+        <div class="settings-grid">
+
+            <!-- LOGIN BACKGROUND -->
+            <div class="settings-field">
+
+                <label for="{{ form.login_background.id_for_label }}">
+                    Login Page Background
+                </label>
+
+                {% if form.instance.login_background %}
+                    <div class="background-preview">
+                        <img src="{{ form.instance.login_background.url }}"
+                             alt="Current Login Background">
+                    </div>
+                {% else %}
+                    <div class="background-preview background-placeholder">
+                        <span>🖼️</span>
+                        <p>No login background uploaded</p>
+                    </div>
+                {% endif %}
+
+                {{ form.login_background }}
+
+                <small>
+                    Recommended: High-resolution landscape image.
+                    JPG, PNG, or WebP format.
+                </small>
+
+                {{ form.login_background.errors }}
+
+            </div>
+
+            <!-- REGISTRATION BACKGROUND -->
+            <div class="settings-field">
+
+                <label for="{{ form.registration_background.id_for_label }}">
+                    Resident Registration Background
+                </label>
+
+                {% if form.instance.registration_background %}
+                    <div class="background-preview">
+                        <img src="{{ form.instance.registration_background.url }}"
+                             alt="Current Registration Background">
+                    </div>
+                {% else %}
+                    <div class="background-preview background-placeholder">
+                        <span>🖼️</span>
+                        <p>No registration background uploaded</p>
+                    </div>
+                {% endif %}
+
+                {{ form.registration_background }}
+
+                <small>
+                    Recommended: High-resolution landscape image.
+                    JPG, PNG, or WebP format.
+                </small>
+
+                {{ form.registration_background.errors }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h2>👤 Barangay Leadership</h2>
+                <p>Certificate signatories use the names in Official Settings and the active user assigned the Barangay Secretary role.</p>
+            </div>
+
+            <div class="settings-card-body">
+                <div class="settings-grid">
+
+                    <div class="settings-field full-width">
+                        <label for="{{ form.punong_barangay_name.id_for_label }}">
+                            {{ form.punong_barangay_name.label }}
+                        </label>
+
+                        {{ form.punong_barangay_name }}
+
+                        {{ form.punong_barangay_name.errors }}
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-footer">
+            <button type="submit" class="btn-save-settings">
+                💾 Save Official Settings
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,2768 @@
+
+{% extends "base.html" %}
+{% block title %}Treasury Management | BIMS{% endblock %}
+{% block content %}
+
+<style>
+.treasury {
+    --navy: #142b4a;
+    --blue: #235ca8;
+    --gold: #c49a3d;
+    --bg: #f4f7fb;
+    --border: #e2e8f0;
+    --muted: #64748b;
+    color: #243247;
+    padding: 12px 0 32px;
+}
+
+.treasury * {
+    box-sizing: border-box;
+}
+
+.tr-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.tr-head h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 850;
+}
+
+.tr-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.tr-lock-notice {
+    margin: 0 0 18px;
+    padding: 13px 16px;
+    border: 1px solid #f0d3a4;
+    border-left: 4px solid #c88724;
+    border-radius: 9px;
+    background: #fffaf0;
+    color: #76531b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.tr-actions,
+.tr-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tr-btn {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: white;
+    color: var(--navy);
+}
+
+.tr-btn.primary {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+}
+
+.tr-btn.gold {
+    background: #fff8e7;
+    color: #805f13;
+    border-color: #ead49c;
+}
+
+.tr-btn.danger {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+}
+
+.tr-btn:hover {
+    filter: brightness(.97);
+    transform: translateY(-1px);
+}
+
+.tr-tabs {
+    padding: 7px;
+    background: #eaf0f7;
+    border-radius: 12px;
+    margin: 0 0 20px;
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+}
+
+.tr-tab {
+    border: 0;
+    background: transparent;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: #516176;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.tr-tab.active {
+    background: white;
+    color: var(--navy);
+    box-shadow: 0 2px 7px #142b4a14;
+}
+
+.tr-panel {
+    display: none;
+}
+
+.tr-panel.active {
+    display: block;
+    animation: trfade .18s ease;
+}
+
+@keyframes trfade {
+    from {
+        opacity: .65;
+        transform: translateY(3px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.tr-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.tr-card,
+.tr-box {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: 0 4px 15px #142b4a08;
+}
+
+.tr-card {
+    padding: 19px;
+    position: relative;
+    overflow: hidden;
+}
+
+.tr-card:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: var(--gold);
+}
+
+.tr-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 750;
+}
+
+.tr-value {
+    font-size: clamp(21px, 2.6vw, 28px);
+    font-weight: 900;
+    color: var(--navy);
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+.tr-note {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 7px;
+}
+
+.tr-box {
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.tr-box-head {
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: #fafcff;
+}
+
+.tr-box-head h2 {
+    font-size: 15px;
+    color: var(--navy);
+    margin: 0;
+    font-weight: 850;
+}
+
+.tr-box-body {
+    padding: 18px 20px;
+}
+
+.tr-table-wrap {
+    overflow-x: auto;
+}
+
+table.tr-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+    font-size: 12px;
+}
+
+table.tr-table th {
+    background: #f6f8fb;
+    color: #607086;
+    text-align: left;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: .4px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+table.tr-table td {
+    padding: 12px;
+    border-bottom: 1px solid #edf1f5;
+    vertical-align: top;
+}
+
+table.tr-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.tr-badge {
+    display: inline-block;
+    border-radius: 30px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 800;
+    background: #edf2f7;
+    color: #526175;
+    white-space: nowrap;
+}
+
+.tr-badge.pending {
+    background: #fff7df;
+    color: #946c16;
+}
+
+.tr-badge.verified,
+.tr-badge.posted,
+.tr-badge.reconciled {
+    background: #e8f7ee;
+    color: #167344;
+}
+
+.tr-badge.rejected,
+.tr-badge.void {
+    background: #fff0f1;
+    color: #b4233b;
+}
+
+.tr-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.tr-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #526175;
+    margin-bottom: 6px;
+}
+
+.tr-field input,
+.tr-field select,
+.tr-field textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d8e0ea;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+    font-size: 12px;
+    color: #243247;
+}
+
+.tr-field textarea {
+    min-height: 68px;
+    resize: vertical;
+}
+
+.tr-filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.tr-muted {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.tr-actions-cell {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.tr-inline-form {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.tr-inline-form input {
+    width: 150px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px;
+    font-size: 11px;
+}
+
+.tr-empty {
+    text-align: center;
+    padding: 25px;
+    color: #8794a6;
+}
+
+.tr-remarks {
+    max-width: 220px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tr-doc a {
+    font-weight: 800;
+    color: var(--blue);
+}
+
+@media (max-width: 650px) {
+    .tr-tabs {
+        position: static;
+    }
+
+    .tr-tab {
+        flex: 1;
+        padding: 9px 6px;
+    }
+
+    .tr-box-head,
+    .tr-box-body {
+        padding: 14px;
+    }
+
+    .tr-card {
+        padding: 15px;
+    }
+
+    .tr-value {
+        font-size: 23px;
+    }
+
+    .tr-inline-form input {
+        width: 100%;
+        min-width: 130px;
+    }
+}
+
+/* =========================================
+   PROFESSIONAL TREASURY OVERVIEW PRINT
+   ========================================= */
+
+.tr-overview-print-header {
+    display: none;
+}
+
+@media print {
+
+    @page {
+        size: A4 portrait;
+        margin: 14mm 15mm;
+    }
+
+    body.print-treasury-overview {
+        background: #fff !important;
+        color: #000 !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 11pt !important;
+    }
+
+    body.print-treasury-overview * {
+        visibility: hidden !important;
+    }
+
+    body.print-treasury-overview #panel-overview,
+    body.print-treasury-overview #panel-overview * {
+        visibility: visible !important;
+    }
+
+    body.print-treasury-overview .tr-panel {
+        display: none !important;
+    }
+
+    body.print-treasury-overview #panel-overview {
+        display: block !important;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    body.print-treasury-overview .tr-overview-print-header {
+        display: block !important;
+        text-align: center;
+        position: relative;
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+        border-bottom: 2px solid #222;
+    }
+
+    body.print-treasury-overview .tr-overview-print-seal {
+        width: 85px;
+        height: 85px;
+        object-fit: contain;
+        margin-bottom: 8px;
+    }
+
+    body.print-treasury-overview .tr-overview-print-details p {
+        margin: 2px 0;
+        font-size: 10pt;
+        line-height: 1.35;
+    }
+
+    body.print-treasury-overview .tr-overview-print-details h2 {
+        margin: 5px 0;
+        font-size: 15pt;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    body.print-treasury-overview .tr-overview-print-office {
+        font-weight: 700;
+        margin-top: 6px !important;
+    }
+
+    body.print-treasury-overview .tr-overview-print-title {
+        margin-top: 18px;
+    }
+
+    body.print-treasury-overview .tr-overview-print-title h1 {
+        font-size: 17pt;
+        font-weight: 800;
+        margin: 0 0 4px;
+        letter-spacing: 0.5px;
+    }
+
+    body.print-treasury-overview .tr-overview-print-title h2 {
+        font-size: 13pt;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    body.print-treasury-overview .tr-overview-print-title p {
+        margin-top: 6px;
+        font-size: 10pt;
+    }
+
+    body.print-treasury-overview .tr-card,
+    body.print-treasury-overview .tr-box {
+        box-shadow: none !important;
+        border: 1px solid #999 !important;
+        background: #fff !important;
+        color: #000 !important;
+        break-inside: avoid;
+    }
+
+    body.print-treasury-overview .tr-cards {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+        margin-bottom: 18px;
+    }
+
+    body.print-treasury-overview .tr-value {
+        color: #000 !important;
+        font-size: 18pt !important;
+        font-weight: 800;
+    }
+
+    body.print-treasury-overview .tr-label,
+    body.print-treasury-overview .tr-note,
+    body.print-treasury-overview .tr-muted {
+        color: #333 !important;
+    }
+
+    body.print-treasury-overview .tr-box-head {
+        border-bottom: 1px solid #999 !important;
+        background: #f1f1f1 !important;
+        color: #000 !important;
+    }
+
+    body.print-treasury-overview .tr-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    body.print-treasury-overview .tr-table th,
+    body.print-treasury-overview .tr-table td {
+        border: 1px solid #888 !important;
+        padding: 9px 10px !important;
+        color: #000 !important;
+        background: #fff !important;
+        font-size: 10.5pt !important;
+    }
+
+    body.print-treasury-overview .tr-table th {
+        background: #eee !important;
+        font-weight: 800 !important;
+    }
+
+    body.print-treasury-overview .tr-table td:last-child,
+    body.print-treasury-overview .tr-table th:last-child {
+        text-align: right !important;
+    }
+
+    body.print-treasury-overview .overview-quick-actions,
+    body.print-treasury-overview .tr-tabs,
+    body.print-treasury-overview .tr-actions,
+    body.print-treasury-overview .tr-filter-actions,
+    body.print-treasury-overview .tr-actions-cell,
+    body.print-treasury-overview .no-print {
+        display: none !important;
+    }
+
+    body.print-treasury-overview a {
+        color: #000 !important;
+        text-decoration: none !important;
+    }
+}
+
+/* =========================================================
+   UNIFIED TREASURY HISTORY
+========================================================= */
+
+.tr-history-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: end;
+}
+
+.tr-history-filters .tr-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.tr-history-filters label {
+    color: #52647a;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+}
+
+.tr-history-filters input,
+.tr-history-filters select {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 10px 12px;
+    color: #183653;
+    background: #fff;
+    border: 1px solid #d9e2ed;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.tr-history-filters input:focus,
+.tr-history-filters select:focus {
+    border-color: #315b83;
+    box-shadow: 0 0 0 3px rgba(49, 91, 131, .12);
+}
+
+.tr-history-filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+}
+
+.tr-history-table {
+    min-width: 1000px;
+}
+
+.tr-history-table td {
+    vertical-align: middle;
+}
+
+.tr-history-table td:first-child {
+    white-space: nowrap;
+    color: #52647a;
+    font-weight: 600;
+}
+
+.tr-history-table td:nth-child(5) {
+    white-space: nowrap;
+    text-align: right;
+    color: #183653;
+}
+
+.tr-history-table td:nth-child(3) {
+    min-width: 220px;
+    max-width: 380px;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive filters */
+@media (max-width: 900px) {
+    .tr-history-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .tr-history-filters {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .tr-history-filter-actions {
+        grid-column: auto;
+    }
+
+    .tr-history-filter-actions .tr-btn {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+/* Print-friendly Treasury History */
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+
+    #treasuryHistoryPrint,
+    #treasuryHistoryPrint * {
+        visibility: visible !important;
+    }
+
+    #treasuryHistoryPrint {
+        position: absolute !important;
+        inset: 0 auto auto 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #fff !important;
+    }
+
+    #treasuryHistoryPrint .tr-box-head {
+        border-bottom: 1px solid #bbb !important;
+    }
+
+    #treasuryHistoryPrint .tr-table-wrap {
+        overflow: visible !important;
+    }
+
+    #treasuryHistoryPrint table {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 9pt !important;
+        border-collapse: collapse !important;
+    }
+
+    #treasuryHistoryPrint th,
+    #treasuryHistoryPrint td {
+        padding: 6px !important;
+        border: 1px solid #bbb !important;
+        color: #000 !important;
+        background: #fff !important;
+    }
+
+    #treasuryHistoryPrint tr {
+        break-inside: avoid;
+    }
+
+    .tr-badge {
+        border: 1px solid #aaa !important;
+        color: #000 !important;
+        background: #fff !important;
+    }
+}
+
+
+
+/* =========================================================
+   BIMS TREASURY — PROFESSIONAL VISUAL REFINEMENT
+   Presentation-only overrides. Existing Django logic,
+   URLs, forms, permissions, data bindings and scripts remain.
+========================================================= */
+.treasury {
+    --navy: #102b46;
+    --blue: #245b83;
+    --gold: #c6a15b;
+    --bg: #f3f6fa;
+    --border: #dfe6ee;
+    --muted: #68788b;
+    color: #24364a;
+    padding: 18px 0 40px;
+}
+.treasury .tr-head {
+    padding: 23px 25px;
+    margin-bottom: 22px;
+    border: 1px solid #dfe6ee;
+    border-left: 5px solid var(--gold);
+    border-radius: 16px;
+    background: linear-gradient(120deg, #ffffff 0%, #f7f9fc 100%);
+    box-shadow: 0 8px 24px rgba(16,43,70,.055);
+}
+.treasury .tr-head h1 {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--navy);
+    font-size: clamp(24px, 3vw, 32px);
+    letter-spacing: -.65px;
+    line-height: 1.2;
+}
+.treasury .tr-sub {
+    margin-top: 8px;
+    max-width: 720px;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.treasury .tr-actions { align-items: center; }
+.treasury .tr-btn,
+.treasury .tr-btn-primary {
+    min-height: 39px;
+    padding: 10px 15px;
+    border: 1px solid #d9e2ec;
+    border-radius: 9px;
+    background: #fff;
+    color: #173653;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .1px;
+    box-shadow: 0 2px 5px rgba(16,43,70,.035);
+    transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.treasury .tr-btn:hover,
+.treasury .tr-btn-primary:hover {
+    filter: none;
+    transform: translateY(-1px);
+    border-color: #aebfd0;
+    box-shadow: 0 5px 12px rgba(16,43,70,.09);
+}
+.treasury .tr-btn.primary,
+.treasury .tr-btn-primary {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+}
+.treasury .tr-btn.primary:hover,
+.treasury .tr-btn-primary:hover { background: #1b4265; }
+.treasury .tr-btn.gold {
+    background: #fbf5e9;
+    color: #76591f;
+    border-color: #e8d8b5;
+}
+.treasury .tr-btn.danger {
+    background: #fff5f5;
+    color: #a52838;
+    border-color: #f0cbd0;
+}
+.treasury .tr-tabs {
+    position: sticky;
+    top: 8px;
+    display: flex;
+    gap: 5px;
+    padding: 7px;
+    margin-bottom: 22px;
+    border: 1px solid #e0e7ef;
+    border-radius: 13px;
+    background: rgba(239,243,248,.96);
+    box-shadow: 0 5px 18px rgba(16,43,70,.055);
+    backdrop-filter: blur(10px);
+}
+.treasury .tr-tab {
+    position: relative;
+    flex: 0 0 auto;
+    padding: 11px 15px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #5c6d80;
+    font-size: 12px;
+    font-weight: 750;
+    transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.treasury .tr-tab:hover { color: var(--navy); background: rgba(255,255,255,.7); }
+.treasury .tr-tab.active {
+    color: var(--navy);
+    background: #fff;
+    border-color: #e2e8f0;
+    box-shadow: 0 2px 7px rgba(16,43,70,.07);
+}
+.treasury .tr-panel.active { animation: trfade .2s ease both; }
+.treasury .tr-cards { gap: 16px; margin-bottom: 21px; }
+.treasury .tr-card,
+.treasury .tr-box {
+    border: 1px solid #e0e7ef;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(16,43,70,.045);
+}
+.treasury .tr-card {
+    min-width: 0;
+    padding: 20px 21px;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.treasury .tr-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 23px rgba(16,43,70,.085);
+}
+.treasury .tr-card:before {
+    width: 4px;
+    background: linear-gradient(180deg, #d8bd83, #b58c43);
+}
+.treasury .tr-label {
+    color: #65768a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .45px;
+    text-transform: uppercase;
+}
+.treasury .tr-value {
+    margin-top: 10px;
+    color: #142f4b;
+    font-size: clamp(22px, 2.5vw, 29px);
+    font-weight: 850;
+    letter-spacing: -.65px;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+.treasury .tr-note { margin-top: 8px; color: #8a98a9; font-size: 10px; line-height: 1.5; }
+.treasury .tr-box { margin-bottom: 21px; }
+.treasury .tr-box-head {
+    min-height: 58px;
+    padding: 16px 21px;
+    border-bottom: 1px solid #e8edf3;
+    background: #fbfcfe;
+}
+.treasury .tr-box-head h2 {
+    color: #173653;
+    font-size: 14px;
+    font-weight: 850;
+    letter-spacing: -.15px;
+}
+.treasury .tr-box-body { padding: 20px 21px; }
+.treasury .tr-muted { color: #8290a1; font-size: 11px; line-height: 1.5; }
+.treasury .tr-table-wrap { width: 100%; overflow-x: auto; }
+.treasury table.tr-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+}
+.treasury table.tr-table th {
+    padding: 13px 14px;
+    background: #f5f8fb;
+    color: #64758a;
+    border-bottom: 1px solid #dfe7ef;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .55px;
+}
+.treasury table.tr-table td {
+    padding: 13px 14px;
+    color: #34475c;
+    border-bottom: 1px solid #edf1f5;
+    line-height: 1.55;
+}
+.treasury table.tr-table tbody tr { transition: background .15s ease; }
+.treasury table.tr-table tbody tr:hover { background: #f8fafc; }
+.treasury table.tr-table tbody tr:last-child td { border-bottom: 0; }
+.treasury .tr-badge {
+    padding: 5px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 30px;
+    background: #f1f5f9;
+    color: #536579;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .15px;
+}
+.treasury .tr-badge.pending { background: #fff8e8; border-color: #f0dfb7; color: #8b681e; }
+.treasury .tr-badge.verified,
+.treasury .tr-badge.posted,
+.treasury .tr-badge.reconciled { background: #edf8f1; border-color: #cce9d7; color: #216b45; }
+.treasury .tr-badge.rejected,
+.treasury .tr-badge.void { background: #fff1f2; border-color: #f3d0d5; color: #a52d40; }
+.treasury .tr-field input,
+.treasury .tr-field select,
+.treasury .tr-field textarea,
+.treasury .tr-inline-form input,
+.treasury .tr-history-filters input,
+.treasury .tr-history-filters select {
+    min-height: 41px;
+    border: 1px solid #d9e2ec;
+    border-radius: 9px;
+    background: #fff;
+    color: #243b53;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+.treasury .tr-field input:focus,
+.treasury .tr-field select:focus,
+.treasury .tr-field textarea:focus,
+.treasury .tr-inline-form input:focus,
+.treasury .tr-history-filters input:focus,
+.treasury .tr-history-filters select:focus {
+    outline: none;
+    border-color: #6f91b1;
+    box-shadow: 0 0 0 3px rgba(49,91,131,.11);
+}
+.treasury .tr-empty { padding: 24px 18px; color: #8290a1; }
+.treasury .tr-history-filters { gap: 15px; }
+.treasury .tr-history-filters label { color: #5d6f83; font-size: 10px; letter-spacing: .55px; }
+.treasury .tr-history-filter-actions { padding-top: 8px; }
+.treasury .tr-actions-cell { gap: 7px; }
+.treasury .tr-inline-form input { min-height: 34px; }
+.treasury a { text-underline-offset: 3px; }
+.treasury button:focus-visible,
+.treasury a:focus-visible {
+    outline: 3px solid rgba(49,91,131,.28);
+    outline-offset: 2px;
+}
+@media (max-width: 760px) {
+    .treasury { padding-top: 9px; }
+    .treasury .tr-head { align-items: flex-start; padding: 18px; }
+    .treasury .tr-head .tr-actions { width: 100%; }
+    .treasury .tr-head .tr-actions .tr-btn { flex: 1 1 auto; }
+    .treasury .tr-tabs { position: static; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; }
+    .treasury .tr-tab { white-space: nowrap; }
+    .treasury .tr-box-head { padding: 14px 16px; }
+    .treasury .tr-box-body { padding: 16px; }
+    .treasury .tr-card { padding: 17px; }
+    .treasury .tr-history-filters { grid-template-columns: 1fr; }
+    .treasury .tr-history-filter-actions { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .treasury *, .treasury *:before, .treasury *:after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+</style>
+
+<div class="treasury">
+
+    <!-- HEADER -->
+    <header class="tr-head">
+        <div>
+            <h1>🏛 Treasury Management</h1>
+            <div class="tr-sub">
+                Barangay financial operations · collections, cash control, verification and audit history
+            </div>
+        </div>
+
+        <div class="tr-actions">
+            {% if can_enter and not active_fiscal_year_closed %}
+                <a href="{% url 'treasury_transaction_create' %}" class="tr-btn tr-btn-primary">
+                    <i class="fas fa-plus"></i>
+                    New Treasury Entry
+                </a>
+            {% endif %}
+
+        <button class="tr-btn" type="button" onclick="printTreasuryOverview()">
+            🖨 Print Overview
+        </button>
+        </div>
+    </header>
+
+    {% if active_fiscal_year_closed %}
+        <div class="tr-lock-notice" role="status">
+            <strong>FY {{ active_fiscal_year }} is closed.</strong>
+            Treasury entries and status changes for this year are locked.
+        </div>
+    {% endif %}
+
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tr-tabs" role="tablist" aria-label="Treasury sections">
+
+        <button class="tr-tab active"
+                type="button"
+                data-tab="overview"
+                role="tab">
+            Overview
+        </button>
+
+        <button class="tr-tab"
+                type="button"
+                data-tab="approval"
+                role="tab">
+            ⏳ Pending Approval
+            {% if pending_financial_items %}
+                · {{ pending_financial_items|length }}
+            {% endif %}
+        </button>
+        <button class="tr-tab"
+                type="button"
+                data-tab="cash"
+                role="tab">
+            🔍 Pending Verification
+            {% if pending_cash_items %}
+                · {{ pending_cash_items|length }}
+            {% endif %}
+        </button>
+        <button class="tr-tab"
+                type="button"
+                data-tab="transactions"
+                role="tab">
+            Transactions
+        </button>
+
+
+
+        <button class="tr-tab"
+                type="button"
+                data-tab="history"
+                role="tab">
+            History
+        </button>
+        <button class="tr-tab"
+                type="button"
+                data-tab="closing"
+                role="tab">
+            📅 Year-End Closing
+        </button>
+    </nav>
+
+
+    <!-- ===================================================== -->
+    <!-- OVERVIEW -->
+    <!-- ===================================================== -->
+
+    <section class="tr-panel active"
+             id="panel-overview"
+             role="tabpanel">
+
+            <!-- OFFICIAL HEADER: PRINT OVERVIEW ONLY -->
+            <div class="tr-overview-print-header">
+                {% if barangay_settings and barangay_settings.barangay_seal %}
+                    <img src="{{ barangay_settings.barangay_seal.url }}"
+                        alt="Official Barangay Seal"
+                        class="tr-overview-print-seal">
+                {% endif %}
+
+                <div class="tr-overview-print-details">
+                    <p>REPUBLIC OF THE PHILIPPINES</p>
+                    <p>{{ barangay_settings.region|default:" " }}</p>
+                    <p>{{ barangay_settings.province|default:" " }}</p>
+                    <p>{{ barangay_settings.municipality|default:" " }}</p>
+
+                    <h2>{{ barangay_settings.barangay_name|default:"BARANGAY" }}</h2>
+
+                    <p class="tr-overview-print-office">
+                        OFFICE OF THE BARANGAY TREASURER
+                    </p>
+
+                    {% if barangay_settings.office_address %}
+                        <p>{{ barangay_settings.office_address }}</p>
+                    {% endif %}
+
+                    {% if barangay_settings.contact_number %}
+                        <p>Contact: {{ barangay_settings.contact_number }}</p>
+                    {% endif %}
+
+                    {% if barangay_settings.official_email %}
+                        <p>Email: {{ barangay_settings.official_email }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="tr-overview-print-title">
+                    <h1>TREASURY MANAGEMENT</h1>
+                    <h2>FINANCIAL SUMMARY</h2>
+                    <p>As of {% now "F d, Y" %}</p>
+                </div>
+            </div>
+
+        <div class="tr-cards">
+
+            <div class="tr-card">
+                <div class="tr-label">💰 Cash on Hand</div>
+                <div class="tr-value">
+                    ₱{{ cash_on_hand|floatformat:2 }}
+                </div>
+                <div class="tr-note">
+                    Collections less disbursements, deposits and deductions
+                </div>
+            </div>
+
+            <div class="tr-card">
+                <div class="tr-label">📥 Total Collections</div>
+                <div class="tr-value">
+                    ₱{{ collection_total|floatformat:2 }}
+                </div>
+                <div class="tr-note">
+                    Posted / reconciled collections including paid certificate fees
+                </div>
+            </div>
+
+            <div class="tr-card">
+                <div class="tr-label">🏦 Verified Bank Deposits</div>
+                <div class="tr-value">
+                    ₱{{ verified_deposits|floatformat:2 }}
+                </div>
+                <div class="tr-note">
+                    Cash Management · verified
+                </div>
+            </div>
+
+            <div class="tr-card">
+                <div class="tr-label">📤 Verified Cash Deductions</div>
+                <div class="tr-value">
+                    ₱{{ verified_deductions|floatformat:2 }}
+                </div>
+                <div class="tr-note">
+                    Cash Management · verified
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- FINANCIAL SUMMARY -->
+        <div class="tr-box">
+
+            <div class="tr-box-head">
+                <h2>Financial Summary by Transaction Type</h2>
+                <span class="tr-muted">
+                    Posted and reconciled records
+                </span>
+            </div>
+
+            <div class="tr-box-body">
+                <div class="tr-table-wrap">
+
+                    <table class="tr-table">
+                        <thead>
+                            <tr>
+                                <th>Transaction Type</th>
+                                <th>Total Amount</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for total in totals %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ total.kind }}</strong>
+                                    </td>
+                                    <td>
+                                        ₱{{ total.total|floatformat:2 }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="2" class="tr-empty">
+                                        No posted or reconciled transactions yet.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- QUICK ACTIONS -->
+        <div class="tr-box">
+
+            <div class="tr-box-head">
+                <h2>Quick Actions</h2>
+            </div>
+
+            <div class="tr-box-body tr-actions">
+
+                <button class="tr-btn primary"
+                        type="button"
+                        data-open-tab="transactions">
+                    View transaction register →
+                </button>
+
+                <button class="tr-btn gold"
+                        type="button"
+                        data-open-tab="cash">
+                    Review pending cash entries →
+                </button>
+
+                <button class="tr-btn"
+                        type="button"
+                        data-open-tab="history">
+                    Search cash history →
+                </button>
+
+            </div>
+        </div>
+
+    </section>
+
+
+
+<!-- ===================================================== -->
+<!-- PENDING FINANCIAL APPROVAL -->
+<!-- ===================================================== -->
+
+<section class="tr-panel"
+         id="panel-approval"
+         role="tabpanel">
+
+    <div class="tr-box">
+
+        <div class="tr-box-head">
+            <h2>⏳ Pending Financial Approval</h2>
+
+            <span class="tr-badge pending">
+                {{ pending_financial_items|length }} awaiting approval
+            </span>
+        </div>
+
+        <div class="tr-table-wrap">
+
+            <table class="tr-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Transaction Type</th>
+                        <th>Description</th>
+                        <th>Reference</th>
+                        <th>Amount</th>
+                        <th>Prepared By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for x in pending_financial_items %}
+
+                    <tr>
+                        <td>{{ x.transaction_date|date:"M d, Y" }}</td>
+
+                        <td>
+                            <strong>{{ x.get_kind_display }}</strong>
+                        </td>
+
+                        <td>{{ x.description|default:"—" }}</td>
+
+                        <td>{{ x.reference_number|default:"—" }}</td>
+
+                        <td>
+                            <strong>₱{{ x.amount|floatformat:2 }}</strong>
+                        </td>
+
+                        <td>{{ x.entered_by|default:"—" }}</td>
+
+                        <td>
+                            {% if active_fiscal_year_closed %}
+                                <span class="tr-muted">FY closed — locked</span>
+                            {% elif can_approve and x.entered_by_id != request.user.id %}
+
+                            <form method="post"
+                                  action="{% url 'transaction_transition' x.pk 'post' %}"
+                                  onsubmit="return confirmPostTransaction(this);">
+
+                                {% csrf_token %}
+
+                                <button class="tr-btn primary" type="submit">
+                                    ✓ Approve & Post
+                                </button>
+
+                            </form>
+
+                            {% elif can_approve %}
+
+                            <span class="tr-muted">
+                                Cannot approve own transaction
+                            </span>
+
+                            {% else %}
+
+                            <span class="tr-muted">
+                                Awaiting Kapitan's approval
+                            </span>
+
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="tr-empty">
+                            No financial transactions are awaiting approval.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+    <!-- ===================================================== -->
+    <!-- TRANSACTIONS -->
+    <!-- ===================================================== -->
+
+    <section class="tr-panel"
+             id="panel-transactions"
+             role="tabpanel">
+
+        <div class="tr-box">
+
+            <div class="tr-box-head">
+                <h2>📒 Treasury Transaction Register</h2>
+                <span class="tr-muted">
+                    Latest {{ items|length }} record(s) · max 300
+                </span>
+            </div>
+
+            <div class="tr-table-wrap">
+
+                <table class="tr-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Source / Type</th>
+                            <th>Description</th>
+                            <th>Reference</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Entered by</th>
+                            <th>Approved by</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                {% for x in items %}
+
+                    <tr>
+
+                        <td>
+                            {{ x.register_date|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+                            <strong>{{ x.register_type }}</strong>
+                            <br>
+                            <span class="tr-muted">
+                                {{ x.register_source }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ x.register_description|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ x.register_reference|default:"—" }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ₱{{ x.register_amount|floatformat:2 }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span class="tr-badge {{ x.register_status|lower }}">
+                                {{ x.register_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ x.register_entered_by|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ x.register_approved_by|default:"—" }}
+                        </td>
+
+                        <td>
+
+                {% if active_fiscal_year_closed %}
+                    <span class="tr-muted">FY closed — locked</span>
+                {% elif x.register_source == "FINANCIAL" %}
+
+                    <div class="tr-actions-cell">
+
+                        <!-- POST TRANSACTION -->
+                        {% if can_approve and x.status == "DRAFT" %}
+
+                            <form method="post"
+                                  action="{% url 'transaction_transition' x.pk 'post' %}"
+                                  onsubmit="return confirmPostTransaction(this);">
+
+                                {% csrf_token %}
+
+                                <button class="tr-btn primary"
+                                        type="submit">
+                                    Post
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+
+                        <!-- VOID TRANSACTION -->
+                        {% if can_approve and x.status == "DRAFT" or can_approve and x.status == "POSTED" %}
+
+                            <form method="post"
+                                  action="{% url 'transaction_transition' x.pk 'void' %}"
+                                  class="tr-inline-form"
+                                  onsubmit="return confirmVoidTransaction(this);">
+
+                                {% csrf_token %}
+
+                                <input type="text"
+                                       name="void_reason"
+                                       required
+                                       minlength="5"
+                                       maxlength="500"
+                                       placeholder="Reason for voiding"
+                                       aria-label="Required reason for voiding this transaction">
+
+                                <button class="tr-btn danger"
+                                        type="submit">
+                                    Void
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+
+                        <!-- RECONCILE TRANSACTION -->
+                        {% if can_enter and x.status == "POSTED" %}
+
+                            <form method="post"
+                                  action="{% url 'transaction_transition' x.pk 'reconcile' %}"
+                                  onsubmit="return confirmReconcileTransaction();">
+
+                                {% csrf_token %}
+
+                                <button class="tr-btn gold"
+                                        type="submit">
+                                    Reconcile
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                {% else %}
+
+                    <span class="tr-muted">
+                        Cash record
+                    </span>
+
+                {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="9" class="tr-empty">
+                            No treasury transactions recorded yet.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+    </section>
+
+
+
+    <!-- ===================================================== -->
+    <!-- CASH MANAGEMENT -->
+    <!-- ===================================================== -->
+
+    <section class="tr-panel"
+             id="panel-cash"
+             role="tabpanel">
+
+        <div class="tr-cards">
+
+            <div class="tr-card">
+                <div class="tr-label">Collections</div>
+                <div class="tr-value">
+                    ₱{{ total_collections|default:collection_total|floatformat:2 }}
+                </div>
+                <div class="tr-note">
+                    Recorded collections including paid certificate fees
+                </div>
+            </div>
+
+            <div class="tr-card">
+                <div class="tr-label">Verified Deposits</div>
+                <div class="tr-value">
+                    ₱{{ verified_deposits|floatformat:2 }}
+                </div>
+            </div>
+
+            <div class="tr-card">
+                <div class="tr-label">Verified Deductions</div>
+                <div class="tr-value">
+                    ₱{{ verified_deductions|floatformat:2 }}
+                </div>
+            </div>
+
+            <div class="tr-card">
+                <div class="tr-label">Cash on Hand</div>
+                <div class="tr-value">
+                    ₱{{ cash_on_hand|floatformat:2 }}
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- PENDING VERIFICATION -->
+        <div class="tr-box">
+
+            <div class="tr-box-head">
+                <h2>⏳ Pending Verification</h2>
+
+                <span class="tr-badge pending">
+                    {{ pending_cash_items|length }} pending
+                </span>
+            </div>
+
+            <div class="tr-table-wrap">
+
+                <table class="tr-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Reference</th>
+                            <th>Amount</th>
+                            <th>Entered by</th>
+                            <th>Verification</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                {% for item in pending_cash_items %}
+
+                    <tr>
+
+                        <td>
+                            {{ item.transaction_date|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+                            {{ item.get_transaction_type_display }}
+                        </td>
+
+                        <td>
+                            {{ item.description }}
+                        </td>
+
+                        <td>
+                            {{ item.reference_number|default:"—" }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ₱{{ item.amount|floatformat:2 }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ item.entered_by }}
+                        </td>
+
+                        <td>
+
+                {% if active_fiscal_year_closed %}
+                    <span class="tr-muted">FY closed — locked</span>
+                {% elif can_approve and item.entered_by_id != request.user.id %}
+
+                    <!-- VERIFY -->
+                    <form method="post"
+                          action="{% url 'cash_management_transition' item.pk 'verify' %}"
+                          class="tr-field"
+                          onsubmit="return confirmVerifyCashEntry();">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="remarks"
+                               value="">
+
+                        <button class="tr-btn primary"
+                                type="submit">
+                            ✓ Verify
+                        </button>
+
+                    </form>
+
+
+                    <!-- REJECT -->
+                    <form method="post"
+                          action="{% url 'cash_management_transition' item.pk 'reject' %}"
+                          class="tr-field"
+                          style="margin-top:6px"
+                          onsubmit="return confirmRejectCashEntry(this);">
+
+                        {% csrf_token %}
+
+                        <input name="remarks"
+                               required
+                               minlength="5"
+                               maxlength="500"
+                               placeholder="Reason for rejection"
+                               aria-label="Required reason for rejection">
+
+                        <button class="tr-btn danger"
+                                type="submit"
+                                style="margin-top:5px">
+                            Reject
+                        </button>
+
+                    </form>
+
+                {% elif can_approve %}
+
+                    <span class="tr-muted">
+                        Cannot verify own entry
+                    </span>
+
+                {% else %}
+
+                    <span class="tr-muted">
+                        Awaiting authorized verifier
+                    </span>
+
+                {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="tr-empty">
+                            No entries awaiting verification.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+
+        <!-- CASH CONTROL RULE -->
+        <div class="tr-box">
+
+            <div class="tr-box-head">
+                <h2>Cash Control Rule</h2>
+            </div>
+
+            <div class="tr-box-body tr-muted">
+                Cash on Hand = Posted / reconciled collections −
+                financial disbursements − verified bank deposits −
+                verified cash deductions.
+
+                Pending and rejected entries do not affect the official balance.
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ===================================================== -->
+    <!-- CASH MANAGEMENT HISTORY -->
+    <!-- ===================================================== -->
+
+
+<section class="tr-panel" id="panel-history" role="tabpanel">
+
+    <!-- HISTORY HEADER -->
+    <div class="tr-box">
+        <div class="tr-box-head">
+            <div>
+                <h2>📚 Treasury History</h2>
+                <span class="tr-muted">
+                    Complete financial records, collections, disbursements,
+                    bank deposits, and cash deductions
+                </span>
+            </div>
+
+        <button class="tr-btn" type="button" onclick="printTreasuryOverview()">
+            🖨 Print History
+        </button>
+        </div>
+
+        <!-- HISTORY SUMMARY -->
+        <div class="tr-cards">
+            <div class="tr-card">
+                <div class="tr-label">💰 Total Collections</div>
+                <div class="tr-value">
+                    ₱{{ history_collections_total|floatformat:2 }}
+                </div>
+                <div class="tr-note">Posted and reconciled collections</div>
+            </div>
+
+            <div class="tr-card">
+                <div class="tr-label">📤 Disbursements</div>
+                <div class="tr-value">
+                    ₱{{ history_disbursements_total|floatformat:2 }}
+                </div>
+                <div class="tr-note">Posted and reconciled expenses</div>
+            </div>
+
+            <div class="tr-card">
+                <div class="tr-label">🏦 Bank Deposits</div>
+                <div class="tr-value">
+                    ₱{{ history_deposits_total|floatformat:2 }}
+                </div>
+                <div class="tr-note">Verified deposits</div>
+            </div>
+
+            <div class="tr-card">
+                <div class="tr-label">📉 Cash Deductions</div>
+                <div class="tr-value">
+            ₱{{ history_deductions_total|floatformat:2 }}
+                </div>
+                <div class="tr-note">Verified cash deductions</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORY FILTERS -->
+    <div class="tr-box">
+        <div class="tr-box-head">
+            <h2>🔎 Search & Filter Records</h2>
+            <span class="tr-muted">
+                {{ history_total_records }} matching record(s)
+            </span>
+        </div>
+
+        <div class="tr-box-body">
+            <form method="get" class="tr-history-filters">
+                <div class="tr-field">
+                    <label for="history_year">Year</label>
+
+                    <select id="history_year" name="history_year">
+                        <option value="">All Years</option>
+
+                        {% for year in history_years %}
+                            <option
+                                value="{{ year }}"
+                                {% if history_year == year|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="tr-field">
+                    <label for="history_search">Search records</label>
+                    <input
+                        type="text"
+                        id="history_search"
+                        name="history_search"
+                        value="{{ history_search }}"
+                        placeholder="Description, resident, reference..."
+                    >
+                </div>
+
+                <div class="tr-field">
+                    <label for="date_from">Date from</label>
+                    <input
+                        type="date"
+                        id="date_from"
+                        name="date_from"
+                        value="{{ date_from }}"
+                    >
+                </div>
+
+                <div class="tr-field">
+                    <label for="date_to">Date to</label>
+                    <input
+                        type="date"
+                        id="date_to"
+                        name="date_to"
+                        value="{{ date_to }}"
+                    >
+                </div>
+
+                <div class="tr-field">
+                    <label for="history_view">Transaction category</label>
+                    <select id="history_view" name="history_view">
+                        <option value="ALL"
+                            {% if history_view == "ALL" %}selected{% endif %}>
+                            All Transactions
+                        </option>
+
+                        <option value="COLLECTION"
+                            {% if history_view == "COLLECTION" %}selected{% endif %}>
+                            Collections
+                        </option>
+
+                        <option value="DISBURSEMENT"
+                            {% if history_view == "DISBURSEMENT" %}selected{% endif %}>
+                            Disbursements
+                        </option>
+
+                        <option value="BANK_DEPOSIT"
+                            {% if history_view == "BANK_DEPOSIT" %}selected{% endif %}>
+                            Bank Deposits
+                        </option>
+
+                        <option value="CASH_DEDUCTION"
+                            {% if history_view == "CASH_DEDUCTION" %}selected{% endif %}>
+                            Cash Deductions
+                        </option>
+
+                        <option value="ADJUSTMENT"
+                            {% if history_view == "ADJUSTMENT" %}selected{% endif %}>
+                            Adjustments
+                        </option>
+                    </select>
+                </div>
+
+                <div class="tr-field">
+                    <label for="history_status">Transaction status</label>
+                    <select id="history_status" name="history_status">
+                        <option value="">All Statuses</option>
+
+                        <option value="DRAFT"
+                            {% if history_status == "DRAFT" %}selected{% endif %}>
+                            Draft
+                        </option>
+
+                        <option value="POSTED"
+                            {% if history_status == "POSTED" %}selected{% endif %}>
+                            Posted
+                        </option>
+
+                        <option value="RECONCILED"
+                            {% if history_status == "RECONCILED" %}selected{% endif %}>
+                            Reconciled
+                        </option>
+
+                        <option value="VOID"
+                            {% if history_status == "VOID" %}selected{% endif %}>
+                            Void
+                        </option>
+
+                        <option value="PENDING"
+                            {% if history_status == "PENDING" %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="VERIFIED"
+                            {% if history_status == "VERIFIED" %}selected{% endif %}>
+                            Verified
+                        </option>
+
+                        <option value="REJECTED"
+                            {% if history_status == "REJECTED" %}selected{% endif %}>
+                            Rejected
+                        </option>
+
+                        <option value="CANCELLED"
+                            {% if history_status == "CANCELLED" %}selected{% endif %}>
+                            Cancelled
+                        </option>
+
+                        <option value="APPROVED"
+                            {% if history_status == "APPROVED" %}selected{% endif %}>
+                            Approved
+                        </option>
+
+                        <option value="ISSUED"
+                            {% if history_status == "ISSUED" %}selected{% endif %}>
+                            Issued
+                        </option>
+                    </select>
+                </div>
+
+                <div class="tr-history-filter-actions">
+                    <button class="tr-btn primary" type="submit">
+                        🔍 Apply Filters
+                    </button>
+
+                    <a class="tr-btn" href="{% url 'finance' %}">
+                        ↺ Reset
+                    </a>
+        </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TREASURY HISTORY REGISTER -->
+    <div class="tr-box" id="treasuryHistoryPrint">
+
+        <div class="tr-box-head">
+            <div>
+                <h2>📖 Treasury Transaction History Register</h2>
+                <span class="tr-muted">
+                    Official financial transaction records
+                </span>
+            </div>
+
+            <span class="tr-muted">
+                {{ history_total_records }} record(s)
+            </span>
+        </div>
+
+        <div class="tr-table-wrap">
+            <table class="tr-table tr-history-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description / Resident</th>
+                        <th>Reference</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Entered By</th>
+                        <th>Verified / Approved By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for x in history_items %}
+                    <tr>
+                        <td>
+                            {{ x.register_date|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+                            <strong>{{ x.register_type }}</strong>
+                            <br>
+                            <span class="tr-muted">
+                                {{ x.register_source }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ x.register_description|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ x.register_reference|default:"—" }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ₱{{ x.register_amount|floatformat:2 }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span class="tr-badge {{ x.register_status|lower }}">
+                                {{ x.register_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ x.register_entered_by|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ x.register_approved_by|default:"—" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="tr-empty">
+                            No Treasury records match your search criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+        <!-- ===================================================== -->
+        <!-- YEAR-END CLOSING -->
+        <!-- ===================================================== -->
+
+<section class="tr-panel"
+         id="panel-closing"
+         role="tabpanel">
+
+    <div class="tr-box">
+
+        <div class="tr-box-head">
+            <div>
+                <h2>📅 Treasury Year-End Closing</h2>
+                <span class="tr-muted">
+                    Annual cash reconciliation and financial closing records
+                </span>
+            </div>
+        </div>
+
+        <div class="tr-box-body">
+
+            <!-- SUMMARY CARDS -->
+            <div class="tr-cards">
+
+                <div class="tr-card">
+                    <div class="tr-label">Fiscal Year</div>
+                    <div class="tr-value">
+                        {{ active_fiscal_year }}
+                    </div>
+                </div>
+
+                <div class="tr-card">
+                    <div class="tr-label">Current Cash on Hand</div>
+                    <div class="tr-value">
+                        ₱{{ cash_on_hand|floatformat:2 }}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- YEAR-END CLOSING RECORDS -->
+            <div class="tr-box">
+
+                <div class="tr-box-head">
+                    <h2>Year-End Closing Records</h2>
+                </div>
+
+                <div class="tr-box-body">
+
+                    <p class="tr-muted">
+                        Review annual physical Cash on Hand reconciliation
+                        records, including opening balance, calculated ending
+                        balance, preparation details, approval details, and
+                        closing status.
+                    </p>
+
+                    <div class="tr-box" style="margin:18px 0;">
+                        <div class="tr-box-head">
+                            <h3>Year-End Readiness</h3>
+                        </div>
+                        <div class="tr-box-body">
+                            <ul style="list-style:none; padding:0; margin:0; display:grid; gap:12px;">
+                                {% for check in year_end_readiness %}
+                                    <li style="display:flex; align-items:flex-start; gap:10px;">
+                                        {% if check.ready %}
+                                            <span class="tr-badge verified">Ready</span>
+                                        {% else %}
+                                            <span class="tr-badge pending">Action needed</span>
+                                        {% endif %}
+                                        <span>
+                                            <strong>{{ check.label }}</strong><br>
+                                            <span class="tr-muted">{{ check.detail }}</span>
+                                        </span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- PREPARE BUTTON -->
+                    {% if can_enter and can_prepare_year_end %}
+                    <div style="display:flex; justify-content:flex-end; margin:15px 0;">
+
+                        <a href="{% url 'treasury_year_end_closing_create' %}"
+                           class="tr-btn primary">
+
+                            <i class="fas fa-plus"></i>
+                            Prepare Year-End Closing
+
+                        </a>
+
+                    </div>
+                    {% elif can_enter %}
+                        <p class="tr-muted" style="text-align:right;">
+                            Resolve the action items above before preparing the closing.
+                        </p>
+                    {% endif %}
+
+                    {% if year_end_closings %}
+
+                    <div class="tr-table-wrap">
+
+                        <table class="tr-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Fiscal Year</th>
+                                    <th>Beginning Cash</th>
+                                    <th>Ending Cash</th>
+                                    <th>Status</th>
+                                    <th>Prepared By</th>
+                                    <th>Approved By</th>
+                                    <th>Approval Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for closing in year_end_closings %}
+
+                                <tr>
+
+                                    <!-- FISCAL YEAR -->
+                                    <td>
+                                        <strong>
+                                            {{ closing.fiscal_year }}
+                                        </strong>
+                                    </td>
+
+                                    <!-- BEGINNING CASH -->
+                                    <td>
+                                        ₱{{ closing.beginning_cash_on_hand|floatformat:2 }}
+                                    </td>
+
+                                    <!-- ENDING CASH -->
+                                    <td>
+                                        <strong>
+                                            ₱{{ closing.ending_cash_on_hand|floatformat:2 }}
+                                        </strong>
+                                    </td>
+
+                                    <!-- STATUS -->
+                                    <td>
+                                        {% if closing.status == "APPROVED" %}
+
+                                            <span class="tr-badge verified">
+                                                Approved
+                                            </span>
+
+                                        {% elif closing.was_reopened %}
+
+                                            <span class="tr-badge pending">
+                                                Reopened
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="tr-badge pending">
+                                                Draft
+                                            </span>
+
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- PREPARED BY -->
+                                    <td>
+                                        {{ closing.prepared_by|default:"—" }}
+                                    </td>
+
+                                    <!-- APPROVED BY -->
+                                    <td>
+                                        {{ closing.approved_by|default:"—" }}
+                                    </td>
+
+                                    <!-- APPROVAL DATE -->
+                                    <td>
+                                        {% if closing.approved_at %}
+
+                                            {{ closing.approved_at|date:"M d, Y h:i A" }}
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- APPROVAL ACTION -->
+                                    <td>
+
+                                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+
+                                            <!-- PRINT ACTION -->
+                                            <a href="{% url 'treasury_year_end_closing_print' closing.pk %}"
+                                            class="tr-btn tr-btn-secondary">
+
+                                                <i class="fas fa-print"></i>
+                                                Print
+
+                                            </a>
+
+                                            {% if closing.status == "DRAFT" and can_enter and closing.can_refresh %}
+                                                <form method="POST"
+                                                    action="{% url 'treasury_year_end_closing_refresh' closing.pk %}"
+                                                    onsubmit="return confirm('Refresh this draft with the latest reconciled totals?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="tr-btn tr-btn-secondary">
+                                                        Refresh Draft
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+
+                                            {% if closing.status == "APPROVED" and can_enter %}
+                                                {% if closing.can_request_reopen %}
+                                                    <form method="POST"
+                                                        action="{% url 'treasury_year_end_closing_reopen_request' closing.pk %}"
+                                                        style="display:grid; gap:6px; min-width:220px;">
+                                                        {% csrf_token %}
+                                                        <label class="tr-muted" for="reopen-reason-{{ closing.pk }}">
+                                                            Request controlled reopening
+                                                        </label>
+                                                        <textarea id="reopen-reason-{{ closing.pk }}"
+                                                            name="reason"
+                                                            rows="2"
+                                                            minlength="10"
+                                                            maxlength="1000"
+                                                            required
+                                                            placeholder="Explain why this approved closing needs revision."></textarea>
+                                                        <button type="submit" class="tr-btn tr-btn-secondary">
+                                                            Request Reopen
+                                                        </button>
+                                                    </form>
+                                                {% elif closing.has_pending_reopen_request %}
+                                                    <span class="tr-muted">Reopen request awaiting review</span>
+                                                {% elif closing.reopen_blocker %}
+                                                    <span class="tr-muted" title="{{ closing.reopen_blocker }}">
+                                                        Later-year records prevent reopening
+                                                    </span>
+                                                {% endif %}
+                                            {% endif %}
+
+                                            <!-- APPROVAL ACTION -->
+                                            {% if closing.status == "DRAFT" and closing.can_refresh and can_approve and closing.prepared_by_id != request.user.id %}
+
+                                                <form method="POST"
+                                                    action="{% url 'treasury_year_end_closing_approve' closing.pk %}"
+                                                    onsubmit="return confirm('Are you sure you want to approve this Year-End Closing? This will finalize the annual Cash on Hand record.');">
+
+                                                    {% csrf_token %}
+
+                                                    <button type="submit"
+                                                            class="tr-btn tr-btn-primary">
+
+                                                        <i class="fas fa-check-circle"></i>
+                                                        Approve
+
+                                                    </button>
+
+                                                </form>
+
+                                            {% elif closing.status == "DRAFT" and closing.prepared_by_id == request.user.id %}
+
+                                                <span class="tr-muted">
+                                                    Awaiting independent approval
+                                                </span>
+
+                                            {% elif closing.status == "DRAFT" %}
+
+                                                <span class="tr-muted">
+                                                    {% if closing.was_reopened %}
+                                                        Reopened; resolve readiness items and refresh after year-end
+                                                    {% else %}
+                                                        Resolve readiness items before approval
+                                                    {% endif %}
+                                                </span>
+
+                                            {% elif closing.status == "APPROVED" %}
+
+                                                <span class="tr-muted">
+                                                    Finalized
+                                                </span>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </td>
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    {% else %}
+
+                        <div class="tr-empty">
+
+                            <strong>
+                                No Year-End Closing records yet.
+                            </strong>
+
+                            <p>
+                                Prepared and approved annual treasury
+                                closings will appear here.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if year_end_reopen_requests %}
+                        <div class="tr-box" style="margin-top:20px;">
+                            <div class="tr-box-head">
+                                <h2>Closing Revision History and Reopen Requests</h2>
+                            </div>
+                            <div class="tr-table-wrap">
+                                <table class="tr-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Fiscal Year / Revision</th>
+                                            <th>Requested By</th>
+                                            <th>Reason</th>
+                                            <th>Status / Decision</th>
+                                            <th>Review</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for reopen_request in year_end_reopen_requests %}
+                                            <tr>
+                                                <td>
+                                                    FY{{ reopen_request.closing.fiscal_year }} · #{{ reopen_request.revision_number }}
+                                                    <br><span class="tr-muted">{{ reopen_request.created_at|date:"M d, Y h:i A" }}</span>
+                                                </td>
+                                                <td>{{ reopen_request.requested_by|default:"Former account" }}</td>
+                                                <td>{{ reopen_request.reason }}</td>
+                                                <td>
+                                                    {% if reopen_request.status == "PENDING" %}
+                                                        <span class="tr-badge pending">Pending review</span>
+                                                    {% elif reopen_request.status == "APPROVED" %}
+                                                        <span class="tr-badge verified">Approved</span>
+                                                        {% if reopen_request.approved_snapshot %}
+                                                            <details style="margin-top:6px;">
+                                                                <summary>Prior approved totals</summary>
+                                                                <div class="tr-muted">
+                                                                    Beginning: ₱{{ reopen_request.approved_snapshot.beginning_cash_on_hand }}<br>
+                                                                    Ending: ₱{{ reopen_request.approved_snapshot.ending_cash_on_hand }}<br>
+                                                                    Approved by {{ reopen_request.approved_snapshot.approved_by|default:"Unknown account" }}<br>
+                                                                    Approved at: {{ reopen_request.approved_snapshot.approved_at }}
+                                                                </div>
+                                                            </details>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <span class="tr-badge">Rejected</span>
+                                                    {% endif %}
+                                                    {% if reopen_request.decision_notes %}
+                                                        <br><span class="tr-muted">{{ reopen_request.decision_notes }}</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if reopen_request.status == "PENDING" and can_approve %}
+                                                        {% if reopen_request.requested_by_id == request.user.id %}
+                                                            <span class="tr-muted">Another officer must review</span>
+                                                        {% else %}
+                                                            <form method="post" action="{% url 'treasury_year_end_reopen_decision' reopen_request.pk 'approve' %}" style="display:grid; gap:6px;">
+                                                                {% csrf_token %}
+                                                                <input name="decision_notes" maxlength="500" placeholder="Optional review note">
+                                                                <button type="submit" class="tr-btn tr-btn-primary">Approve Reopen</button>
+                                                            </form>
+                                                            <form method="post" action="{% url 'treasury_year_end_reopen_decision' reopen_request.pk 'reject' %}" style="display:grid; gap:6px; margin-top:6px;">
+                                                                {% csrf_token %}
+                                                                <input name="decision_notes" required minlength="5" maxlength="500" placeholder="Reason for rejection">
+                                                                <button type="submit" class="tr-btn danger">Reject Request</button>
+                                                            </form>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        {{ reopen_request.reviewed_by|default:"Awaiting independent review" }}
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</div>
+
+
+
+<!-- ========================================================= -->
+<!-- JAVASCRIPT -->
+<!-- ========================================================= -->
+
+<script>
+function printTreasuryOverview() {
+    document.body.classList.add("print-treasury-overview");
+    window.print();
+}
+
+window.addEventListener("afterprint", function () {
+    document.body.classList.remove("print-treasury-overview");
+});
+function printTreasuryHistory() {
+    window.print();
+}
+
+(function () {
+
+    const tabs = [...document.querySelectorAll(".tr-tab")];
+    const panels = [...document.querySelectorAll(".tr-panel")];
+
+    /* ---------------------------------------------------------
+       TAB ACTIVATION
+    --------------------------------------------------------- */
+
+    function activate(name, updateHash = true) {
+
+        tabs.forEach(tab => {
+
+            const isActive = tab.dataset.tab === name;
+
+            tab.classList.toggle("active", isActive);
+
+            tab.setAttribute(
+                "aria-selected",
+                isActive ? "true" : "false"
+            );
+
+            tab.setAttribute(
+                "tabindex",
+                isActive ? "0" : "-1"
+            );
+
+        });
+
+        panels.forEach(panel => {
+
+            panel.classList.toggle(
+                "active",
+                panel.id === "panel-" + name
+            );
+
+        });
+
+        if (updateHash) {
+
+            const url = new URL(window.location.href);
+
+            url.hash = name;
+
+            history.replaceState(null, "", url);
+
+        }
+    }
+
+
+    /* ---------------------------------------------------------
+       TAB BUTTONS
+    --------------------------------------------------------- */
+
+    tabs.forEach(tab => {
+
+        tab.addEventListener("click", function () {
+
+            activate(tab.dataset.tab);
+
+        });
+
+    });
+
+
+    /* ---------------------------------------------------------
+       QUICK ACTION BUTTONS
+    --------------------------------------------------------- */
+
+    document.querySelectorAll("[data-open-tab]").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            activate(button.dataset.openTab);
+
+        });
+
+    });
+
+
+    /* ---------------------------------------------------------
+       LOAD TAB FROM URL HASH
+    --------------------------------------------------------- */
+
+    const hash = window.location.hash.replace("#", "");
+
+    if ([
+        "overview",
+        "approval",
+        "transactions",
+        "cash",
+        "history",
+        "closing"
+    ].includes(hash)) {
+        activate(hash, false);
+    }
+
+
+    /* ---------------------------------------------------------
+       POST TRANSACTION CONFIRMATION
+    --------------------------------------------------------- */
+
+    window.confirmPostTransaction = function (form) {
+
+        return confirm(
+            "Are you sure you want to POST this transaction?\n\n" +
+            "This action will officially record it in Treasury."
+        );
+
+    };
+
+
+    /* ---------------------------------------------------------
+       VOID TRANSACTION CONFIRMATION
+       REQUIRES A REASON
+    --------------------------------------------------------- */
+
+    window.confirmVoidTransaction = function (form) {
+
+        const reasonInput = form.querySelector(
+            '[name="void_reason"]'
+        );
+
+        const reason = reasonInput.value.trim();
+
+        if (reason.length < 5) {
+
+            alert(
+                "Please provide a valid reason for voiding " +
+                "(at least 5 characters)."
+            );
+
+            reasonInput.focus();
+
+            return false;
+
+        }
+
+        return confirm(
+            "Are you sure you want to VOID this transaction?\n\n" +
+            "Reason: " + reason + "\n\n" +
+            "This action will be recorded in the audit log."
+        );
+
+    };
+
+
+    /* ---------------------------------------------------------
+       RECONCILIATION CONFIRMATION
+    --------------------------------------------------------- */
+
+    window.confirmReconcileTransaction = function () {
+
+        return confirm(
+            "Confirm reconciliation of this transaction?\n\n" +
+            "Please ensure the transaction has been reviewed."
+        );
+
+    };
+
+
+    /* ---------------------------------------------------------
+       CASH ENTRY VERIFICATION
+    --------------------------------------------------------- */
+
+    window.confirmVerifyCashEntry = function () {
+
+        return confirm(
+            "Verify this cash entry?\n\n" +
+            "The verified entry will affect the official cash balance."
+        );
+
+    };
+
+
+    /* ---------------------------------------------------------
+       CASH ENTRY REJECTION
+       REQUIRES A REASON
+    --------------------------------------------------------- */
+
+    window.confirmRejectCashEntry = function (form) {
+
+        const remarksInput = form.querySelector(
+            '[name="remarks"]'
+        );
+
+        const remarks = remarksInput.value.trim();
+
+        if (remarks.length < 5) {
+
+            alert(
+                "Please provide a valid rejection reason " +
+                "(at least 5 characters)."
+            );
+
+            remarksInput.focus();
+
+            return false;
+
+        }
+
+        return confirm(
+            "Are you sure you want to REJECT this cash entry?\n\n" +
+            "Reason: " + remarks
+        );
+
+    };
+
+
+    /* ---------------------------------------------------------
+       CASH HISTORY SEARCH
+       --------------------------------------------------------- */
+
+    const search = document.getElementById("cashHistorySearch");
+
+    const table = document.getElementById("cashHistoryTable");
+
+    if (search && table) {
+
+        const rows = [
+            ...table.querySelectorAll(
+                "tbody tr:not(#cashHistoryNoResults)"
+            )
+        ];
+
+        const noResults = document.getElementById(
+            "cashHistoryNoResults"
+        );
+
+        search.addEventListener("input", function () {
+
+            let visibleCount = 0;
+
+            const query = search.value.trim().toLowerCase();
+
+            rows.forEach(row => {
+
+                const matches = row.textContent
+                    .toLowerCase()
+                    .includes(query);
+
+                row.style.display = matches ? "" : "none";
+
+                if (matches) {
+                    visibleCount++;
+                }
+
+            });
+
+            if (noResults) {
+
+                noResults.style.display =
+                    (query && visibleCount === 0) ? "" : "none";
+
+            }
+
+        });
+
+    }
+
+})();
+</script>
+
+{% endblock %}

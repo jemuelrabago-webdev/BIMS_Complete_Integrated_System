@@ -1,0 +1,1100 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<style>
+/* ==========================================================
+   BIMS SHARED FORM — CLEAN PROFESSIONAL NAVY DESIGN
+   Scoped styles to avoid changing other pages in base.html
+========================================================== */
+
+.resident-form-page {
+    --rf-navy: #173451;
+    --rf-blue: #285b87;
+    --rf-gold: #bd963f;
+    --rf-text: #26384b;
+    --rf-muted: #718096;
+    --rf-border: #e2e8f0;
+    --rf-soft: #f6f8fb;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 0 36px;
+    color: var(--rf-text);
+}
+
+.resident-form-page,
+.resident-form-page * {
+    box-sizing: border-box;
+}
+
+.resident-form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.resident-form-heading {
+    min-width: 0;
+}
+
+.resident-form-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #9a772e;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+}
+
+.resident-form-eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--rf-gold);
+}
+
+.resident-form-heading h1 {
+    margin: 0;
+    color: var(--rf-navy);
+    font-size: clamp(23px, 3vw, 29px);
+    font-weight: 800;
+    letter-spacing: -.55px;
+    line-height: 1.2;
+}
+
+.resident-form-heading p {
+    margin: 7px 0 0;
+    color: var(--rf-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.resident-form-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 41px;
+    padding: 9px 15px;
+    border: 1px solid #d7e0e9;
+    border-radius: 9px;
+    background: #fff;
+    color: #42566d !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.resident-form-back:hover {
+    background: #f7f9fc;
+    border-color: #c7a65d;
+    color: var(--rf-navy) !important;
+}
+
+.resident-form-card {
+    overflow: hidden;
+    border: 1px solid var(--rf-border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 7px 24px rgba(24, 48, 75, .055);
+}
+
+.resident-form-card-accent {
+    height: 4px;
+    background: linear-gradient(90deg, var(--rf-navy) 0%, #376c9b 68%, var(--rf-gold) 100%);
+}
+
+.resident-form-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 27px;
+    border-bottom: 1px solid #edf1f5;
+    background: #fcfdff;
+}
+
+.resident-form-card-icon {
+    display: grid;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid #dce6f0;
+    border-radius: 11px;
+    background: #edf3f9;
+    color: var(--rf-blue);
+    font-size: 19px;
+}
+
+.resident-form-card-heading h2 {
+    margin: 0;
+    color: var(--rf-navy);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.resident-form-card-heading p {
+    margin: 4px 0 0;
+    color: #8491a1;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.resident-form-required-note {
+    margin-left: auto;
+    color: #788697;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.resident-form-required-note strong {
+    color: #b5473c;
+}
+
+.resident-form-body {
+    padding: 27px;
+}
+
+.resident-form-error-summary {
+    margin-bottom: 22px;
+    padding: 14px 16px;
+    border: 1px solid #f2c7c3;
+    border-left: 4px solid #c94c45;
+    border-radius: 9px;
+    background: #fff7f6;
+    color: #963b35;
+    font-size: 12px;
+}
+
+.resident-form-error-summary strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.resident-form-error-summary ul,
+.resident-field-errors ul {
+    margin: 5px 0 0;
+    padding-left: 19px;
+}
+
+.resident-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 1px;
+}
+
+.resident-form-field {
+    min-width: 0;
+    margin-bottom: 18px;
+}
+
+.resident-form-field label {
+    display: block;
+    margin: 0 0 7px;
+    color: #34495f;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.45;
+}
+
+.resident-form-field label .required-mark {
+    color: #b5473c;
+}
+
+.resident-form-field input:not([type="checkbox"]):not([type="radio"]),
+.resident-form-field select,
+.resident-form-field textarea {
+    display: block;
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #d7e0e9;
+    border-radius: 8px;
+    outline: none;
+    background: #fbfcfe;
+    color: #283b50;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.resident-form-field input[type="file"] {
+    padding: 8px 10px;
+    background: #fff;
+}
+
+.resident-form-field input[type="checkbox"],
+.resident-form-field input[type="radio"] {
+    width: auto;
+    margin: 0 7px 0 0;
+    accent-color: var(--rf-blue);
+}
+
+.resident-form-field textarea {
+    min-height: 112px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.resident-form-field select {
+    cursor: pointer;
+}
+
+/* Announcement scheduling date/time fields */
+.resident-form-field.announcement-schedule-field input[type="datetime-local"] {
+    min-height: 48px;
+    border-color: #cbd8e6;
+    background: #f8fbff;
+    color: #173451;
+    font-weight: 600;
+    cursor: pointer;
+    color-scheme: light;
+}
+
+.resident-form-field.announcement-schedule-field input[type="datetime-local"]:focus {
+    border-color: #285b87;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(40, 91, 135, .13);
+}
+
+.resident-form-field.announcement-schedule-field .help-text {
+    color: #5f7892;
+}
+
+.resident-form-field input:not([type="checkbox"]):not([type="radio"]):focus,
+.resident-form-field select:focus,
+.resident-form-field textarea:focus {
+    border-color: #5b83aa;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(40, 91, 135, .11);
+}
+
+.resident-form-field .help-text {
+    margin-top: 6px;
+    color: #8491a1;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.resident-field-errors {
+    margin-top: 6px;
+    color: #b42318;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.resident-form-field.has-error input:not([type="checkbox"]):not([type="radio"]),
+.resident-form-field.has-error select,
+.resident-form-field.has-error textarea {
+    border-color: #d85b55;
+    background: #fffafa;
+}
+
+.resident-spouse-section {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    margin: 5px 0 21px;
+    padding: 19px 20px 2px;
+    border: 1px solid #e7dfcc;
+    border-radius: 11px;
+    background: #fffdf8;
+}
+
+.resident-spouse-heading {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 17px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #eee6d5;
+}
+
+.resident-spouse-heading-icon {
+    display: grid;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 9px;
+    background: #f7efdd;
+    color: #98732d;
+    font-size: 15px;
+}
+
+.resident-spouse-heading h3 {
+    margin: 0;
+    color: #624f2c;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.resident-spouse-heading p {
+    margin: 4px 0 0;
+    color: #928366;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.resident-age-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 30px;
+    margin-top: 7px;
+    padding: 6px 10px;
+    border: 1px solid #d7e5f4;
+    border-radius: 7px;
+    background: #f2f7fc;
+    color: #3b6388;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.resident-age-display::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #6d97bd;
+}
+
+.resident-hidden {
+    display: none !important;
+}
+
+.resident-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 21px;
+    border-top: 1px solid #edf1f5;
+}
+
+.resident-form-save,
+.resident-form-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.resident-form-save {
+    background: var(--rf-navy);
+    border-color: var(--rf-navy);
+    color: #fff !important;
+}
+
+.resident-form-save:hover {
+    background: #244e75;
+    border-color: #244e75;
+    transform: translateY(-1px);
+}
+
+.resident-form-cancel {
+    background: #fff;
+    border-color: #d7e0e9;
+    color: #536579 !important;
+}
+
+.resident-form-cancel:hover {
+    background: #f5f7fa;
+    border-color: #c6d1dc;
+    color: var(--rf-navy) !important;
+}
+
+.resident-form-save:focus-visible,
+.resident-form-cancel:focus-visible,
+.resident-form-back:focus-visible {
+    outline: 3px solid rgba(189, 150, 63, .35);
+    outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+    .resident-form-page {
+        padding-top: 5px;
+    }
+
+    .resident-form-header {
+        align-items: flex-start;
+    }
+
+    .resident-form-card-heading {
+        padding: 18px;
+    }
+
+    .resident-form-body {
+        padding: 20px 18px;
+    }
+
+    .resident-form-grid,
+    .resident-spouse-section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .resident-spouse-section {
+        padding: 16px 14px 2px;
+    }
+
+    .resident-spouse-heading {
+        grid-column: 1;
+    }
+
+    .resident-form-required-note {
+        width: 100%;
+        margin-left: 56px;
+    }
+}
+
+@media (max-width: 520px) {
+    .resident-form-header {
+        gap: 12px;
+    }
+
+    .resident-form-heading h1 {
+        font-size: 23px;
+    }
+
+    .resident-form-back {
+        width: 100%;
+    }
+
+    .resident-form-card {
+        border-radius: 11px;
+    }
+
+    .resident-form-card-heading {
+        align-items: flex-start;
+        gap: 11px;
+    }
+
+    .resident-form-card-icon {
+        flex-basis: 37px;
+        width: 37px;
+        height: 37px;
+    }
+
+    .resident-form-body {
+        padding: 17px 14px;
+    }
+
+    .resident-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .resident-form-save,
+    .resident-form-cancel {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="resident-form-page">
+
+    <div class="resident-form-header">
+        <div class="resident-form-heading">
+            <div class="resident-form-eyebrow">
+                Barangay Information Management System
+            </div>
+
+            <h1>{{ title }}</h1>
+
+            <p>
+                Enter the required information accurately.
+                Review all details before saving.
+            </p>
+        </div>
+
+        <a class="resident-form-back" href="{% url back_url %}">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+    </div>
+
+    <section class="resident-form-card">
+
+        <div class="resident-form-card-accent"></div>
+
+        <div class="resident-form-card-heading">
+
+            <div class="resident-form-card-icon">
+                <i class="bi bi-clipboard-data"></i>
+            </div>
+
+            <div>
+                <h2>Record Information</h2>
+                <p>
+                    Complete the fields below.
+                    Fields marked with an asterisk (*) are required.
+                </p>
+            </div>
+
+            <div class="resident-form-required-note">
+                <strong>*</strong> Required field
+            </div>
+
+        </div>
+
+        <div class="resident-form-body">
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+
+                {% csrf_token %}
+
+                {# Render hidden model/form fields for every module. #}
+                {% for hidden in form.hidden_fields %}
+                    {{ hidden }}
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    <div class="resident-form-error-summary" role="alert">
+                        <strong>Please review the information below.</strong>
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {# Always render all visible fields. #}
+                <div class="resident-form-grid">
+
+                    {% for field in form %}
+
+                        {% if field.name == "spouse_first_name" %}
+                            <section
+                                id="spouse-section"
+                                class="resident-spouse-section resident-hidden"
+                            >
+
+                                <div class="resident-spouse-heading">
+
+                                    <div class="resident-spouse-heading-icon">
+                                        <i class="bi bi-people"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3>Spouse Information</h3>
+                                        <p>
+                                            Provide the spouse's details
+                                            for married residents.
+                                        </p>
+                                    </div>
+
+                                </div>
+                        {% endif %}
+
+                        {% if field.name == "spouse_first_name" or field.name == "spouse_middle_name" or field.name == "spouse_last_name" or field.name == "spouse_birth_date" or field.name == "spouse_occupation" or field.name == "spouse_contact_number" %}
+
+                            <div class="resident-form-field spouse-field{% if field.errors %} has-error{% endif %}">
+
+                        {% elif field.name == "other_occupation" %}
+
+                            <div
+                                id="other-occupation-field"
+                                class="resident-form-field resident-hidden{% if field.errors %} has-error{% endif %}"
+                            >
+
+                        {% elif field.name == "head_name_other" %}
+
+                            <div
+                                id="household-head-other-field"
+                                class="resident-form-field resident-hidden{% if field.errors %} has-error{% endif %}"
+                            >
+
+                        {% elif field.name == "publish_from" or field.name == "publish_until" %}
+
+                            <div class="resident-form-field announcement-schedule-field{% if field.errors %} has-error{% endif %}">
+
+                        {% else %}
+
+                            <div class="resident-form-field{% if field.errors %} has-error{% endif %}">
+
+                        {% endif %}
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}{% if field.field.required %} <span class="required-mark">*</span>{% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.name == "birth_date" %}
+                                <div id="resident-age" class="resident-age-display">
+                                    Age: Not specified
+                                </div>
+                            {% endif %}
+
+                            {% if field.name == "spouse_birth_date" %}
+                                <div id="spouse-age" class="resident-age-display">
+                                    Spouse Age: Not specified
+                                </div>
+                            {% endif %}
+
+                            {% if field.help_text %}
+                                <div class="help-text">
+                                    {{ field.help_text }}
+                                </div>
+                            {% elif field.name == "publish_from" %}
+                                <div class="help-text">
+                                    Set the date and time when this announcement should become visible.
+                                </div>
+                            {% elif field.name == "publish_until" %}
+                                <div class="help-text">
+                                    Set the date and time when this announcement should stop being visible.
+                                </div>
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <div class="resident-field-errors" role="alert">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        {% if field.name == "spouse_contact_number" %}
+                            </section>
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="resident-form-actions">
+
+                    <button class="resident-form-save" type="submit">
+                        <i class="bi bi-check2-circle"></i>
+                        Save Record
+                    </button>
+
+                    <a class="resident-form-cancel" href="{% url back_url %}">
+                        <i class="bi bi-x-lg"></i>
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* ==========================================================
+       RESIDENT AGE CALCULATION
+    ========================================================== */
+
+    const birthDate = document.getElementById("id_birth_date");
+    const ageDisplay = document.getElementById("resident-age");
+
+    const spouseBirthDate = document.getElementById("id_spouse_birth_date");
+    const spouseAgeDisplay = document.getElementById("spouse-age");
+
+    const civilStatus = document.getElementById("id_civil_status");
+    const spouseSection = document.getElementById("spouse-section");
+
+    const occupation = document.getElementById("id_occupation");
+    const otherOccupationField = document.getElementById("other-occupation-field");
+
+
+    function calculateAge(dateValue) {
+
+        if (!dateValue) return null;
+
+        const birth = new Date(dateValue + "T00:00:00");
+        const today = new Date();
+
+        if (isNaN(birth.getTime()) || birth > today) {
+            return null;
+        }
+
+        let age = today.getFullYear() - birth.getFullYear();
+
+        const monthDifference = today.getMonth() - birth.getMonth();
+
+        if (
+            monthDifference < 0 ||
+            (monthDifference === 0 && today.getDate() < birth.getDate())
+        ) {
+            age--;
+        }
+
+        return age;
+    }
+
+
+    function updateAge(input, display, label) {
+
+        if (!input || !display) return;
+
+        const age = calculateAge(input.value);
+
+        display.textContent = age === null
+            ? label + "Not specified"
+            : label + age + " years old";
+    }
+
+
+    function updateResidentAge() {
+        updateAge(birthDate, ageDisplay, "Age: ");
+    }
+
+
+    function updateSpouseAge() {
+        updateAge(spouseBirthDate, spouseAgeDisplay, "Spouse Age: ");
+    }
+
+
+    /* ==========================================================
+       SPOUSE SECTION
+       Show spouse fields only when Civil Status is Married.
+    ========================================================== */
+
+    function updateSpouseSection() {
+
+        if (!civilStatus || !spouseSection) return;
+
+        if (civilStatus.value === "Married") {
+            spouseSection.classList.remove("resident-hidden");
+        } else {
+            spouseSection.classList.add("resident-hidden");
+        }
+    }
+
+
+    /* ==========================================================
+       OTHER OCCUPATION
+       Show the additional occupation field when Others is selected.
+    ========================================================== */
+
+    function updateOtherOccupation() {
+
+        if (!occupation || !otherOccupationField) return;
+
+        if (occupation.value === "Others") {
+            otherOccupationField.classList.remove("resident-hidden");
+        } else {
+            otherOccupationField.classList.add("resident-hidden");
+        }
+    }
+
+
+    /* ==========================================================
+       HOUSEHOLD HEAD
+       Choose a registered Resident or enter a custom name.
+    ========================================================== */
+
+    const householdHeadSelect = document.getElementById("id_head_name");
+    const householdHeadOtherField = document.getElementById("household-head-other-field");
+    const householdHeadOtherInput = document.getElementById("id_head_name_other");
+
+
+    function updateHouseholdHeadOther() {
+
+        if (!householdHeadSelect || !householdHeadOtherField) return;
+
+        const useManualName = householdHeadSelect.value === "__other__";
+
+        householdHeadOtherField.classList.toggle(
+            "resident-hidden",
+            !useManualName
+        );
+
+        if (householdHeadOtherInput) {
+            householdHeadOtherInput.required = useManualName;
+        }
+    }
+
+
+    /* ==========================================================
+       FINANCIAL TRANSACTION
+       Show Collection Category only for COLLECTION transactions.
+    ========================================================== */
+
+    const kindField = document.getElementById("id_kind");
+    const categoryField = document.getElementById("id_collection_category");
+    /* ==========================================================
+    FINANCIAL TRANSACTION REFERENCE NUMBER PREVIEW
+    ========================================================== */
+
+    const transactionDateField = document.getElementById("id_transaction_date");
+    const referenceNumberField = document.getElementById("id_reference_number");
+
+
+    async function updateReferencePreview() {
+
+        if (!kindField || !referenceNumberField) return;
+
+        const kind = kindField.value;
+
+        if (!kind) {
+            referenceNumberField.value =
+                "Select transaction type to preview reference";
+            return;
+        }
+
+        const transactionDate = transactionDateField
+            ? transactionDateField.value
+            : "";
+
+        referenceNumberField.value = "Calculating reference...";
+
+        const params = new URLSearchParams({
+            kind: kind,
+            transaction_date: transactionDate
+        });
+
+        try {
+
+            const response = await fetch(
+                `/finance/reference-preview/?${params.toString()}`,
+                {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve reference number.");
+            }
+
+            const data = await response.json();
+
+            referenceNumberField.value =
+                data.reference_number || "Preview unavailable";
+
+        } catch (error) {
+
+            console.error("Reference preview error:", error);
+
+            referenceNumberField.value =
+                "Preview unavailable";
+
+        }
+    }
+
+    const categoryContainer = categoryField
+        ? categoryField.closest(".resident-form-field")
+        : null;
+// PAYMENT SOURCE FIELD
+const paymentSourceField =
+    document.getElementById("id_payment_source");
+
+const paymentSourceContainer = paymentSourceField
+    ? paymentSourceField.closest(".resident-form-field")
+    : null;
+
+
+// Show Payment Source only for DISBURSEMENT.
+function togglePaymentSource() {
+    if (!kindField || !paymentSourceField || !paymentSourceContainer) return;
+
+    const isDisbursement = kindField.value === "DISBURSEMENT";
+
+    paymentSourceContainer.style.display = isDisbursement ? "" : "none";
+    paymentSourceField.required = isDisbursement;
+
+    if (!isDisbursement) {
+        paymentSourceField.value = "";
+    }
+}
+
+    function toggleCollectionCategory() {
+
+        if (!kindField || !categoryField || !categoryContainer) return;
+
+        const isCollection = kindField.value === "COLLECTION";
+
+        categoryContainer.style.display = isCollection ? "" : "none";
+
+        categoryField.required = isCollection;
+    }
+
+
+    /* ==========================================================
+       EVENT LISTENERS AND INITIALIZATION
+    ========================================================== */
+
+    if (birthDate) {
+        birthDate.addEventListener("change", updateResidentAge);
+        updateResidentAge();
+    }
+
+    if (spouseBirthDate) {
+        spouseBirthDate.addEventListener("change", updateSpouseAge);
+        updateSpouseAge();
+    }
+
+    if (civilStatus) {
+        civilStatus.addEventListener("change", updateSpouseSection);
+        updateSpouseSection();
+    }
+
+    if (occupation) {
+        occupation.addEventListener("change", updateOtherOccupation);
+        updateOtherOccupation();
+    }
+
+    if (householdHeadSelect) {
+        householdHeadSelect.addEventListener("change", updateHouseholdHeadOther);
+        updateHouseholdHeadOther();
+    }
+
+    if (kindField) {
+        kindField.addEventListener("change", toggleCollectionCategory);
+        kindField.addEventListener("change", togglePaymentSource);
+        kindField.addEventListener("change", updateReferencePreview);
+
+        toggleCollectionCategory();
+        togglePaymentSource();
+        updateReferencePreview();
+    }
+
+    if (transactionDateField) {
+        transactionDateField.addEventListener("change", updateReferencePreview);
+    }
+
+    /* ==========================================================
+       CASH MANAGEMENT REFERENCE NUMBER PREVIEW
+       Adds a preview display without changing other shared forms.
+    ========================================================== */
+
+    const cashManagementTypeField = document.getElementById("id_transaction_type");
+    const cashManagementDateField = document.getElementById("id_transaction_date");
+
+    if (cashManagementTypeField) {
+        const cashManagementTypeContainer =
+            cashManagementTypeField.closest(".resident-form-field");
+
+        if (cashManagementTypeContainer) {
+            const previewContainer = document.createElement("div");
+            previewContainer.className = "resident-form-field";
+            previewContainer.id = "cash-management-reference-preview-container";
+            previewContainer.innerHTML = `
+                <label for="cash-management-reference-preview">
+                    System Reference Number
+                </label>
+                <input
+                    type="text"
+                    id="cash-management-reference-preview"
+                    value="Select transaction type to preview reference"
+                    readonly
+                    aria-live="polite"
+                >
+                <div class="help-text">
+                    Automatically generated when this entry is saved.
+                    This preview does not reserve the number.
+                </div>
+            `;
+            cashManagementTypeContainer.insertAdjacentElement(
+                "afterend",
+                previewContainer
+            );
+        }
+    }
+
+    const cashManagementReferencePreviewField =
+        document.getElementById("cash-management-reference-preview");
+
+
+    async function updateCashManagementReferencePreview() {
+        if (
+            !cashManagementTypeField ||
+            !cashManagementReferencePreviewField
+        ) {
+            return;
+        }
+
+        const transactionType = cashManagementTypeField.value;
+
+        if (!transactionType) {
+            cashManagementReferencePreviewField.value =
+                "Select transaction type to preview reference";
+            return;
+        }
+
+        const transactionDate = cashManagementDateField
+            ? cashManagementDateField.value
+            : "";
+
+        cashManagementReferencePreviewField.value =
+            "Calculating reference...";
+
+        const params = new URLSearchParams({
+            transaction_type: transactionType,
+            transaction_date: transactionDate
+        });
+
+        try {
+            const response = await fetch(
+                `{% url 'cash_management_reference_preview' %}?${params.toString()}`,
+                {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve Cash Management reference.");
+            }
+
+            const data = await response.json();
+            cashManagementReferencePreviewField.value =
+                data.reference_number || "Preview unavailable";
+        } catch (error) {
+            console.error("Cash Management reference preview error:", error);
+            cashManagementReferencePreviewField.value =
+                "Preview unavailable";
+        }
+    }
+
+    if (cashManagementTypeField) {
+        cashManagementTypeField.addEventListener(
+            "change",
+            updateCashManagementReferencePreview
+        );
+        updateCashManagementReferencePreview();
+    }
+
+    if (cashManagementDateField) {
+        cashManagementDateField.addEventListener(
+            "change",
+            updateCashManagementReferencePreview
+        );
+    }
+});
+</script>
+
+{% endblock %}

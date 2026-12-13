@@ -1,0 +1,737 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Certificate Requests{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --cert-navy: #142b4a;
+        --cert-blue: #235ca8;
+        --cert-gold: #c49a3d;
+        --cert-bg: #f4f7fb;
+        --cert-border: #e1e8f0;
+        --cert-muted: #64748b;
+        --cert-white: #ffffff;
+    }
+
+    .my-certificates-page {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 10px 0 40px;
+    }
+
+    /* Header */
+    .certificates-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+    }
+
+    .certificates-heading {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .certificates-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--cert-navy), var(--cert-blue));
+        color: #fff;
+        font-size: 25px;
+        box-shadow: 0 8px 20px rgba(20, 43, 74, 0.18);
+        flex-shrink: 0;
+    }
+
+    .certificates-heading h1 {
+        margin: 0 0 6px;
+        color: var(--cert-navy);
+        font-size: clamp(24px, 3vw, 32px);
+        font-weight: 800;
+        letter-spacing: -0.6px;
+    }
+
+    .certificates-heading p {
+        margin: 0;
+        color: var(--cert-muted);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* Buttons */
+    .certificates-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 20px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        font-size: 14px;
+        font-weight: 750;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .certificates-btn-primary {
+        color: #fff;
+        background: var(--cert-navy);
+        box-shadow: 0 5px 12px rgba(20, 43, 74, 0.15);
+    }
+
+    .certificates-btn-primary:hover {
+        background: var(--cert-blue);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    /* Summary Banner */
+    .certificates-info-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 17px 20px;
+        margin-bottom: 24px;
+        border: 1px solid #e8d7ad;
+        border-left: 4px solid var(--cert-gold);
+        border-radius: 12px;
+        background: #fffbf1;
+        color: #72581b;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .certificates-info-banner i {
+        margin-top: 2px;
+        font-size: 18px;
+        color: var(--cert-gold);
+        flex-shrink: 0;
+    }
+
+    /* Table Card */
+    .certificates-table-card {
+        background: var(--cert-white);
+        border: 1px solid var(--cert-border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(20, 43, 74, 0.06);
+    }
+
+    .certificates-table-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 22px 26px;
+        border-bottom: 1px solid var(--cert-border);
+        background: linear-gradient(135deg, #fff, #f8fafc);
+    }
+
+    .certificates-table-header h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        color: var(--cert-navy);
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .certificates-count-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--cert-muted);
+        font-size: 12px;
+    }
+
+    /* Table */
+    .certificates-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .certificates-table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+    }
+
+    .certificates-table thead th {
+        padding: 15px 18px;
+        background: #f5f8fc;
+        color: #536781;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.65px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--cert-border);
+    }
+
+    .certificates-table tbody td {
+        padding: 18px;
+        color: #334155;
+        vertical-align: middle;
+        border-bottom: 1px solid #edf1f6;
+        line-height: 1.6;
+    }
+
+    .certificates-table tbody tr {
+        transition: background 0.15s ease;
+    }
+
+    .certificates-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .certificates-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Certificate Name */
+    .certificate-type-cell {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 180px;
+    }
+
+    .certificate-type-icon {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #eef4fc;
+        color: var(--cert-blue);
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .certificate-type-name {
+        color: var(--cert-navy);
+        font-weight: 750;
+    }
+
+    /* Purpose */
+    .certificate-purpose {
+        max-width: 260px;
+        min-width: 150px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Dates */
+    .certificate-date {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+        color: #475569;
+    }
+
+    .certificate-date i {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    /* Status Badges */
+    .certificate-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 11px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        border: 1px solid transparent;
+    }
+
+    .certificate-status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .status-submitted {
+        background: #eff6ff;
+        color: #2563a8;
+        border-color: #d7e7fb;
+    }
+
+    .status-review {
+        background: #fff8e8;
+        color: #9a7424;
+        border-color: #f1dfb5;
+    }
+
+    .status-approved {
+        background: #ecfdf3;
+        color: #16804a;
+        border-color: #c5eed5;
+    }
+
+    .status-rejected {
+        background: #fff1f1;
+        color: #b42323;
+        border-color: #f3cccc;
+    }
+
+    .status-issued {
+        background: #eaf2ff;
+        color: #174d91;
+        border-color: #c9dcfa;
+    }
+
+    .status-cancelled {
+        background: #f1f3f6;
+        color: #64748b;
+        border-color: #e0e5eb;
+    }
+
+    /* Payment */
+    .certificate-payment {
+        font-weight: 750;
+        color: #166534;
+        white-space: nowrap;
+    }
+
+    .certificate-unpaid {
+        color: #94a3b8;
+        font-size: 12px;
+        font-style: italic;
+        white-space: nowrap;
+    }
+
+    /* Serial Number */
+    .certificate-serial {
+        display: inline-block;
+        padding: 6px 9px;
+        border: 1px solid #e1e8f0;
+        background: #f8fafc;
+        border-radius: 7px;
+        color: var(--cert-navy);
+        font-family: monospace;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .certificate-no-serial {
+        color: #94a3b8;
+        font-size: 12px;
+        font-style: italic;
+    }
+
+    /* Empty State */
+    .certificates-empty {
+        padding: 26px 25px !important;
+        text-align: center;
+    }
+
+    .certificates-empty-icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 22px;
+        background: #f0f5fb;
+        color: #8ba2bd;
+        font-size: 30px;
+    }
+
+    .certificates-empty h3 {
+        margin: 0 0 9px;
+        color: var(--cert-navy);
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .certificates-empty p {
+        margin: 0 auto 22px;
+        max-width: 400px;
+        color: var(--cert-muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    /* Footer */
+    .certificates-table-footer {
+        padding: 15px 25px;
+        border-top: 1px solid var(--cert-border);
+        background: #fafbfd;
+        color: var(--cert-muted);
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .certificates-table-footer i {
+        color: var(--cert-gold);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .my-certificates-page {
+            padding: 5px 0 25px;
+        }
+
+        .certificates-header {
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .certificates-heading {
+            gap: 12px;
+        }
+
+        .certificates-icon {
+            width: 48px;
+            height: 48px;
+            font-size: 21px;
+            border-radius: 13px;
+        }
+
+        .certificates-heading h1 {
+            font-size: 23px;
+        }
+
+        .certificates-header > .certificates-btn {
+            width: 100%;
+        }
+
+        .certificates-table-header {
+            padding: 18px 20px;
+        }
+
+        .certificates-info-banner {
+            padding: 14px;
+            font-size: 12px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .certificates-heading h1 {
+            font-size: 20px;
+        }
+
+        .certificates-heading p {
+            font-size: 12px;
+        }
+
+        .certificates-table-header h2 {
+            font-size: 16px;
+        }
+    }
+</style>
+
+
+<div class="my-certificates-page">
+
+    <!-- Page Header -->
+    <div class="certificates-header">
+
+        <div class="certificates-heading">
+
+            <div class="certificates-icon">
+                <i class="fas fa-folder-open"></i>
+            </div>
+
+            <div>
+                <h1>My Certificate Requests</h1>
+                <p>
+                    View and monitor your barangay certificate applications.
+                </p>
+            </div>
+
+        </div>
+            {% if can_submit_certificate %}
+            <a href="{% url 'resident_certificate_create' %}" class="btn">
+                New Request
+            </a>
+            {% endif %}
+    </div>
+
+
+    <!-- Information Banner -->
+    <div class="certificates-info-banner">
+        <i class="fas fa-info-circle"></i>
+
+        <div>
+            {% if not can_request_certificate and not is_staff_certificate_user %}
+                <strong>Resident Account Status</strong><br>
+                {{ resident_portal_status|default:"Your resident account must be linked to an active resident record before certificate requests are available." }}
+            {% else %}
+                <strong>Application Status</strong><br>
+                Monitor your certificate requests below. Once approved and processed,
+                your certificate's payment details and serial number will appear here.
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- Certificate Requests Table Card -->
+    <div class="certificates-table-card">
+
+        <div class="certificates-table-header">
+
+            <h2>
+                <i class="fas fa-file-alt" style="color:var(--cert-gold);"></i>
+                Application History
+            </h2>
+
+            <span class="certificates-count-label">
+                <i class="fas fa-history"></i>
+                Your submitted requests
+            </span>
+
+        </div>
+
+
+        <div class="certificates-table-wrapper">
+
+            <table class="certificates-table">
+
+                <thead>
+                    <tr>
+                        <th>Certificate</th>
+                        <th>Purpose</th>
+                        <th>Date Submitted</th>
+                        <th>Status</th>
+                        <th>Amount Paid</th>
+                        <th>Payment Date</th>
+                        <th>Serial Number</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for x in certificates %}
+
+                        <tr>
+
+                            <!-- Certificate Type -->
+                            <td>
+                                <div class="certificate-type-cell">
+
+                                    <div class="certificate-type-icon">
+                                        <i class="fas fa-file-contract"></i>
+                                    </div>
+
+                                    <span class="certificate-type-name">
+                                        {{ x.get_certificate_type_display }}
+                                    </span>
+
+                                </div>
+                            </td>
+
+
+                            <!-- Purpose -->
+                            <td>
+                                <div class="certificate-purpose">
+                                    {{ x.purpose }}
+                                </div>
+                            </td>
+
+
+                            <!-- Submission Date -->
+                            <td>
+                                <span class="certificate-date">
+                                    <i class="far fa-calendar-alt"></i>
+                                    {{ x.created_at|date:"M d, Y" }}
+                                </span>
+                            </td>
+
+
+                            <!-- Application Status -->
+                            <td>
+
+                                {% if x.status == "SUBMITTED" %}
+
+                                    <span class="certificate-status status-submitted">
+                                        Submitted
+                                    </span>
+
+                                {% elif x.status == "REVIEW" %}
+
+                                    <span class="certificate-status status-review">
+                                        Under Review
+                                    </span>
+
+                                {% elif x.status == "APPROVED" %}
+
+                                    <span class="certificate-status status-approved">
+                                        Approved
+                                    </span>
+
+                                {% elif x.status == "REJECTED" %}
+
+                                    <span class="certificate-status status-rejected">
+                                        Rejected
+                                    </span>
+
+                                {% elif x.status == "ISSUED" %}
+
+                                    <span class="certificate-status status-issued">
+                                        Issued
+                                    </span>
+
+                                {% elif x.status == "CANCELLED" %}
+
+                                    <span class="certificate-status status-cancelled">
+                                        Cancelled
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Amount Paid -->
+                            <td>
+
+                                {% if x.payment_received_at %}
+
+                                    <span class="certificate-payment">
+                                        ₱{{ x.fee_amount|floatformat:2 }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="certificate-unpaid">
+                                        Not yet recorded
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Payment Date -->
+                            <td>
+
+                                {% if x.payment_received_at %}
+
+                                    <span class="certificate-date">
+                                        <i class="far fa-clock"></i>
+                                        {{ x.payment_received_at|date:"M d, Y H:i" }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span style="color:#94a3b8;">—</span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Serial Number -->
+                            <td>
+
+                                {% if x.serial_number %}
+
+                                    <span class="certificate-serial">
+                                        {{ x.serial_number }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="certificate-no-serial">
+                                        Not yet issued
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="certificates-empty">
+
+                                <div class="certificates-empty-icon">
+                                    <i class="fas fa-folder-open"></i>
+                                </div>
+
+                            {% if not application %}
+                                <h3>Resident Account Not Yet Linked</h3>
+
+                                <p>
+                                    {{ resident_portal_status|default:"Your account is not yet linked to a resident application. Contact the Barangay Secretary to complete account setup." }}
+                                </p>
+
+                            {% elif not can_request_certificate %}
+                                <h3>Resident Verification Required</h3>
+
+                                <p>
+                                    {{ resident_portal_status|default:"Your resident record must be active before you can request certificates. Contact the Barangay Secretary for assistance." }}
+                                </p>
+
+                            {% else %}
+                                <h3>No Certificate Requests Yet</h3>
+
+                                <p>
+                                    You haven't submitted any certificate applications.
+                                    You may start your first certificate request online.
+                                </p>
+
+                                <a class="certificates-btn certificates-btn-primary"
+                                href="{% url 'resident_certificate_create' %}">
+                                    <i class="fas fa-plus-circle"></i>
+                                    Request a Certificate
+                                </a>
+                            {% endif %}
+
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Table Footer -->
+        <div class="certificates-table-footer">
+            <i class="fas fa-shield-alt"></i>
+            Your certificate application records are securely maintained
+            by the Barangay Office.
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

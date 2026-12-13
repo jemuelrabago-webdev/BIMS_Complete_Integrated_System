@@ -1,0 +1,436 @@
+
+{% extends "base.html" %}
+
+{% block title %}Record Case Settlement - {{ case.case_number }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .settlement-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 10px 0 30px;
+    }
+
+    .settlement-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .settlement-header h1 {
+        color: #142b4a;
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0 0 8px;
+    }
+
+    .settlement-header p {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .settlement-case-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 7px 13px;
+        border: 1px solid #dce5ef;
+        border-radius: 8px;
+        background: #edf3fa;
+        color: #214a78;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .settlement-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border: 1px solid #dbe3ed;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #142b4a !important;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .settlement-back-btn:hover {
+        background: #f1f5f9;
+        border-color: #c49a3d;
+        transform: translateY(-1px);
+    }
+
+    .settlement-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(20, 43, 74, .07);
+    }
+
+    .settlement-card-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 24px 30px;
+        background: linear-gradient(135deg, #142b4a, #235ca8);
+    }
+
+    .settlement-header-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 13px;
+        background: rgba(255,255,255,.14);
+        border: 1px solid rgba(255,255,255,.2);
+        color: #ffffff;
+        font-size: 23px;
+    }
+
+    .settlement-card-header h2 {
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .settlement-card-header p {
+        color: #dbeafe;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .settlement-card-body {
+        padding: 30px;
+    }
+
+    .settlement-intro {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-bottom: 25px;
+    }
+
+    .settlement-form .mb-3 {
+        margin-bottom: 24px !important;
+    }
+
+    .settlement-form label,
+    .settlement-form .form-label {
+        display: block;
+        color: #263b56;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .settlement-form input:not([type="checkbox"]):not([type="radio"]),
+    .settlement-form select,
+    .settlement-form textarea {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #142b4a;
+        font-size: 14px;
+        transition: all .2s ease;
+    }
+
+    .settlement-form input:focus,
+    .settlement-form select:focus,
+    .settlement-form textarea:focus {
+        outline: none;
+        border-color: #235ca8;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(35, 92, 168, .12);
+    }
+
+    .settlement-form input[type="checkbox"],
+    .settlement-form input[type="radio"] {
+        width: auto;
+        margin-right: 8px;
+    }
+
+    .settlement-form .form-text,
+    .settlement-form small {
+        display: block;
+        margin-top: 8px;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .settlement-form .text-danger {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .settlement-error {
+        padding: 15px 18px;
+        border-radius: 10px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        margin-bottom: 22px;
+        font-size: 13px;
+    }
+
+    .settlement-info-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        background: #fffbeb;
+        border: 1px solid #f3dfad;
+        border-left: 5px solid #c49a3d;
+        border-radius: 11px;
+        padding: 17px 19px;
+        margin-top: 10px;
+        color: #785719;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .settlement-info-icon {
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .settlement-info-notice strong {
+        display: block;
+        color: #785719;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .settlement-form-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 23px;
+        margin-top: 25px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .settlement-submit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #142b4a, #235ca8);
+        color: #ffffff !important;
+        border: none;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .settlement-submit-btn:hover {
+        background: #0f223d;
+        box-shadow: 0 5px 15px rgba(20,43,74,.2);
+        transform: translateY(-1px);
+    }
+
+    .settlement-cancel-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 24px;
+        background: #ffffff;
+        color: #475569 !important;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .settlement-cancel-btn:hover {
+        background: #f1f5f9;
+        color: #142b4a !important;
+    }
+
+    .settlement-security-footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #8793a4;
+        font-size: 11px;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .settlement-page {
+            padding: 5px 0 20px;
+        }
+
+        .settlement-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .settlement-header h1 {
+            font-size: 23px;
+        }
+
+        .settlement-card-header {
+            padding: 20px;
+        }
+
+        .settlement-card-body {
+            padding: 20px;
+        }
+
+        .settlement-form-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .settlement-submit-btn,
+        .settlement-cancel-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="settlement-page">
+
+    <!-- Page Header -->
+    <div class="settlement-header">
+        <div>
+            <h1>⚖️ Record Case Settlement</h1>
+            <p>Document the resolution and agreement reached by the parties.</p>
+
+            <div class="settlement-case-badge">
+                <i class="bi bi-hash"></i>
+                Case No. {{ case.case_number }}
+            </div>
+        </div>
+
+        <a href="{% url 'case_detail' case.pk %}"
+           class="settlement-back-btn">
+            ← Back to Case
+        </a>
+    </div>
+
+    <!-- Settlement Form Card -->
+    <div class="settlement-card">
+
+        <div class="settlement-card-header">
+            <div class="settlement-header-icon">
+                <i class="bi bi-handshake"></i>
+            </div>
+
+            <div>
+                <h2>Settlement Information</h2>
+                <p>Enter the details of the agreement and its conditions.</p>
+            </div>
+        </div>
+
+        <div class="settlement-card-body">
+
+            <p class="settlement-intro">
+                Record the settlement details carefully and accurately.
+                Ensure that the outcome, agreement terms, and compliance
+                deadlines reflect what was formally agreed upon by the
+                concerned parties.
+            </p>
+
+            <form method="POST" class="settlement-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="settlement-error">
+                        <strong>⚠ Please correct the following errors:</strong>
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="mb-3">
+
+                        <label for="{{ field.id_for_label }}"
+                               class="form-label">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="form-text text-muted">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">
+                                ⚠ {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+                {% endfor %}
+
+                <!-- Settlement Notice -->
+                <div class="settlement-info-notice">
+                    <span class="settlement-info-icon">📌</span>
+
+                    <div>
+                        <strong>Settlement Documentation Reminder</strong>
+                        Please review the settlement terms and all
+                        applicable dates before saving. This record
+                        will be included in the official case history.
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="settlement-form-actions">
+
+                    <button type="submit" class="settlement-submit-btn">
+                        <i class="bi bi-check2-circle"></i>
+                        Save Settlement
+                    </button>
+
+                    <a href="{% url 'case_detail' case.pk %}"
+                       class="settlement-cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+                <div class="settlement-security-footer">
+                    <i class="bi bi-shield-check"></i>
+                    Barangay Case Management • Official Settlement Record
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

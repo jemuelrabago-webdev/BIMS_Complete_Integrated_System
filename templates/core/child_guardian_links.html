@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Child Guardians{% endblock %}
+
+{% block content %}
+<style>
+    .guardian-page{max-width:1120px;margin:0 auto;padding:10px 0 38px;color:#26384b}
+    .guardian-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}
+    .guardian-head h1{margin:0;color:#142b4a;font-size:27px;font-weight:800}
+    .guardian-head p{margin:7px 0 0;color:#718096;font-size:13px;line-height:1.6}
+    .guardian-back,.guardian-submit{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 15px;border:1px solid #dbe4ee;border-radius:9px;background:#fff;color:#173451;text-decoration:none;font-size:12px;font-weight:750;cursor:pointer}
+    .guardian-submit{border-color:#173451;background:#173451;color:#fff}
+    .guardian-card{margin-bottom:20px;overflow:hidden;border:1px solid #e1e8f0;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(20,43,74,.05)}
+    .guardian-card h2{margin:0;padding:17px 20px;border-bottom:1px solid #e8edf3;color:#173451;font-size:16px}
+    .guardian-card-body{padding:20px}
+    .guardian-child-summary{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:18px;color:#687b91;font-size:12px}
+    .guardian-child-summary strong{color:#26384b}
+    .guardian-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .guardian-form-field label{display:block;margin-bottom:6px;color:#344b63;font-size:12px;font-weight:750}
+    .guardian-form-field .form-control{width:100%;min-height:41px;padding:9px 11px;border:1px solid #d7e1eb;border-radius:8px;background:#fff;color:#26384b;font:inherit;font-size:13px}
+    .guardian-form-field textarea.form-control{min-height:88px;resize:vertical}
+    .guardian-help{display:block;margin-top:5px;color:#7b8b9f;font-size:11px;line-height:1.5}
+    .guardian-error{margin-top:5px;color:#b42318;font-size:12px}
+    .guardian-confirm{grid-column:1/-1;display:flex;align-items:flex-start;gap:9px;color:#344b63;font-size:12px;font-weight:650}
+    .guardian-confirm input{margin-top:2px}
+    .guardian-form-actions{margin-top:16px}
+    .guardian-table-wrap{overflow-x:auto}
+    .guardian-table{width:100%;border-collapse:collapse;min-width:760px}
+    .guardian-table th{padding:12px 14px;background:#142b4a;color:#fff;text-align:left;font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+    .guardian-table td{padding:13px 14px;border-bottom:1px solid #edf1f5;vertical-align:top;font-size:12px}
+    .guardian-account{font-weight:750;color:#253b52}
+    .guardian-muted{margin-top:4px;color:#7b8b9f;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+    .guardian-status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#e8f6ed;color:#16723b;font-size:10px;font-weight:800}
+    .guardian-status.inactive{background:#f1f3f6;color:#657386}
+    .guardian-revoke{display:grid;gap:7px;min-width:185px}
+    .guardian-revoke input{width:100%;min-height:34px;padding:7px 8px;border:1px solid #d7e1eb;border-radius:7px;font-size:11px}
+    .guardian-revoke button{justify-self:start;padding:7px 10px;border:1px solid #e7b8b3;border-radius:7px;background:#fff8f7;color:#a53027;font-size:11px;font-weight:750;cursor:pointer}
+    .guardian-empty{padding:22px;color:#77869a;font-size:13px;text-align:center}
+    @media(max-width:700px){.guardian-head{flex-direction:column}.guardian-form-grid{grid-template-columns:1fr}.guardian-confirm{grid-column:auto}}
+</style>
+
+<main class="guardian-page">
+    <header class="guardian-head">
+        <div>
+            <h1>Manage Child Guardians</h1>
+            <p>Grant a verified resident account read-only access to this child’s immunization history.</p>
+        </div>
+        <a class="guardian-back" href="{% url 'child_health_records' %}">← Back to Child Registry</a>
+    </header>
+
+    <section class="guardian-card">
+        <h2>Child record</h2>
+        <div class="guardian-card-body">
+            <div class="guardian-child-summary">
+                <span><strong>{{ child.child_name }}</strong></span>
+                <span>Date of birth: <strong>{{ child.birth_date|date:"M j, Y" }}</strong></span>
+                <span>Registry status: <strong>{{ child.registry_status }}</strong></span>
+            </div>
+            <h2 style="padding:0 0 14px;border:0">Add verified guardian access</h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="guardian-form-grid">
+                    {% for field in form %}
+                        {% if field.name == "confirm_verification" %}
+                            <label class="guardian-confirm">
+                                {{ field }}
+                                <span>{{ field.label }}{% if field.errors %}<span class="guardian-error">{{ field.errors|join:", " }}</span>{% endif %}</span>
+                            </label>
+                        {% else %}
+                            <div class="guardian-form-field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<span class="guardian-help">{{ field.help_text }}</span>{% endif %}
+                                {% for error in field.errors %}<div class="guardian-error">{{ error }}</div>{% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="guardian-form-actions"><button class="guardian-submit" type="submit">Verify and Link Account</button></div>
+            </form>
+        </div>
+    </section>
+
+    <section class="guardian-card">
+        <h2>Guardian access history</h2>
+        <div class="guardian-table-wrap">
+            {% if guardian_links %}
+                <table class="guardian-table">
+                    <thead><tr><th>Resident account</th><th>Relationship</th><th>Verified by / date</th><th>Status / history</th><th>Action</th></tr></thead>
+                    <tbody>
+                    {% for link in guardian_links %}
+                        <tr>
+                            <td><div class="guardian-account">{{ link.account_application.resident.first_name }} {{ link.account_application.resident.last_name }}</div><div class="guardian-muted">{{ link.account_application.user.get_username }}</div></td>
+                            <td>{{ link.get_relationship_display }}<div class="guardian-muted">{{ link.verification_note }}</div></td>
+                            <td>{{ link.linked_by.get_username|default:"—" }}<div class="guardian-muted">{{ link.linked_at|date:"M j, Y g:i A" }}</div></td>
+                            <td>
+                                {% if link.is_active %}<span class="guardian-status">Active</span>{% else %}<span class="guardian-status inactive">Removed</span>{% endif %}
+                                {% if link.revoked_at %}<div class="guardian-muted">Removed {{ link.revoked_at|date:"M j, Y g:i A" }} by {{ link.revoked_by.get_username|default:"staff" }}. {{ link.revocation_reason }}</div>{% endif %}
+                            </td>
+                            <td>
+                                {% if link.is_active %}
+                                <form class="guardian-revoke" method="post" action="{% url 'child_guardian_revoke' child.pk link.pk %}">
+                                    {% csrf_token %}
+                                    <input type="text" name="reason" maxlength="500" placeholder="Reason for removal" aria-label="Reason for removing access" required>
+                                    <button type="submit">Remove access</button>
+                                </form>
+                                {% else %}—{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="guardian-empty">No guardian accounts are linked to this child yet.</div>
+            {% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}

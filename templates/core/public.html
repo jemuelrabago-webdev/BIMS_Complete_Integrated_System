@@ -1,0 +1,637 @@
+{% extends "base.html" %}
+
+{% block title %}Resident Portal{% endblock %}
+
+{% block public_content %}
+
+<style>
+.resident-portal {
+    min-height: 100vh;
+    padding: clamp(22px, 3vw, 42px) clamp(14px, 3.5vw, 56px) 50px;
+    background: #f4f7fb;
+}
+
+.rp-container {
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+}
+
+.rp-public-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    color: #142b4a;
+}
+.rp-public-identity img,
+.rp-seal-placeholder {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    padding: 3px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid #e3eaf2;
+    object-fit: contain;
+}
+.rp-seal-placeholder { display: grid; place-items: center; font-size: 20px; }
+.rp-identity-name { font-size: 14px; font-weight: 800; overflow-wrap: anywhere; }
+.rp-identity-location { color: #718096; font-size: 11px; }
+
+/* Hero Section */
+.rp-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(30px, 4vw, 52px) clamp(22px, 4vw, 48px);
+    margin-bottom: 35px;
+    background: linear-gradient(135deg, #142b4a 0%, #1c416d 60%, #235ca8 100%);
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(20, 43, 74, 0.16);
+}
+
+.rp-hero::after {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    right: -90px;
+    top: -110px;
+    border: 45px solid rgba(196, 154, 61, 0.13);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.rp-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+}
+
+.rp-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    margin-bottom: 17px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 30px;
+    color: #f5d88b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.rp-hero h1 {
+    color: #ffffff;
+    font-size: clamp(27px, 3.4vw, 42px);
+    font-weight: 900;
+    line-height: 1.2;
+    margin: 0 0 15px;
+}
+
+.rp-hero p {
+    color: #dce6f3;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 600px;
+    margin: 0;
+}
+
+/* Reporting Card */
+.rp-report-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    padding: 27px 30px;
+    margin-bottom: 38px;
+    background: #ffffff;
+    border: 1px solid #e3eaf2;
+    border-left: 5px solid #c49a3d;
+    border-radius: 13px;
+    box-shadow: 0 5px 20px rgba(20, 43, 74, 0.04);
+}
+
+.rp-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 38px;
+}
+.rp-quick-action {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    min-width: 0;
+    min-height: 112px;
+    padding: 19px;
+    border: 1px solid #e3eaf2;
+    border-radius: 12px;
+    background: #fff;
+    color: #142b4a;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(20,43,74,.035);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.rp-quick-copy { flex: 1 1 auto; min-width: 0; }
+.rp-quick-action:hover { transform: translateY(-2px); border-color: #cbd9e7; box-shadow: 0 8px 22px rgba(20,43,74,.07); color: #142b4a; }
+.rp-quick-icon { display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px; border-radius:10px; background:#edf3fa; color:#235ca8; font-size:18px; }
+.rp-quick-action h2 { margin:1px 0 5px; color:#142b4a; font-size:14px; font-weight:800; line-height:1.4; overflow-wrap:anywhere; }
+.rp-quick-action p { margin:0; color:#718096; font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
+.rp-quick-action-primary { border-color:#d9e5f1; background:linear-gradient(145deg,#fff,#f8fbff); }
+
+.rp-report-content {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    flex: 1;
+    min-width: min(230px, 100%);
+}
+
+.rp-report-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    background: #eaf0f8;
+    color: #235ca8;
+    border-radius: 12px;
+    font-size: 25px;
+}
+
+.rp-report-content h2 {
+    color: #142b4a;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.rp-report-content p {
+    color: #8793a3;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.rp-report-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    background: #142b4a;
+    color: #ffffff;
+    border: 1px solid #142b4a;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.rp-report-btn:hover {
+    background: #235ca8;
+    border-color: #235ca8;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* Announcements */
+.rp-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.rp-section-header h2 {
+    color: #142b4a;
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.rp-section-subtitle {
+    color: #8793a3;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.rp-announcement {
+    position: relative;
+    padding: 24px 27px;
+    margin-bottom: 16px;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(20, 43, 74, 0.035);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.rp-announcement:hover {
+    box-shadow: 0 7px 22px rgba(20, 43, 74, 0.07);
+    transform: translateY(-1px);
+}
+
+.rp-announcement-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.rp-announcement h3 {
+    color: #142b4a;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.rp-announcement-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: #fdf6e5;
+    color: #936b17;
+    border: 1px solid #f0dfb2;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+
+.rp-announcement-body {
+    color: #526176;
+    font-size: 13px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.rp-announcement-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 17px;
+    padding-top: 13px;
+    border-top: 1px solid #edf1f5;
+    color: #8793a3;
+    font-size: 11px;
+}
+
+.rp-announcement-filters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:0 0 17px;padding:13px;border:1px solid #e5eaf0;border-radius:11px;background:#fff}
+.rp-announcement-filters label{display:grid;gap:5px;min-width:min(170px,100%);color:#65778c;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.rp-announcement-filters select{width:100%;min-width:0;min-height:38px;padding:7px 10px;border:1px solid #d7e0ea;border-radius:8px;background:#fff;color:#29425d;font:inherit;font-size:12px}
+.rp-announcement-filter-btn{min-height:38px;padding:8px 13px;border:1px solid #183b61;border-radius:8px;background:#183b61;color:white;font-weight:750;cursor:pointer}
+.rp-announcement-tag{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;background:#eef3f8;color:#51677e;font-size:10px;font-weight:800;white-space:nowrap}
+.rp-announcement-tag.urgent{background:#fff0ed;color:#a13e32;border:1px solid #f3d3ce}
+.rp-announcement-tag.important{background:#fff6df;color:#8c6717;border:1px solid #f0e1b8}
+.rp-announcement-tag.pinned{background:#eef3ff;color:#385e94;border:1px solid #d9e4f6}
+.rp-announcement-translation{margin-top:14px;padding-top:12px;border-top:1px solid #edf1f5}
+.rp-announcement-translation summary{color:#315f8d;font-size:11px;font-weight:800;cursor:pointer}
+.rp-announcement-details{display:flex;flex-wrap:wrap;gap:9px 17px;margin-top:13px;color:#718198;font-size:11px}
+.rp-announcement-details a{color:#275f98;font-weight:750}
+
+/* Empty State */
+.rp-empty-state {
+    padding: 24px 25px;
+    background: #ffffff;
+    border: 1px dashed #d9e1ea;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.rp-empty-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.rp-empty-state h3 {
+    color: #526176;
+    font-size: 15px;
+    margin: 0 0 7px;
+}
+
+.rp-empty-state p {
+    color: #8793a3;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* Footer */
+.rp-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 38px;
+    padding-top: 22px;
+    border-top: 1px solid #e1e7ef;
+}
+
+.rp-footer-text {
+    color: #8793a3;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.rp-staff-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #526176;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 9px 14px;
+    background: #ffffff;
+    border: 1px solid #d9e1ea;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.rp-staff-link:hover {
+    color: #235ca8;
+    background: #edf3fa;
+    border-color: #235ca8;
+}
+
+.rp-report-btn:focus-visible,
+.rp-announcement-filter-btn:focus-visible,
+.rp-quick-action:focus-visible,
+.rp-staff-link:focus-visible,
+.rp-announcement-translation summary:focus-visible {
+    outline: 3px solid #c49a3d;
+    outline-offset: 3px;
+}
+
+@media (max-width: 960px) {
+    .rp-quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+    .rp-report-card {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 18px;
+        padding: 22px;
+    }
+
+    .rp-report-content { min-width: 0; }
+    .rp-report-btn { width: 100%; box-sizing: border-box; }
+}
+
+@media (max-width: 640px) {
+    .resident-portal {
+        padding: 20px 14px 32px;
+    }
+
+    .rp-hero {
+        padding: 28px 22px;
+        margin-bottom: 24px;
+        border-radius: 14px;
+    }
+
+    .rp-hero h1 { font-size: clamp(25px, 7vw, 32px); }
+    .rp-hero p { font-size: 13px; line-height: 1.7; }
+
+    .rp-quick-actions { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 28px; }
+    .rp-quick-action { min-height: 0; padding: 16px; }
+    .rp-quick-action p { font-size: 12px; }
+
+    .rp-report-content {
+        align-items: flex-start;
+    }
+
+    .rp-section-header { align-items: flex-start; }
+    .rp-section-header h2 { font-size: 20px; }
+
+    .rp-announcement { padding: 18px; }
+    .rp-announcement-top { gap: 10px; }
+    .rp-announcement-top > div { max-width: 100%; }
+    .rp-announcement-filters { align-items: stretch; }
+    .rp-announcement-filters label { width: 100%; }
+    .rp-announcement-filter-btn { width: 100%; }
+
+    .rp-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 380px) {
+    .resident-portal { padding-inline: 10px; }
+    .rp-public-identity { gap: 9px; }
+    .rp-public-identity img,
+    .rp-seal-placeholder { width: 40px; height: 40px; flex-basis: 40px; }
+    .rp-hero { padding: 24px 17px; }
+    .rp-hero-badge { padding: 6px 10px; font-size: 9px; letter-spacing: .7px; }
+    .rp-quick-action { gap: 10px; padding: 14px; }
+    .rp-quick-icon { width: 34px; height: 34px; flex-basis: 34px; font-size: 16px; }
+    .rp-announcement { padding: 15px; }
+}
+</style>
+
+<div class="resident-portal">
+
+    <div class="rp-container">
+
+        <div class="rp-public-identity">
+            {% if barangay_settings and barangay_settings.barangay_seal %}
+                <img src="{{ barangay_settings.barangay_seal.url }}" alt="{{ barangay_settings.barangay_name|default:'Barangay' }} official seal">
+            {% else %}
+                <span class="rp-seal-placeholder" aria-hidden="true">🏛</span>
+            {% endif %}
+            <div>
+                <div class="rp-identity-name">{{ barangay_settings.barangay_name|default:"Barangay Lindongan" }}</div>
+                <div class="rp-identity-location">
+                    {% if barangay_settings.municipality %}{{ barangay_settings.municipality }}{% else %}Baroy{% endif %}
+                    {% if barangay_settings.province %}, {{ barangay_settings.province }}{% else %}, Lanao del Norte{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Welcome / Hero Section -->
+        <section class="rp-hero">
+
+            <div class="rp-hero-content">
+
+                <div class="rp-hero-badge">
+                    OFFICIAL COMMUNITY PORTAL
+                </div>
+
+                <h1>Barangay Public Portal</h1>
+
+                <p>
+                    Welcome to the official community portal of
+                    {{ barangay_settings.barangay_name|default:"Barangay Lindongan" }}.
+                    Stay informed about announcements and access public services online.
+                </p>
+
+            </div>
+
+        </section>
+
+        <section class="rp-quick-actions" aria-label="Public services">
+            <a class="rp-quick-action" href="#announcements">
+                <span class="rp-quick-icon" aria-hidden="true">📢</span>
+            <div class="rp-quick-copy"><h2>Browse Announcements</h2><p>Read current barangay notices and community updates.</p></div>
+            </a>
+            <a class="rp-quick-action rp-quick-action-primary" href="{% url 'public_ticket_create' %}">
+                <span class="rp-quick-icon" aria-hidden="true">⚑</span>
+            <div class="rp-quick-copy"><h2>Report an Incident</h2><p>Send a non-emergency report to the barangay for review.</p></div>
+            </a>
+            <a class="rp-quick-action" href="{% url 'login' %}">
+                <span class="rp-quick-icon" aria-hidden="true">♙</span>
+            <div class="rp-quick-copy"><h2>Resident Sign In</h2><p>Access your resident account and certificate requests.</p></div>
+            </a>
+        </section>
+
+        <!-- Announcements Section -->
+        <section class="rp-announcements-section" id="announcements">
+
+            <div class="rp-section-header">
+
+                <div>
+                    <h2>Community Announcements</h2>
+
+                    <div class="rp-section-subtitle">
+                        Stay updated with the latest barangay news and notices.
+                    </div>
+                </div>
+
+                <span class="rp-announcement-badge">
+                    📌 Public Notices
+                </span>
+
+            </div>
+
+            <form class="rp-announcement-filters" method="get" action="{% url 'public_portal' %}#announcements">
+                <label for="announcement-category">Category
+                    <select id="announcement-category" name="category">
+                        <option value="">All notices</option>
+                        {% for value,label in announcement_categories %}<option value="{{ value }}" {% if announcement_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label for="announcement-language">Language
+                    <select id="announcement-language" name="lang">
+                        <option value="en" {% if announcement_language == 'en' %}selected{% endif %}>English</option>
+                        <option value="bisaya" {% if announcement_language == 'bisaya' %}selected{% endif %}>Bisaya</option>
+                    </select>
+                </label>
+                <button class="rp-announcement-filter-btn" type="submit">Show notices</button>
+            </form>
+
+            {% for a in announcements %}
+
+                <article class="rp-announcement">
+
+                    <div class="rp-announcement-top">
+
+                        <h3>{{ a.display_title|default:a.title }}</h3>
+
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                            {% if a.is_pinned %}<span class="rp-announcement-tag pinned">📌 Pinned</span>{% endif %}
+                            <span class="rp-announcement-tag">{{ a.get_category_display }}</span>
+                            <span class="rp-announcement-tag {% if a.priority == 'URGENT' %}urgent{% elif a.priority == 'IMPORTANT' %}important{% endif %}">{{ a.get_priority_display }}</span>
+                        </div>
+
+                    </div>
+
+                    <div class="rp-announcement-body">
+                        {{ a.display_body|default:a.body|linebreaksbr }}
+                    </div>
+
+                    {% if announcement_language == 'en' and a.body_bisaya %}
+                        <details class="rp-announcement-translation"><summary>Basaha sa Bisaya{% if a.title_bisaya %}: {{ a.title_bisaya }}{% endif %}</summary><div class="rp-announcement-body" style="margin-top:9px;">{{ a.body_bisaya|linebreaksbr }}</div></details>
+                    {% elif announcement_language == 'bisaya' and a.body_bisaya %}
+                        <details class="rp-announcement-translation"><summary>Read in English: {{ a.title }}</summary><div class="rp-announcement-body" style="margin-top:9px;">{{ a.body|linebreaksbr }}</div></details>
+                    {% elif announcement_language == 'bisaya' %}
+                        <div style="margin-top:10px;color:#8a6a27;font-size:11px;">Bisaya translation not provided; showing the English notice.</div>
+                    {% endif %}
+
+                    {% if a.venue or a.contact_person or a.contact_number or a.attachment %}
+                        <div class="rp-announcement-details">
+                            {% if a.venue %}<span>📍 {{ a.venue }}</span>{% endif %}
+                            {% if a.contact_person or a.contact_number %}<span>☎ {% if a.contact_person %}{{ a.contact_person }}{% endif %}{% if a.contact_number %} · {{ a.contact_number }}{% endif %}</span>{% endif %}
+                            {% if a.attachment %}<a href="{% url 'announcement_attachment' a.pk %}">📎 View attachment</a>{% endif %}
+                        </div>
+                    {% endif %}
+
+                    <div class="rp-announcement-footer">
+                        🗓️ Published {{ a.approved_at|default:a.created_at|date:"M d, Y" }}
+                        {% if a.publish_until %}<span>· Notice ends {{ a.publish_until|date:"M d, Y" }}</span>{% endif %}
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="rp-empty-state">
+
+                    <div class="rp-empty-icon">
+                        📭
+                    </div>
+
+                    <h3>No Current Announcements</h3>
+
+                    <p>
+                        There are no public announcements at this time.
+                        Please check back for future updates.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        <!-- Public Safety Reminder -->
+        <div style="margin-top: 25px; padding: 15px 18px; background: #fff5f3; border: 1px solid #ffd8d2; border-radius: 9px; color: #87524e; font-size: 12px; line-height: 1.7;">
+            <strong style="color: #a12622;">⚠️ Public Safety Reminder:</strong>
+            Do not submit medical details or immediate emergencies through
+            this portal. Contact the appropriate emergency services directly
+            for urgent assistance.
+        </div>
+
+        <!-- Footer / Staff Login -->
+        <footer class="rp-footer">
+
+            <div class="rp-footer-text">
+                {{ barangay_settings.barangay_name|default:"Barangay Lindongan" }}
+                {% if barangay_settings.municipality %} · {{ barangay_settings.municipality }}{% endif %}
+                {% if barangay_settings.province %}, {{ barangay_settings.province }}{% endif %}
+                {% if barangay_settings.contact_number %}<br>Contact: {{ barangay_settings.contact_number }}{% endif %}
+                {% if barangay_settings.official_email %}<br>{{ barangay_settings.official_email }}{% endif %}
+                <br>Official Community Information and Public Service Portal
+            </div>
+
+            <a class="rp-staff-link" href="{% url 'login' %}">
+                🔐 Staff Login
+            </a>
+
+        </footer>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,1000 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+/* =========================================================
+   BIMS CASH MANAGEMENT HISTORY
+   Clean, professional, responsive financial interface
+========================================================= */
+
+.cash-history-page {
+    color: #152c48;
+    font-family: inherit;
+    padding: 24px 28px;
+    background: #f3f6fb;
+    min-height: 100vh;
+}
+
+.cash-history-page * {
+    box-sizing: border-box;
+}
+
+/* PAGE HEADER */
+.cash-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.cash-history-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #c49a26;
+    margin-bottom: 8px;
+}
+
+.cash-history-title {
+    color: #122b47;
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.cash-history-subtitle {
+    color: #718096;
+    font-size: 14px;
+    margin: 0;
+}
+
+.cash-history-page .back-button {
+    border: 1px solid #d9e2ef;
+    background: #fff;
+    color: #193653;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.cash-history-page .back-button:hover {
+    background: #193653;
+    border-color: #193653;
+    color: #fff;
+}
+
+/* SUMMARY CARDS */
+.cash-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.cash-summary-card {
+    background: #fff;
+    border: 1px solid #e0e7f0;
+    border-radius: 10px;
+    padding: 22px 24px;
+    min-width: 0;
+}
+
+.cash-summary-label {
+    color: #75849a;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.cash-summary-value {
+    font-size: 25px;
+    line-height: 1.3;
+    font-weight: 800;
+    color: #183653;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.cash-summary-value.deduction {
+    color: #b93832;
+}
+
+.cash-summary-note {
+    color: #8a97a8;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* FILTER PANEL */
+.cash-filter-panel {
+    background: #fff;
+    border: 1px solid #e0e7f0;
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+}
+
+.cash-section-title {
+    font-size: 16px;
+    font-weight: 750;
+    color: #183653;
+    margin: 0 0 18px;
+}
+
+.cash-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.cash-filter-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #52657c;
+    margin-bottom: 7px;
+}
+
+.cash-history-page .cash-filter-field .form-control,
+.cash-history-page .cash-filter-field .form-select {
+    height: 42px;
+    width: 100%;
+    border: 1px solid #d9e2ed;
+    border-radius: 7px;
+    background-color: #fff;
+    color: #263b52;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.cash-history-page .cash-filter-field .form-control:focus,
+.cash-history-page .cash-filter-field .form-select:focus {
+    border-color: #193653;
+    box-shadow: 0 0 0 2px rgba(25, 54, 83, .08);
+}
+
+.cash-filter-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.cash-history-page .cash-btn-primary {
+    background: #193653;
+    border: 1px solid #193653;
+    color: #fff;
+    border-radius: 7px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cash-history-page .cash-btn-primary:hover {
+    background: #24496e;
+    border-color: #24496e;
+    color: #fff;
+}
+
+.cash-history-page .cash-btn-reset {
+    background: #fff;
+    border: 1px solid #d9e2ed;
+    color: #52657c;
+    border-radius: 7px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cash-history-page .cash-btn-reset:hover {
+    background: #f1f5f9;
+    color: #193653;
+}
+
+/* SEARCH AND PRINT */
+.cash-history-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.cash-history-search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.cash-history-search input {
+    width: 100%;
+    height: 42px;
+    padding: 10px 14px 10px 38px;
+    border: 1px solid #dce4ee;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 13px;
+    color: #263b52;
+}
+
+.cash-history-search input:focus {
+    outline: none;
+    border-color: #193653;
+    box-shadow: 0 0 0 2px rgba(25, 54, 83, .08);
+}
+
+.cash-history-search i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8997a8;
+}
+
+.cash-history-page .cash-print-button {
+    height: 42px;
+    padding: 10px 17px;
+    background: #193653;
+    color: #fff;
+    border: 1px solid #193653;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.cash-history-page .cash-print-button:hover {
+    background: #24496e;
+    color: #fff;
+}
+
+/* TABLE PANEL */
+.cash-table-panel {
+    background: #fff;
+    border: 1px solid #e0e7f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.cash-table-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid #e7edf4;
+}
+
+.cash-table-heading h3 {
+    color: #193653;
+    font-size: 16px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.cash-record-count {
+    background: #edf2f7;
+    color: #52657c;
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* TABLE */
+.cash-history-page .cash-history-table {
+    margin: 0;
+    width: 100%;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.cash-history-page .cash-history-table thead th {
+    background: #193653;
+    color: #fff;
+    border: none;
+    padding: 13px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.cash-history-page .cash-history-table tbody td {
+    padding: 14px;
+    color: #53657b;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.cash-history-page .cash-history-table tbody tr:hover {
+    background: #f7f9fc;
+}
+
+.cash-history-page .cash-history-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.cash-history-page .date-cell {
+    color: #344b63;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.cash-history-page .transaction-description {
+    color: #263c54;
+    font-weight: 650;
+    min-width: 150px;
+    overflow-wrap: anywhere;
+}
+
+.cash-history-page .transaction-remarks {
+    display: block;
+    color: #8a97a8;
+    font-size: 12px;
+    margin-top: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 260px;
+}
+
+.cash-history-page .reference-cell {
+    white-space: nowrap;
+    color: #718096;
+}
+
+.cash-history-page .transaction-amount {
+    color: #193653;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+/* TYPE LABELS */
+.cash-history-page .transaction-type-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cash-history-page .bank-badge {
+    background: #eaf1fb;
+    color: #28568a;
+}
+
+.cash-history-page .deduction-badge {
+    background: #fff3dc;
+    color: #8a6414;
+}
+
+/* STATUS LABELS */
+.cash-history-page .status-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cash-history-page .verified-badge {
+    background: #e8f4ec;
+    color: #267347;
+}
+
+.cash-history-page .pending-badge {
+    background: #fff3d9;
+    color: #8b6714;
+}
+
+.cash-history-page .rejected-badge {
+    background: #fbeaea;
+    color: #b33737;
+}
+
+.cash-history-page .cancelled-badge {
+    background: #edf0f4;
+    color: #5d6877;
+}
+
+.cash-history-page .default-badge {
+    background: #edf2f7;
+    color: #52657c;
+}
+
+/* PERSONNEL */
+.cash-history-page .personnel-cell {
+    min-width: 130px;
+    white-space: normal;
+}
+
+.cash-history-page .personnel-name {
+    color: #344b63;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cash-history-page .verification-date {
+    display: block;
+    color: #8a97a8;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* DOCUMENT LINK */
+.cash-history-page .document-button {
+    display: inline-block;
+    padding: 6px 10px;
+    background: #edf2f7;
+    color: #193653;
+    border: 1px solid #dce4ee;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cash-history-page .document-button:hover {
+    background: #193653;
+    color: #fff;
+}
+
+.cash-history-page .no-document {
+    color: #a0aaba;
+}
+
+/* EMPTY STATES */
+.cash-history-page .empty-state {
+    padding: 35px 15px;
+    text-align: center;
+}
+
+.cash-history-page .empty-state h6 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #344b63;
+    margin-bottom: 6px;
+}
+
+.cash-history-page .empty-state p {
+    font-size: 12px;
+    color: #8a97a8;
+}
+
+.cash-history-page #searchNoResults {
+    display: none;
+}
+
+/* TABLE FOOTER */
+.cash-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 13px 20px;
+    background: #f8fafc;
+    border-top: 1px solid #e7edf4;
+    font-size: 12px;
+    color: #718096;
+}
+
+.cash-table-footer strong {
+    color: #193653;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .cash-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .cash-history-page {
+        padding: 18px 14px;
+    }
+
+    .cash-history-title {
+        font-size: 22px;
+    }
+
+    .cash-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .cash-summary-card {
+        padding: 17px 20px;
+    }
+
+    .cash-summary-value {
+        font-size: 22px;
+    }
+
+    .cash-filter-panel {
+        padding: 18px;
+    }
+
+    .cash-filter-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .cash-history-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+
+    .cash-history-page .cash-print-button {
+        width: 100%;
+    }
+
+    .cash-table-heading {
+        padding: 15px;
+    }
+
+    .cash-table-footer {
+        padding: 12px 15px;
+    }
+}
+
+/* PRINT REPORT */
+@media print {
+    @page {
+        size: landscape;
+        margin: 10mm;
+    }
+
+    body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 9pt !important;
+    }
+
+    nav,
+    .sidebar,
+    .navbar,
+    form,
+    .cash-history-toolbar,
+    .back-button,
+    .btn,
+    button {
+        display: none !important;
+    }
+
+    .cash-history-page {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: auto !important;
+        width: 100% !important;
+    }
+
+    .cash-summary-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+    }
+
+    .cash-summary-card,
+    .cash-table-panel {
+        border: 1px solid #ccc !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .cash-summary-card {
+        padding: 10px !important;
+    }
+
+    .cash-summary-value {
+        font-size: 14pt !important;
+    }
+
+    .cash-table-heading {
+        padding: 8px !important;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+    .cash-history-page .cash-history-table {
+        width: 100% !important;
+        font-size: 7.5pt !important;
+        border-collapse: collapse !important;
+    }
+
+    .cash-history-page .cash-history-table th,
+    .cash-history-page .cash-history-table td {
+        border: 1px solid #bbb !important;
+        padding: 5px !important;
+        color: #000 !important;
+    }
+
+    .cash-history-page .cash-history-table thead th {
+        background: #193653 !important;
+        color: #fff !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .cash-history-page .cash-history-table tr {
+        break-inside: avoid !important;
+    }
+
+    .cash-history-page .cash-history-table a {
+        display: none !important;
+    }
+
+    .cash-table-footer {
+        background: #fff !important;
+        border-top: 1px solid #ccc !important;
+    }
+}
+</style>
+
+<div class="cash-history-page">
+
+    <!-- PAGE HEADER -->
+    <div class="cash-history-header">
+        <div>
+            <div class="cash-history-eyebrow">FINANCIAL MANAGEMENT</div>
+            <h2 class="cash-history-title">Cash Management History</h2>
+            <p class="cash-history-subtitle">
+                Review and monitor all recorded cash transactions.
+            </p>
+        </div>
+
+        <a href="{% url 'cash_management' %}" class="back-button">
+            <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="cash-summary-grid">
+
+        <div class="cash-summary-card">
+            <div class="cash-summary-label">Total Bank Deposits</div>
+            <h3 class="cash-summary-value">
+                ₱{{ total_deposits|floatformat:2|default:"0.00" }}
+            </h3>
+            <p class="cash-summary-note">All recorded deposit entries</p>
+        </div>
+
+        <div class="cash-summary-card">
+            <div class="cash-summary-label">Total Cash Deductions</div>
+            <h3 class="cash-summary-value deduction">
+                ₱{{ total_deductions|floatformat:2|default:"0.00" }}
+            </h3>
+            <p class="cash-summary-note">All recorded deduction entries</p>
+        </div>
+
+        <div class="cash-summary-card">
+            <div class="cash-summary-label">Total Transactions</div>
+            <h3 class="cash-summary-value">
+                {{ total_transactions|default:0 }}
+            </h3>
+            <p class="cash-summary-note">Records matching your filters</p>
+        </div>
+
+    </div>
+
+    <!-- FILTER PANEL -->
+    <div class="cash-filter-panel">
+
+        <h3 class="cash-section-title">Filter Transactions</h3>
+
+        <form method="get">
+            <div class="cash-filter-grid">
+
+                <div class="cash-filter-field">
+                    <label for="cashDateFrom">Date From</label>
+                    <input type="date"
+                           id="cashDateFrom"
+                           name="date_from"
+                           value="{{ date_from }}"
+                           class="form-control">
+                </div>
+
+                <div class="cash-filter-field">
+                    <label for="cashDateTo">Date To</label>
+                    <input type="date"
+                           id="cashDateTo"
+                           name="date_to"
+                           value="{{ date_to }}"
+                           class="form-control">
+                </div>
+
+                <div class="cash-filter-field">
+                    <label for="cashTransactionType">Transaction Type</label>
+                    <select id="cashTransactionType"
+                            name="transaction_type"
+                            class="form-select">
+                        <option value="">All Types</option>
+                        <option value="BANK_DEPOSIT"
+                            {% if selected_type == "BANK_DEPOSIT" %}selected{% endif %}>
+                            Bank Deposit
+                        </option>
+                        <option value="CASH_DEDUCTION"
+                            {% if selected_type == "CASH_DEDUCTION" %}selected{% endif %}>
+                            Cash Deduction
+                        </option>
+                    </select>
+                </div>
+
+                <div class="cash-filter-field">
+                    <label for="cashTransactionStatus">Transaction Status</label>
+                    <select id="cashTransactionStatus"
+                            name="status"
+                            class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING"
+                            {% if selected_status == "PENDING" %}selected{% endif %}>
+                            Pending
+                        </option>
+                        <option value="VERIFIED"
+                            {% if selected_status == "VERIFIED" %}selected{% endif %}>
+                            Verified
+                        </option>
+                        <option value="REJECTED"
+                            {% if selected_status == "REJECTED" %}selected{% endif %}>
+                            Rejected
+                        </option>
+                        <option value="CANCELLED"
+                            {% if selected_status == "CANCELLED" %}selected{% endif %}>
+                            Cancelled
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="cash-filter-actions">
+                <button type="submit" class="cash-btn-primary">
+                    <i class="bi bi-funnel me-1"></i> Apply Filters
+                </button>
+
+                <a href="{% url 'cash_management_history' %}"
+                   class="cash-btn-reset">
+                    Reset Filters
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- SEARCH AND PRINT -->
+    <div class="cash-history-toolbar">
+
+        <div class="cash-history-search">
+            <i class="bi bi-search"></i>
+            <input type="text"
+                   id="cashHistorySearch"
+                   placeholder="Search description, reference, or personnel...">
+        </div>
+
+        <button type="button"
+                onclick="window.print()"
+                class="cash-print-button">
+            <i class="bi bi-printer me-2"></i>Print History
+        </button>
+
+    </div>
+
+    <!-- TRANSACTION RECORDS -->
+    <div class="cash-table-panel">
+
+        <div class="cash-table-heading">
+            <h3>Transaction Records</h3>
+            <span class="cash-record-count">
+                {{ entries|length }} Records
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table cash-history-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Reference</th>
+                        <th class="text-end">Amount</th>
+                        <th>Status</th>
+                        <th>Entered By</th>
+                        <th>Verified By</th>
+                        <th>Document</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for entry in entries %}
+                    <tr>
+
+                        <td class="date-cell">
+                            {{ entry.transaction_date|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+                            {% if entry.transaction_type == "BANK_DEPOSIT" %}
+                                <span class="transaction-type-badge bank-badge">
+                                    Bank Deposit
+                                </span>
+                            {% else %}
+                                <span class="transaction-type-badge deduction-badge">
+                                    Cash Deduction
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="transaction-description">
+                                {{ entry.description }}
+                            </div>
+
+                            {% if entry.verification_remarks %}
+                                <small class="transaction-remarks">
+                                    {{ entry.verification_remarks }}
+                                </small>
+                            {% endif %}
+                        </td>
+
+                        <td class="reference-cell">
+                            {{ entry.reference_number|default:"—" }}
+                        </td>
+
+                        <td class="text-end transaction-amount">
+                            ₱{{ entry.amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            {% if entry.status == "VERIFIED" %}
+                                <span class="status-badge verified-badge">Verified</span>
+                            {% elif entry.status == "PENDING" %}
+                                <span class="status-badge pending-badge">Pending</span>
+                            {% elif entry.status == "REJECTED" %}
+                                <span class="status-badge rejected-badge">Rejected</span>
+                            {% elif entry.status == "CANCELLED" %}
+                                <span class="status-badge cancelled-badge">Cancelled</span>
+                            {% else %}
+                                <span class="status-badge default-badge">
+                                    {{ entry.get_status_display }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="personnel-cell">
+                            {% if entry.entered_by %}
+                                <div class="personnel-name">
+                                    {{ entry.entered_by.get_full_name|default:entry.entered_by.username }}
+                                </div>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td class="personnel-cell">
+                            {% if entry.verified_by %}
+                                <div class="personnel-name">
+                                    {{ entry.verified_by.get_full_name|default:entry.verified_by.username }}
+                                </div>
+
+                                {% if entry.verified_at %}
+                                    <small class="verification-date">
+                                        {{ entry.verified_at|date:"M d, Y h:i A" }}
+                                    </small>
+                                {% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if entry.supporting_document %}
+                                <a href="{{ entry.supporting_document.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="document-button">
+                                    <i class="bi bi-file-earmark-text me-1"></i>View
+                                </a>
+                            {% else %}
+                                <span class="no-document">—</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <h6>No Transactions Found</h6>
+                                <p class="mb-0">
+                                    Try adjusting your filters or check back later.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    <!-- LIVE SEARCH EMPTY STATE -->
+                    <tr id="searchNoResults">
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <h6>No Matching Transactions</h6>
+                                <p class="mb-0">Try another search keyword.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TABLE FOOTER -->
+        <div class="cash-table-footer">
+            <span>
+                Total records displayed:
+                <strong>{{ entries|length }}</strong>
+            </span>
+
+            <span>
+                Authorized financial records
+            </span>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- LIVE SEARCH -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("cashHistorySearch");
+    const table = document.querySelector(".cash-history-table");
+    const noResultsRow = document.getElementById("searchNoResults");
+
+    if (!searchInput || !table) return;
+
+    const rows = Array.from(table.querySelectorAll("tbody tr"))
+        .filter(row => row.id !== "searchNoResults");
+
+    searchInput.addEventListener("input", function () {
+        const searchTerm = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const rowText = row.textContent.toLowerCase();
+            const matches = rowText.includes(searchTerm);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        if (noResultsRow) {
+            noResultsRow.style.display =
+                visibleCount === 0 && searchTerm !== "" ? "" : "none";
+        }
+    });
+});
+</script>
+
+{% endblock %}

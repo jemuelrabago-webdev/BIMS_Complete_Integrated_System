@@ -1,0 +1,2413 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}BIMS{% endblock %} | Barangay Information Management</title>
+
+    <style>
+        :root {
+            --navy: #142b4a;
+            --navy-dark: #0d1e35;
+            --navy-light: #203d62;
+            --blue: #2864a5;
+            --blue-light: #edf4fc;
+            --gold: #d6ad5c;
+            --gold-light: #f5e8c8;
+
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --line: #e1e8f0;
+            --text: #18283e;
+            --muted: #718096;
+
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --warning: #a16207;
+            --warning-bg: #fef3c7;
+
+            --sidebar-width: 265px;
+            --topbar-height: 76px;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+
+            --shadow-sm: 0 2px 8px rgba(20, 43, 74, 0.05);
+            --shadow-md: 0 8px 24px rgba(20, 43, 74, 0.08);
+            --transition: 0.25s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Inter, system-ui, -apple-system,
+                         BlinkMacSystemFont, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        a {
+            color: var(--blue);
+            transition: var(--transition);
+        }
+
+        /* =========================================
+           MAIN APPLICATION LAYOUT
+        ========================================= */
+
+        .app {
+            display: grid;
+            grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        /* =========================================
+           SIDEBAR
+        ========================================= */
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            display: flex;
+            flex-direction: column;
+
+            padding: 25px 17px;
+
+            color: #ffffff;
+            background:
+                radial-gradient(
+                    circle at top right,
+                    rgba(214, 173, 92, 0.12),
+                    transparent 35%
+                ),
+                linear-gradient(
+                    180deg,
+                    var(--navy) 0%,
+                    var(--navy-dark) 100%
+                );
+
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            scrollbar-width: thin;
+            scrollbar-color: #38516e transparent;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 4px 8px 24px;
+            margin-bottom: 18px;
+
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+            overflow: hidden;
+            background: #ffffff;
+
+            padding: 5px;
+            box-shadow: 0 4px 14px rgba(214, 173, 92, 0.18);
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .brand {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 850;
+            letter-spacing: 1.5px;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+
+        .subbrand {
+            margin: 5px 0 0;
+            color: #b8c9dd;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .nav-section-label {
+            padding: 10px 12px 8px;
+            color: #849bb7;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .mobile-nav-toggle {
+            display: none;
+            width: 100%;
+            min-height: 44px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border: 1px solid rgba(255, 255, 255, .16);
+            border-radius: 9px;
+            color: #ffffff;
+            background: rgba(255, 255, 255, .08);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 750;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .mobile-nav-toggle:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        .mobile-nav-toggle-copy {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mobile-nav-toggle svg {
+            display: block;
+            width: 19px;
+            height: 19px;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .mobile-nav-chevron {
+            transition: transform .18s ease;
+        }
+
+        .sidebar.nav-expanded .mobile-nav-chevron {
+            transform: rotate(180deg);
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav a {
+            position: relative;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            min-height: 44px;
+            padding: 11px 13px;
+
+            border-radius: 10px;
+
+            color: #d6e1ef;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 550;
+
+            transition:
+                background var(--transition),
+                color var(--transition),
+                transform var(--transition);
+        }
+
+        .nav a .nav-icon {
+            width: 22px;
+            min-width: 22px;
+            text-align: center;
+            font-size: 17px;
+            opacity: 0.9;
+        }
+
+        .nav a:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.09);
+            transform: translateX(3px);
+        }
+
+        .nav a:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        .nav a.active {
+            color: #ffffff;
+            background: linear-gradient(
+                90deg,
+                rgba(214, 173, 92, 0.2),
+                rgba(214, 173, 92, 0.07)
+            );
+            font-weight: 750;
+        }
+
+        .nav a.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 9px;
+            bottom: 9px;
+            width: 3px;
+            border-radius: 0 5px 5px 0;
+            background: var(--gold);
+        }
+
+        /* =========================================
+           MAIN CONTENT
+        ========================================= */
+
+        .main {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =========================================
+           TOPBAR
+        ========================================= */
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+
+            min-height: var(--topbar-height);
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+
+            padding: 12px 30px;
+
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 2px 8px rgba(20, 43, 74, 0.025);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .topbar-title {
+            color: var(--navy);
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.1px;
+        }
+
+        .topbar-subtitle {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 14px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 10px;
+            border-radius: 12px;
+            background: #f7f9fc;
+            border: 1px solid var(--line);
+        }
+
+        .topbar-notifications {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            margin-left: 3px;
+            flex: 0 0 36px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            color: #49617b;
+            background: #ffffff;
+            text-decoration: none;
+            transition: color .15s ease, border-color .15s ease, background .15s ease;
+        }
+
+        .topbar-notifications:hover {
+            color: var(--navy);
+            border-color: #c8d5e3;
+            background: #f3f7fb;
+        }
+
+        .topbar-notifications:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        .topbar-notifications svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .topbar-notification-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 18px;
+            height: 18px;
+            display: grid;
+            place-items: center;
+            padding: 0 5px;
+            border: 2px solid #ffffff;
+            border-radius: 999px;
+            color: #ffffff;
+            background: #c3423f;
+            font-size: 9px;
+            line-height: 1;
+            font-weight: 850;
+        }
+
+        .login-notification-overlay {
+            position: fixed;
+            top: calc(var(--topbar-height) + 12px);
+            right: clamp(12px, 2.4vw, 30px);
+            z-index: 1200;
+            width: min(440px, calc(100vw - 24px));
+            pointer-events: none;
+        }
+
+        .login-notification-dialog {
+            width: 100%;
+            max-height: calc(100vh - var(--topbar-height) - 28px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #e4eaf1;
+            border-radius: 15px;
+            background: #ffffff;
+            box-shadow: 0 16px 42px rgba(4, 18, 34, .2);
+            animation: notificationPopupIn .18s ease-out;
+            pointer-events: auto;
+        }
+
+        @keyframes notificationPopupIn {
+            from { opacity: 0; transform: translateY(8px) scale(.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .login-notification-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 15px 16px 13px;
+            border-bottom: 1px solid #edf1f5;
+        }
+
+        .login-notification-heading-icon {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            border-radius: 12px;
+            color: #8b641e;
+            background: #fbf2df;
+        }
+
+        .login-notification-heading-icon svg {
+            width: 19px;
+            height: 19px;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .login-notification-heading-copy { flex: 1; min-width: 0; }
+        .login-notification-heading h2 { margin: 1px 0 3px; color: #17324f; font-size: 15px; line-height: 1.3; }
+        .login-notification-heading p { margin: 0; color: #75849a; font-size: 11px; line-height: 1.4; }
+
+        .login-notification-close {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            border: 1px solid #e5eaf0;
+            border-radius: 10px;
+            color: #718096;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .login-notification-close:hover { color: #17324f; background: #f4f7fa; }
+        .login-notification-close svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+        .login-notification-list { padding: 7px 12px; overflow-y: auto; }
+
+        .login-notification-item {
+            display: block;
+            padding: 10px 8px;
+            border-bottom: 1px solid #edf1f5;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .login-notification-item:last-child { border-bottom: 0; }
+        .login-notification-item:hover { border-radius: 10px; background: #f7f9fc; }
+        .login-notification-item-title { display: block; color: #203b59; font-size: 12px; font-weight: 800; }
+        .login-notification-item-message { display: block; margin-top: 3px; color: #687a90; font-size: 11px; line-height: 1.45; }
+        .login-notification-item-time { display: block; margin-top: 5px; color: #91a0b2; font-size: 10px; }
+        .login-notification-more { margin: 0 8px 5px; color: #75849a; font-size: 10px; }
+
+        .login-notification-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            padding: 11px 16px 13px;
+            border-top: 1px solid #edf1f5;
+            background: #fbfcfe;
+        }
+
+        .login-notification-dismiss {
+            min-height: 34px;
+            padding: 7px 11px;
+            border: 1px solid #dce4ec;
+            border-radius: 8px;
+            color: #52677e;
+            background: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .login-notification-dismiss:hover { background: #f2f6fa; }
+
+        @media (max-width: 600px) {
+            .login-notification-overlay { top: 108px; right: 10px; width: calc(100vw - 20px); }
+            .login-notification-dialog { max-height: calc(100vh - 120px); }
+        }
+        /* ACTIVE FISCAL YEAR */
+        .fiscal-year-display {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 13px;
+            border-radius: 12px;
+            background: #fffaf0;
+            border: 1px solid #ead8ad;
+            white-space: nowrap;
+        }
+
+        .fiscal-year-icon {
+            font-size: 18px;
+            color: #a87920;
+        }
+
+        .fiscal-year-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.3;
+        }
+
+        .fiscal-year-label {
+            color: #92713a;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .fiscal-year-value {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 850;
+        }
+        .fiscal-year-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+        }
+
+        .fiscal-year-input {
+            width: 78px;
+            min-width: 0;
+            height: 34px;
+            padding: 5px 7px;
+            border: 1px solid #d8c18f;
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .fiscal-year-button {
+            min-height: 34px;
+            padding: 6px 10px;
+            font-size: 11px;
+        }
+        @media (max-width: 600px) {
+            .fiscal-year-display {
+                padding: 5px 8px;
+                gap: 5px;
+            }
+
+            .fiscal-year-icon {
+                font-size: 15px;
+            }
+
+            .fiscal-year-label {
+                font-size: 8px;
+            }
+
+            .fiscal-year-value {
+                font-size: 11px;
+            }
+        }
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+            background: var(--navy);
+            color: var(--gold-light);
+
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.35;
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--navy);
+        }
+
+        .user-role {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        /* =========================================
+           CONTENT AREA
+        ========================================= */
+
+        .content {
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px;
+            flex: 1;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--navy);
+            font-size: 27px;
+            font-weight: 850;
+            line-height: 1.3;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            color: var(--navy);
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        h3 {
+            color: var(--navy);
+            font-size: 16px;
+            font-weight: 750;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        /* =========================================
+           DASHBOARD GRID
+        ========================================= */
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        /* =========================================
+           CARDS
+        ========================================= */
+
+        .card {
+            min-width: 0;
+            padding: 23px;
+
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+
+            box-shadow: var(--shadow-sm);
+
+            transition:
+                transform var(--transition),
+                box-shadow var(--transition),
+                border-color var(--transition);
+        }
+
+        .card:hover {
+            border-color: #d0dbea;
+            box-shadow: var(--shadow-md);
+        }
+
+        .metric {
+            margin-top: 10px;
+            color: var(--navy);
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1.2;
+            letter-spacing: -0.8px;
+        }
+
+        /* =========================================
+           BUTTONS
+        ========================================= */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            min-height: 40px;
+            padding: 10px 17px;
+
+            border: 1px solid transparent;
+            border-radius: 10px;
+
+            background: var(--blue);
+            color: #ffffff;
+
+            font-size: 13px;
+            font-weight: 750;
+            text-decoration: none;
+
+            cursor: pointer;
+
+            transition:
+                transform var(--transition),
+                box-shadow var(--transition),
+                background var(--transition);
+        }
+
+        .btn:hover {
+            background: #1e4f88;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(35, 92, 168, 0.2);
+        }
+
+        .btn:focus-visible {
+            outline: 3px solid rgba(214, 173, 92, 0.5);
+            outline-offset: 2px;
+        }
+
+        .btn.secondary {
+            background: var(--blue-light);
+            color: var(--navy);
+            border-color: #dce7f5;
+            box-shadow: none;
+        }
+
+        .btn.secondary:hover {
+            background: #dce9f8;
+            color: var(--navy);
+        }
+
+        .btn.gold {
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        .btn.gold:hover {
+            background: #e5c47f;
+            color: var(--navy);
+        }
+
+        .btn.danger {
+            background: #b91c1c;
+            color: white;
+        }
+
+        /* =========================================
+           TABLES
+        ========================================= */
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            text-align: left;
+            vertical-align: middle;
+
+            border-bottom: 1px solid var(--line);
+        }
+
+        th {
+            background: #f5f8fc;
+
+            color: #64758b;
+            font-size: 11px;
+            font-weight: 850;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #34445b;
+            font-size: 13px;
+        }
+
+        tbody tr {
+            transition: background var(--transition);
+        }
+
+        tbody tr:hover {
+            background: #f8faff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* =========================================
+           FORMS
+        ========================================= */
+
+        .form-control {
+            display: block;
+            width: 100%;
+            min-height: 42px;
+
+            padding: 11px 13px;
+
+            border: 1px solid #cbd6e3;
+            border-radius: 10px;
+
+            color: var(--text);
+            background: #ffffff;
+
+            font: inherit;
+            font-size: 13px;
+
+            outline: none;
+
+            transition:
+                border-color var(--transition),
+                box-shadow var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(40, 100, 165, 0.12);
+        }
+
+        .form-control::placeholder {
+            color: #9aa8b9;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+
+            color: #33445c;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        textarea.form-control {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .errorlist {
+            margin: 6px 0;
+            padding-left: 18px;
+            color: var(--danger);
+            font-size: 12px;
+        }
+
+        /* =========================================
+           MESSAGES / NOTIFICATIONS
+        ========================================= */
+
+        .messages {
+            margin: 0 0 22px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .messages li {
+            margin-bottom: 10px;
+            padding: 13px 17px;
+
+            border: 1px solid #b9e4c9;
+            border-left: 4px solid var(--success);
+            border-radius: 10px;
+
+            background: var(--success-bg);
+            color: #166534;
+
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .messages li.warning {
+            background: var(--warning-bg);
+            border-color: #f3d58b;
+            border-left-color: var(--warning);
+            color: #854d0e;
+        }
+
+        .messages li.error {
+            background: var(--danger-bg);
+            border-color: #fecaca;
+            border-left-color: var(--danger);
+            color: #991b1b;
+        }
+
+        /* =========================================
+           ACTIONS
+        ========================================= */
+
+        .actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* =========================================
+           LOGIN / PUBLIC CONTENT
+        ========================================= */
+
+        .login-wrap {
+            width: 100%;
+            max-width: 480px;
+            margin: 8vh auto;
+            padding: 24px;
+        }
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+
+        .footer {
+            margin-top: auto;
+            padding: 24px 0 8px;
+
+            color: #8a98aa;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        /* =========================================
+           SCROLLBAR
+        ========================================= */
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* =========================================
+           RESPONSIVE: TABLETS
+        ========================================= */
+
+        @media (max-width: 1100px) {
+            :root {
+                --sidebar-width: 230px;
+            }
+
+            .content {
+                padding: 24px;
+            }
+
+            .topbar {
+                padding: 12px 22px;
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* =========================================
+           RESPONSIVE: MOBILE NAVIGATION
+        ========================================= */
+
+        @media (max-width: 900px) {
+            .app {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .sidebar {
+                position: relative;
+                top: auto;
+
+                height: auto;
+                overflow: visible;
+
+                padding: 13px 16px 12px;
+            }
+
+            .sidebar-brand {
+                padding: 3px 5px 13px;
+                margin-bottom: 10px;
+            }
+
+            .brand-logo {
+                width: 38px;
+                height: 38px;
+                border-radius: 11px;
+                font-size: 19px;
+            }
+
+            .brand {
+                font-size: 18px;
+            }
+
+            .subbrand {
+                margin-top: 3px;
+                font-size: 9px;
+            }
+
+            .nav-section-label {
+                display: none;
+            }
+
+            .nav {
+                flex-direction: row;
+                align-items: stretch;
+
+                gap: 7px;
+
+                overflow-x: auto;
+                overflow-y: hidden;
+
+                padding: 3px 0 8px;
+
+                scrollbar-width: thin;
+            }
+
+            .nav a {
+                flex: 0 0 auto;
+                min-height: 39px;
+
+                padding: 9px 12px;
+
+                font-size: 12px;
+                white-space: nowrap;
+            }
+
+            .nav a .nav-icon {
+                font-size: 15px;
+            }
+
+            .nav a.active::before {
+                top: auto;
+                bottom: 0;
+                left: 12px;
+                right: 12px;
+
+                width: auto;
+                height: 3px;
+
+                border-radius: 5px 5px 0 0;
+            }
+
+            .nav a:hover {
+                transform: translateY(-1px);
+            }
+
+            .topbar {
+                position: relative;
+                min-height: 62px;
+                padding: 12px 18px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        /* =========================================
+           RESPONSIVE: SMALL PHONES
+        ========================================= */
+
+        @media (max-width: 600px) {
+            .topbar {
+                align-items: flex-start;
+                gap: 10px;
+                padding: 12px 14px;
+            }
+
+            .topbar-title {
+                font-size: 13px;
+            }
+
+            .topbar-subtitle {
+                font-size: 10px;
+            }
+
+            .topbar-right {
+                gap: 7px;
+            }
+
+            .user-profile {
+                gap: 7px;
+                padding: 4px 7px;
+            }
+
+            .user-avatar {
+                width: 30px;
+                height: 30px;
+                font-size: 12px;
+            }
+
+            .user-name {
+                max-width: 95px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                font-size: 11px;
+            }
+
+            .user-role {
+                font-size: 9px;
+            }
+
+            .topbar form .btn {
+                min-height: 34px;
+                padding: 7px 10px;
+                font-size: 11px;
+            }
+
+            .content {
+                padding: 16px 13px;
+            }
+
+            .title-row {
+                margin-bottom: 18px;
+                gap: 10px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            h2 {
+                font-size: 17px;
+            }
+
+            .grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 13px;
+            }
+
+            .card {
+                padding: 17px;
+                border-radius: 14px;
+            }
+
+            .metric {
+                font-size: 28px;
+            }
+
+            .table-wrap {
+                border-radius: 10px;
+            }
+
+            th,
+            td {
+                padding: 11px 12px;
+            }
+
+            .footer {
+                padding: 20px 0 5px;
+                font-size: 10px;
+            }
+        }
+
+        /* =========================================
+           RESPONSIVE: EXTRA SMALL PHONES
+        ========================================= */
+
+        @media (max-width: 380px) {
+            .sidebar {
+                padding-left: 11px;
+                padding-right: 11px;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .topbar {
+                flex-wrap: wrap;
+            }
+
+            .topbar-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .content {
+                padding: 13px 10px;
+            }
+
+            h1 {
+                font-size: 21px;
+            }
+        }
+
+        /* =========================================
+           ACCESSIBILITY: REDUCED MOTION
+        ========================================= */
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+/* ======================================
+   BIMS PROFESSIONAL TABLE HEADERS
+====================================== */
+
+table thead th,
+.table thead th,
+.table thead > tr > th {
+    background-color: #142b4a !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 14px 16px !important;
+    border-color: #294563 !important;
+    vertical-align: middle;
+}
+
+/* Keep header links visible */
+table thead th a,
+.table thead th a {
+    color: #ffffff !important;
+    text-decoration: none;
+}
+
+/* Table body */
+table tbody td,
+.table tbody td {
+    background-color: #ffffff;
+    color: #334155;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+/* Subtle row hover */
+table tbody tr:hover td,
+.table tbody tr:hover td {
+    background-color: #f1f5f9;
+}
+
+/* Rounded table header corners */
+table thead th:first-child {
+    border-top-left-radius: 6px;
+}
+
+table thead th:last-child {
+    border-top-right-radius: 6px;
+}
+        /* Shared visual polish */
+        :root {
+            --navy: #17324f;
+            --navy-dark: #10263d;
+            --navy-light: #25496d;
+            --blue: #2f6da8;
+            --blue-light: #edf4fa;
+            --gold: #c9a45d;
+            --bg: #f5f7fa;
+            --line: #e4e9ef;
+            --text: #243447;
+            --muted: #718096;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(16, 38, 61, .045);
+            --shadow-md: 0 8px 22px rgba(16, 38, 61, .075);
+        }
+
+        .content { padding: 28px clamp(18px, 2.4vw, 34px); }
+        .topbar { min-height: 68px; padding-inline: clamp(18px, 2.4vw, 34px); }
+        .sidebar { padding: 22px 15px; }
+        .nav { gap: 3px; }
+        .nav a { min-height: 42px; border-radius: 8px; }
+        .nav a.active { background: rgba(255,255,255,.12); }
+        .nav a.active::before { background: #d7b66f; }
+        .user-profile { background: #f8fafc; border-color: #e7ebf0; }
+        .fiscal-year-display { background: #fbf8f1; border-color: #e7dcc3; }
+        .card { border-radius: 13px; box-shadow: var(--shadow-sm); }
+        .card:hover { box-shadow: var(--shadow-md); }
+        .btn { border-radius: 8px; }
+        .btn:focus-visible { outline-color: rgba(47,109,168,.35); }
+        .form-control { border-radius: 8px; }
+        :where(a, button, input, select, textarea):focus-visible {
+            outline: 3px solid rgba(47,109,168,.28);
+            outline-offset: 2px;
+        }
+        .bims-action-icon {
+            width: 1.05em;
+            height: 1.05em;
+            flex: 0 0 1.05em;
+            display: inline-block;
+            margin-right: .38em;
+            vertical-align: -.16em;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            pointer-events: none;
+        }
+        .bims-nav-icon {
+            width: 18px;
+            height: 18px;
+            flex-basis: 18px;
+            margin: 0;
+            vertical-align: middle;
+        }
+        @media (max-width: 600px) {
+            .content { padding: 20px 15px; }
+            .topbar { padding-inline: 15px; }
+        }
+
+        /* Keep account controls separated and tappable on phone screens. */
+        @media (max-width: 600px) {
+            .topbar {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 12px 14px;
+            }
+
+            .topbar-left { width: 100%; min-width: 0; }
+
+            .topbar-right {
+                display: grid;
+                grid-template-columns: 36px minmax(0, 1fr) auto;
+                grid-template-areas:
+                    "notice fiscal fiscal"
+                    "user user logout";
+                align-items: center;
+                justify-content: stretch;
+                gap: 8px;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .topbar-notification-wrap {
+                grid-area: notice;
+                display: flex;
+                align-items: center;
+            }
+
+            .topbar-notifications { margin-left: 0; }
+
+            .fiscal-year-display {
+                grid-area: fiscal;
+                min-width: 0;
+                max-width: 100%;
+                flex-wrap: wrap;
+                white-space: normal;
+            }
+
+            .fiscal-year-info { min-width: 62px; }
+            .fiscal-year-form { min-width: 0; flex-wrap: wrap; gap: 5px; }
+            .fiscal-year-input { width: 66px; }
+            .fiscal-year-button { padding-inline: 8px; }
+
+            .topbar-right .user-profile {
+                grid-area: user;
+                width: 100%;
+                min-width: 0;
+                padding: 5px 8px;
+            }
+
+            .user-info { min-width: 0; overflow: hidden; }
+            .user-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+            .topbar-logout {
+                grid-area: logout;
+                justify-self: end;
+                margin: 0;
+            }
+
+            .topbar-logout .btn { min-height: 36px; padding: 8px 10px; white-space: nowrap; }
+        }
+
+        @media (max-width: 900px) {
+            .mobile-nav-toggle { display: flex; }
+
+            .sidebar .nav {
+                display: none;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 7px;
+                overflow: visible;
+                padding: 5px 0 2px;
+            }
+
+            .sidebar.nav-expanded .nav {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .sidebar.nav-expanded .nav a {
+                width: 100%;
+                min-width: 0;
+                min-height: 44px;
+                padding: 10px 12px;
+                font-size: 12px;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                transform: none;
+            }
+
+            .sidebar.nav-expanded .nav a:hover { transform: none; }
+            .sidebar.nav-expanded .nav a .nav-icon { width: 19px; min-width: 19px; font-size: 16px; }
+
+            .sidebar.nav-expanded .nav a.active::before {
+                top: 8px;
+                bottom: 8px;
+                left: 0;
+                right: auto;
+                width: 3px;
+                height: auto;
+                border-radius: 0 4px 4px 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar.nav-expanded .nav { grid-template-columns: minmax(0, 1fr); }
+        }
+
+    </style>
+</head>
+
+<body>
+
+{% if request.user.is_authenticated %}
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-logo">
+                {% if barangay_settings and barangay_settings.barangay_seal %}
+                    <img src="{{ barangay_settings.barangay_seal.url }}"
+                        alt="{{ barangay_settings.barangay_name }} Seal">
+                {% else %}
+                    <img src="{% static 'core/images/lindongan_seal.png' %}"
+                        alt="Barangay Seal">
+                {% endif %}
+            </div>
+
+            <div class="brand-text">
+                <div class="brand">
+                    {{ barangay_settings.barangay_name|default:"BIMS"|upper }}
+                </div>
+
+                <div class="subbrand">
+                    {{ barangay_settings.municipality|default:"Barangay Information Management System" }}
+                </div>
+            </div>
+        </div>
+
+        <button
+            type="button"
+            class="mobile-nav-toggle"
+            aria-expanded="false"
+            aria-controls="mainMenuNav"
+        >
+            <span class="mobile-nav-toggle-copy">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span>Modules</span>
+            </span>
+            <svg class="mobile-nav-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
+        </button>
+
+        <div class="nav-section-label">
+            Main Menu
+        </div>
+
+        <nav class="nav" id="mainMenuNav">
+
+            <a href="{% url 'dashboard' %}">
+                <span class="nav-icon">▦</span>
+                <span>Dashboard</span>
+            </a>
+
+{% if is_resident_portal %}
+    <a href="{% url 'resident_certificate_list' %}">
+        <span class="nav-icon">▤</span>
+        <span>My Certificates</span>
+    </a>
+    <a href="{% url 'resident_barangay_ids' %}">
+        <span class="nav-icon">▣</span>
+        <span>My Barangay IDs</span>
+    </a>
+{% else %}
+    {% if can_view_my_staff_certificate_requests %}
+        <a href="{% url 'resident_certificate_list' %}">
+            <span class="nav-icon">▤</span>
+            <span>My Certificate Requests</span>
+        </a>
+    {% endif %}
+{% endif %}
+
+
+            {% if request.user.is_authenticated %}
+                {% if can_view_my_transactions %}
+                    <a href="{% url 'my_transactions' %}">
+                        <span class="nav-icon">📒</span>
+                        <span>My Transactions</span>
+                    </a>
+                {% endif %}
+
+                {% if is_resident_portal %}
+                    <a href="{% url 'my_transactions' %}">
+                        <span class="nav-icon">📒</span>
+                        <span>My Transactions</span>
+                    </a>
+                {% endif %}
+            {% endif %}
+
+
+
+                {% if is_resident_portal or can_view_my_certificates %}
+
+
+                <a href="{% url 'public_portal' %}">
+                    <span class="nav-icon">📢</span>
+                    <span>Announcements</span>
+                </a>
+
+            {% else %}
+
+                {% if can_view_residents %}
+                    <a href="{% url 'residents' %}">
+                        <span class="nav-icon">♙</span>
+                        <span>Residents</span>
+                    </a>
+
+                    <a href="{% url 'households' %}">
+                        <span class="nav-icon">⌂</span>
+                        <span>Households</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_certificates %}
+                    <a href="{% url 'certificates' %}">
+                        <span class="nav-icon">▤</span>
+                        <span>Certificates</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_barangay_ids %}
+                    <a href="{% url 'barangay_ids' %}">
+                        <span class="nav-icon">▣</span>
+                        <span>Barangay ID Issuance</span>
+                    </a>
+                {% endif %}
+
+                {% if can_manage_walkin_services %}
+                    <a href="{% url 'walkin_service_request_new' %}">
+                        <span class="nav-icon">♙</span>
+                        <span>Walk-in Service Desk</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_incidents %}
+                    <a href="{% url 'incidents' %}">
+                        <span class="nav-icon">⚑</span>
+                        <span>Incidents</span>
+                    </a>
+
+                    <a href="{% url 'public_tickets' %}">
+                        <span class="nav-icon">⚑</span>
+                        <span>Public Tickets</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_cases %}
+                    <a href="{% url 'cases' %}">
+                        <span class="nav-icon">⚖</span>
+                        <span>Barangay Cases</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_monthly_meetings %}
+                    <a href="{% url 'monthly_meetings' %}">
+                        <span class="nav-icon">▦</span>
+                        <span>Monthly Meetings</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_finance %}
+                    <a href="{% url 'finance' %}">
+                        <span class="nav-icon">₱</span>
+                        <span>Treasury</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_health %}
+                    <a href="{% url 'health_profiles' %}">
+                        <span class="nav-icon">✚</span>
+                        <span>Health</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_health or can_view_residents %}
+                    <a href="{% url 'child_health_records' %}">
+                        <span class="nav-icon">♧</span>
+                        <span>Child Registry</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_assets %}
+                    <a href="{% url 'assets' %}">
+                        <span class="nav-icon">▣</span>
+                        <span>Assets</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_announcements %}
+                    <a href="{% url 'announcements' %}">
+                        <span class="nav-icon">▤</span>
+                        <span>Announcements</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_archives %}
+                    <a href="{% url 'archives' %}">
+                        <span class="nav-icon">▤</span>
+                        <span>Archives</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_sync %}
+                    <a href="{% url 'sync_status' %}">
+                        <span class="nav-icon">⇄</span>
+                        <span>Sync Status</span>
+                    </a>
+                {% endif %}
+
+                {% if can_view_audit %}
+                    <a href="{% url 'audit_log' %}">
+                        <span class="nav-icon">◷</span>
+                        <span>Audit Trail</span>
+                    </a>
+                {% endif %}
+
+                {% if can_manage_resident_applications %}
+                    <a href="{% url 'resident_application_list' %}">
+                        <span class="nav-icon">📋</span>
+                        <span>Resident Account Applications</span>
+                    </a>
+                {% endif %}
+
+                {% if can_manage_user_registry %}
+                    <a href="{% url 'user_registry' %}">
+                        <span class="nav-icon">👥</span>
+                        <span>User Registry</span>
+                    </a>
+
+                    {% if request.user.is_staff %}
+                        <a href="/admin/">
+                            <span class="nav-icon">⚙</span>
+                            <span>Administration</span>
+                        </a>
+                    {% endif %}
+                {% endif %}
+                {% if request.user.is_superuser %}
+                <a href="{% url 'barangay_settings' %}" class="sidebar-link">
+                    <span class="sidebar-icon">⚙️</span>
+                    <span>Barangay Settings</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'public_portal' %}">
+                    <span class="nav-icon">♙</span>
+                    <span>Public Portal</span>
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </aside>
+    <script>
+    (function () {
+        const STORAGE_KEY = "bims_sidebar_scroll_top";
+        const sidebar = document.querySelector(".sidebar");
+
+        if (!sidebar) return;
+
+        // Restore the saved position immediately.
+        try {
+            const saved = sessionStorage.getItem(STORAGE_KEY);
+
+            if (saved !== null) {
+                sidebar.scrollTop = Number(saved) || 0;
+            }
+        } catch (error) {
+            // Continue normally if browser storage is unavailable.
+        }
+
+        function saveSidebarPosition() {
+            try {
+                sessionStorage.setItem(
+                    STORAGE_KEY,
+                    String(sidebar.scrollTop)
+                );
+            } catch (error) {
+                // Ignore storage errors.
+            }
+        }
+
+        sidebar.addEventListener(
+            "scroll",
+            saveSidebarPosition,
+            { passive: true }
+        );
+
+        sidebar.addEventListener("click", function (event) {
+            if (event.target.closest("a")) {
+                saveSidebarPosition();
+            }
+        });
+
+        window.addEventListener("pagehide", saveSidebarPosition);
+    })();
+    </script>
+    <!-- MAIN AREA -->
+    <section class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <div>
+                    <div class="topbar-title">
+                        {% if is_resident_portal %}
+                            Resident Portal
+                        {% else %}
+                            Barangay Operations
+                        {% endif %}
+                    </div>
+
+                    <div class="topbar-subtitle">
+                        {% if barangay_settings %}
+                            {{ barangay_settings.barangay_name|default:"Barangay" }}
+                            {% if barangay_settings.municipality %}
+                                · {{ barangay_settings.municipality }}
+                            {% endif %}
+                            {% if barangay_settings.province %}
+                                , {{ barangay_settings.province }}
+                            {% endif %}
+                        {% else %}
+                            Barangay Lindongan · Baroy, Lanao del Norte
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="topbar-right">
+            <!-- NOTIFICATION -->
+                <div class="topbar-notification-wrap">
+                                        <a
+                        class="topbar-notifications"
+                        href="{% url 'notifications' %}"
+                        aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}"
+                        title="Notifications{% if unread_notification_count %} ({{ unread_notification_count }} unread){% endif %}"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+                        </svg>
+                        {% if unread_notification_count %}
+                            <span class="topbar-notification-count">
+                                {% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}
+                            </span>
+                        {% endif %}
+                    </a>
+                </div>
+
+            <!-- ACTIVE FISCAL YEAR -->
+            {% if barangay_settings %}
+                <div class="fiscal-year-display">
+                    <span class="fiscal-year-icon">📅</span>
+
+                    <div class="fiscal-year-info">
+                        <span class="fiscal-year-label">
+                            Active Fiscal Year
+                        </span>
+
+                        <span class="fiscal-year-value">
+                            FY {{ barangay_settings.active_fiscal_year }}
+                        </span>
+                    </div>
+
+                    {% if request.user.is_superuser %}
+                        <form
+                            method="post"
+                            action="{% url 'change_active_fiscal_year' %}"
+                            class="fiscal-year-form"
+                            aria-label="Switch active fiscal year"
+                            title="Only years with a valid opening balance can be activated."
+                        >
+                            {% csrf_token %}
+
+                            <input
+                                type="number"
+                                name="active_fiscal_year"
+                                class="fiscal-year-input"
+                                value="{{ barangay_settings.active_fiscal_year }}"
+                                min="2000"
+                                max="2100"
+                                required
+                                aria-label="Fiscal year to activate"
+                                title="Later years require the previous year's approved closing."
+                            >
+
+                            <button type="submit" class="btn gold fiscal-year-button">
+                                Switch
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+
+                <!-- USER PROFILE -->
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        {{ profile_initials }}
+                    </div>
+
+                    <div class="user-info">
+                        <span class="user-name">
+                            {{ profile_display_name }}
+                        </span>
+
+                    <span class="user-role">
+                        {{ profile_role_label }}
+                    </span>
+
+                    </div>
+
+
+                </div>
+
+                <form method="post" action="{% url 'logout' %}" class="topbar-logout">
+                    {% csrf_token %}
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ request.get_full_path }}"
+                    >
+                    <button class="btn secondary" type="submit">
+                        ↪ Log out
+                    </button>
+                </form>
+
+            </div>
+
+        </header>
+
+        {% if show_login_notification_popup and login_popup_notifications %}
+            <div class="login-notification-overlay" id="loginNotificationPopup">
+                <section
+                    class="login-notification-dialog"
+                    role="dialog"
+                    aria-modal="false"
+                    aria-labelledby="loginNotificationTitle"
+                    aria-describedby="loginNotificationDescription"
+                >
+                    <header class="login-notification-heading">
+                        <span class="login-notification-heading-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+                        </span>
+                        <div class="login-notification-heading-copy">
+                            <h2 id="loginNotificationTitle">You have {{ unread_notification_count }} unread notification{{ unread_notification_count|pluralize }}</h2>
+                            <p id="loginNotificationDescription">Your latest update and action assigned to this account.</p>
+                        </div>
+                        <button type="button" class="login-notification-close" data-dismiss-login-notifications aria-label="Close notification popup">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                        </button>
+                    </header>
+                    <div class="login-notification-list">
+                        {% for item in login_popup_notifications %}
+                            {% if forloop.first %}
+                            <a class="login-notification-item" href="{% url 'notification_open' item.pk %}">
+                                <span class="login-notification-item-title">{{ item.title }}</span>
+                                <span class="login-notification-item-message">{{ item.message }}</span>
+                                <time class="login-notification-item-time" datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"M j, Y · g:i A" }}</time>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% if unread_notification_count > 1 %}
+                            <p class="login-notification-more">{{ unread_notification_count|add:"-1" }} more unread notification{{ unread_notification_count|add:"-1"|pluralize }} in your inbox.</p>
+                        {% endif %}
+                    </div>
+                    <footer class="login-notification-footer">
+                        <button type="button" class="login-notification-dismiss" data-dismiss-login-notifications>Dismiss</button>
+                        <a href="{% url 'notifications' %}" class="btn primary">View all</a>
+                    </footer>
+                </section>
+            </div>
+        {% endif %}
+
+        <!-- PAGE CONTENT -->
+        <main class="content">
+
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% block content %}{% endblock %}
+
+            <footer class="footer">
+                {% if barangay_settings %}
+                    {{ barangay_settings.barangay_name|default:"BIMS" }}
+                    {% if barangay_settings.municipality %}
+                        · {{ barangay_settings.municipality }}
+                    {% endif %}
+                    {% if barangay_settings.province %}
+                        , {{ barangay_settings.province }}
+                    {% endif %}
+                {% else %}
+                    BIMS · Barangay Lindongan, Baroy, Lanao del Norte
+                {% endif %}
+                <br>
+                Protect resident data · Follow approved barangay policies
+            </footer>
+
+        </main>
+
+    </section>
+
+</div>
+
+{% else %}
+
+    {% block public_content %}{% endblock %}
+
+{% endif %}
+
+<script>
+(function () {
+
+    /*
+     * Preserve the existing page transition behavior.
+     */
+
+    window.addEventListener("pageshow", function (event) {
+        document.documentElement.style.visibility = "visible";
+
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+
+    /*
+     * Automatically highlight the current navigation link.
+     * This does not change Django URLs or permissions.
+     */
+    const currentPath = window.location.pathname.replace(/\/+$/, "");
+
+    document.querySelectorAll(".nav a").forEach(function (link) {
+        try {
+            const linkPath = new URL(link.href, window.location.origin)
+                .pathname.replace(/\/+$/, "");
+
+            if (
+                linkPath === currentPath ||
+                (linkPath !== "" && currentPath.startsWith(linkPath + "/"))
+            ) {
+                link.classList.add("active");
+            }
+        } catch (error) {
+            // Ignore invalid or external navigation URLs.
+        }
+    });
+
+})();
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const sidebar = document.querySelector(".sidebar");
+
+    if (!sidebar) return;
+
+    const storageKey = "bims_sidebar_scroll_position";
+
+    function saveSidebarPosition() {
+        sessionStorage.setItem(
+            storageKey,
+            String(sidebar.scrollTop)
+        );
+    }
+
+    function restoreSidebarPosition() {
+        const savedPosition = sessionStorage.getItem(storageKey);
+
+        if (savedPosition !== null) {
+            sidebar.scrollTop = Number(savedPosition) || 0;
+        }
+    }
+
+    // Restore when a module page loads.
+    restoreSidebarPosition();
+
+    // Save whenever the user scrolls the sidebar.
+    sidebar.addEventListener(
+        "scroll",
+        saveSidebarPosition,
+        { passive: true }
+    );
+
+    // Save before navigating to another module.
+    sidebar.addEventListener("click", function (event) {
+        const link = event.target.closest("a");
+
+        if (link) {
+            saveSidebarPosition();
+        }
+    });
+
+    // Save when leaving or refreshing the page.
+    window.addEventListener("pagehide", saveSidebarPosition);
+
+    // Restore when returning through browser history.
+    window.addEventListener("pageshow", restoreSidebarPosition);
+});
+</script>
+
+<script>
+(function () {
+    const scrollKey = "bims_page_scroll";
+
+    // Restore previous scroll position
+    window.addEventListener("load", function () {
+        const savedPosition = sessionStorage.getItem(scrollKey);
+
+        if (savedPosition !== null) {
+            window.scrollTo(0, parseInt(savedPosition, 10));
+            sessionStorage.removeItem(scrollKey);
+        }
+    });
+
+    // Save scroll position before form submissions
+    document.addEventListener("submit", function () {
+        sessionStorage.setItem(scrollKey, window.scrollY);
+    });
+
+    // Save position before clicking action buttons
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest(
+            'button[type="submit"], input[type="submit"]'
+        );
+
+        if (button) {
+            sessionStorage.setItem(scrollKey, window.scrollY);
+        }
+    });
+})();
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const fiscalYearForm = document.querySelector(
+        'form[action*="change_active_fiscal_year"]'
+    );
+
+    if (!fiscalYearForm) {
+        return;
+    }
+
+    fiscalYearForm.addEventListener("submit", function () {
+        const nextInput = fiscalYearForm.querySelector(
+            'input[name="next"]'
+        );
+
+        if (nextInput) {
+            nextInput.value =
+                window.location.pathname +
+                window.location.search +
+                window.location.hash;
+        }
+    });
+});
+</script>
+
+<script>
+(function () {
+    const ns = "http://www.w3.org/2000/svg";
+    const icons = {
+        print: '<path d="M7 8V3h10v5M6 18H4a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7zM18 11h.01"/>',
+        edit: '<path d="M12 20h9"/><path d="m16.5 3.5 4 4L8 20l-5 1 1-5z"/>',
+        add: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/>',
+        back: '<path d="m12 19-7-7 7-7M5 12h14"/>',
+        next: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+        search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
+        filter: '<path d="M3 5h18l-7 8v5l-4 2v-7z"/>',
+        view: '<path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+        save: '<path d="M5 3h12l4 4v14H3V3z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
+        close: '<path d="m6 6 12 12M18 6 6 18"/>',
+        delete: '<path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3"/>',
+        refresh: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.2 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 17.8 15"/>',
+        upload: '<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+        download: '<path d="M12 4v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+        people: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5a5.5 5.5 0 0 1 11 0V19zM16 6a3 3 0 0 1 0 5.5M17 13a4.5 4.5 0 0 1 3.5 4.4V19h-3"/>',
+        calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+        file: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/>',
+        house: '<path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/>',
+        announce: '<path d="M4 14V9h4l9-4v13l-9-4zM8 14l2 6h4l-2-7"/><path d="M20 9v5"/>',
+        folder: '<path d="M3.5 6h7l2 2h8v11h-17z"/><path d="M3.5 9h17"/>',
+        box: '<path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v8.5"/>',
+        health: '<path d="M12 21s-8-4.7-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.3-8 11-8 11Z"/><path d="M8 12h2.5l1.2-2.5 2 5 1.2-2.5H17"/>',
+        alert: '<path d="M12 3 22 20H2z"/><path d="M12 9v5M12 17h.01"/>',
+        document: '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/>',
+        money: '<circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.6-.7-1.5-1-2.7-1-1.5 0-2.5.8-2.5 2s.8 1.8 2.5 2.2 2.7 1 2.7 2.4-1.1 2.3-2.8 2.3c-1.2 0-2.3-.4-3-1.2M12 6v12"/>',
+        bell: '<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'
+    };
+
+    function actionFor(label) {
+        const text = (label || "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
+        if (/print|receipt|summons/.test(text)) return "print";
+        if (/search|find/.test(text)) return "search";
+        if (/filter/.test(text)) return "filter";
+        if (/edit|change/.test(text)) return "edit";
+        if (/delete|remove|archive/.test(text)) return "delete";
+        if (/reject|cancel|close|dismiss|void/.test(text)) return "close";
+        if (/add|create|new|register/.test(text)) return "add";
+        if (/year.end|calendar|schedule|hearing/.test(text)) return "calendar";
+        if (/pending|awaiting/.test(text)) return "clock";
+        if (/save|submit|update|record|upload|issue|post|generate/.test(text)) return /upload/.test(text) ? "upload" : "save";
+        if (/approve|verify|confirm|activate|restore|reconcile|done|complete/.test(text)) return "check";
+        if (/back|return/.test(text)) return "back";
+        if (/continue|next|proceed/.test(text)) return "next";
+        if (/view|details|preview|open|review|history|overview|report|register/.test(text)) return "view";
+        if (/refresh|reset|clear/.test(text)) return "refresh";
+        if (/download|export/.test(text)) return "download";
+        if (/assign|personnel|resident|sign.in|log.in/.test(text)) return "people";
+        if (/payment|pay|collection|treasury|transaction/.test(text)) return "money";
+        if (/refer|resume|start/.test(text)) return "next";
+        return null;
+    }
+
+    function moduleIconFor(label) {
+        const text = (label || "").toLocaleLowerCase();
+        if (/notification|alert/.test(text)) return "bell";
+        if (/dashboard|home/.test(text)) return "view";
+        if (/household/.test(text)) return "house";
+        if (/certificate|document|request|application|record/.test(text)) return "file";
+        if (/finance|treasury|payment|cash/.test(text)) return "money";
+        if (/announcement|notice/.test(text)) return "announce";
+        if (/incident|ticket|emergency/.test(text)) return "alert";
+        if (/case|hearing|lupon/.test(text)) return "folder";
+        if (/asset|inventory/.test(text)) return "box";
+        if (/health|bhw|medical/.test(text)) return "health";
+        if (/audit|archive|report|sync/.test(text)) return /sync/.test(text) ? "refresh" : "document";
+        if (/user|resident|person|account/.test(text)) return "people";
+        if (/setting|configuration/.test(text)) return "settings";
+        return null;
+    }
+
+    function makeIcon(name, className) {
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("class", className || "bims-action-icon");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        svg.innerHTML = icons[name];
+        return svg;
+    }
+
+    function addNavigationIcons() {
+        document.querySelectorAll(".nav a").forEach(function (link) {
+            const holder = link.querySelector(".nav-icon");
+            const name = moduleIconFor(link.textContent);
+            if (!holder || !name) return;
+            holder.replaceChildren(makeIcon(name, "bims-action-icon bims-nav-icon"));
+        });
+    }
+
+    function addActionIcons() {
+        const controls = document.querySelectorAll(
+            'button, input[type="submit"], input[type="button"], a[href]'
+        );
+
+        controls.forEach(function (control) {
+            if (
+                control.matches(".nav a, .dashboard-card-link, .dashboard-service-card-link, .rp-quick-action") ||
+                control.querySelector("svg")
+            ) return;
+            const label = control.getAttribute("aria-label") || control.value || control.textContent;
+            const action = actionFor(label) || moduleIconFor(label);
+            if (!action) return;
+
+            // Replace old icon-font placeholders; the app has no bundled icon font.
+            control.querySelectorAll(".bi, .fa, .fas, .far, .fab").forEach(function (placeholder) {
+                placeholder.remove();
+            });
+
+            const leadingText = Array.from(control.childNodes).find(function (node) {
+                return node.nodeType === Node.TEXT_NODE && node.nodeValue.trim();
+            });
+            if (leadingText) {
+                leadingText.nodeValue = leadingText.nodeValue.replace(
+                    /^\s*(?:\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*|[+←→✓✕])\s*/u,
+                    " "
+                );
+            }
+
+            const iconName = action === "add"
+                ? (moduleIconFor(label) || "add")
+                : action;
+            control.insertBefore(makeIcon(iconName), control.firstChild);
+        });
+    }
+
+    function addAllIcons() {
+        addNavigationIcons();
+        addActionIcons();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", addAllIcons, { once: true });
+    } else {
+        addAllIcons();
+    }
+})();
+</script>
+<script>
+(function () {
+    const sidebar = document.querySelector(".sidebar");
+    const toggle = document.querySelector(".mobile-nav-toggle");
+    const moduleNav = document.getElementById("mainMenuNav");
+
+    if (!sidebar || !toggle || !moduleNav) return;
+
+    const mobileViewport = window.matchMedia("(max-width: 900px)");
+
+    function setMenuOpen(isOpen) {
+        sidebar.classList.toggle("nav-expanded", isOpen);
+        toggle.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    toggle.addEventListener("click", function () {
+        setMenuOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    moduleNav.addEventListener("click", function (event) {
+        if (mobileViewport.matches && event.target.closest("a")) {
+            setMenuOpen(false);
+        }
+    });
+
+    document.addEventListener("click", function (event) {
+        if (mobileViewport.matches && sidebar.classList.contains("nav-expanded") && !sidebar.contains(event.target)) {
+            setMenuOpen(false);
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && sidebar.classList.contains("nav-expanded")) {
+            setMenuOpen(false);
+            toggle.focus();
+        }
+    });
+
+    mobileViewport.addEventListener("change", function (event) {
+        if (!event.matches) setMenuOpen(false);
+    });
+})();
+</script>
+<script>
+(function () {
+    const popup = document.getElementById("loginNotificationPopup");
+    if (!popup) return;
+
+    function closePopup() {
+        popup.remove();
+        document.removeEventListener("keydown", handleKeydown);
+    }
+
+    function handleKeydown(event) {
+        if (event.key === "Escape") {
+            closePopup();
+            return;
+        }
+    }
+
+    popup.querySelectorAll("[data-dismiss-login-notifications]").forEach(function (button) {
+        button.addEventListener("click", closePopup);
+    });
+    popup.addEventListener("click", function (event) {
+        if (event.target === popup) closePopup();
+    });
+    document.addEventListener("keydown", handleKeydown);
+    const closeButton = popup.querySelector("[data-dismiss-login-notifications]");
+    if (closeButton) closeButton.focus();
+})();
+</script>
+</body>
+</html>

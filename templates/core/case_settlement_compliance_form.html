@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Settlement Follow-up{% endblock %}
+
+{% block content %}
+<style>
+.case-followup-page{max-width:760px;margin:0 auto;padding:clamp(14px,2.5vw,28px)}
+.case-followup-card{overflow:hidden;border:1px solid #e2e8f0;border-radius:15px;background:#fff;box-shadow:0 8px 24px rgba(20,43,74,.07)}
+.case-followup-head{padding:22px 24px;border-bottom:1px solid #e8edf3;background:#f9fbfd}
+.case-followup-head h1{margin:0;color:#142b4a;font-size:22px}
+.case-followup-head p{margin:6px 0 0;color:#718096;font-size:13px}
+.case-followup-body{padding:22px 24px}
+.case-followup-field{margin-bottom:17px}
+.case-followup-field label{display:block;margin-bottom:6px;color:#334b68;font-size:12px;font-weight:800}
+.case-followup-field textarea,.case-followup-field select{width:100%;padding:10px 12px;border:1px solid #d8e1eb;border-radius:8px;background:#fff;font:inherit}
+.case-followup-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.case-followup-actions a,.case-followup-actions button{padding:10px 14px;border:1px solid #dce4ed;border-radius:8px;background:#fff;color:#40546b;text-decoration:none;font-weight:750;cursor:pointer}
+.case-followup-actions button{border-color:#142b4a;background:#142b4a;color:#fff}
+</style>
+<div class="case-followup-page">
+    <section class="case-followup-card">
+        <header class="case-followup-head">
+            <h1>Settlement Compliance Follow-up</h1>
+            <p>{{ case.case_number }} · Agreement dated {{ settlement.settlement_date|date:"F d, Y"|default:"date not recorded" }} · Deadline {{ settlement.compliance_deadline|date:"F d, Y"|default:"not set" }}</p>
+        </header>
+        <form method="post" class="case-followup-body">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="case-followup-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <div class="case-followup-actions">
+                <a href="{% url 'case_detail' case.pk %}#case-settlements">Cancel</a>
+                <button type="submit">Save Follow-up</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

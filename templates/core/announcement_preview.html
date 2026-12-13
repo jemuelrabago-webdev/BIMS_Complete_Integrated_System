@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Announcement Preview{% endblock %}
+
+{% block content %}
+<style>
+.ann-preview-page{max-width:940px;margin:auto;padding:clamp(14px,2.3vw,30px);color:#25364a}.ann-preview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:18px}.ann-preview-head h1{margin:0;color:#142b4a;font-size:1.7rem;font-weight:850}.ann-preview-head p{margin:6px 0 0;color:#718198;font-size:.84rem}.ann-card{padding:clamp(18px,3vw,30px);background:#fff;border:1px solid #e1e8f0;border-radius:15px;box-shadow:0 8px 24px rgba(20,43,74,.06)}.ann-meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}.ann-chip{padding:5px 10px;border-radius:999px;background:#eef3f8;color:#51677e;font-size:.72rem;font-weight:800}.ann-chip.urgent{background:#fff0ed;color:#a13e32}.ann-chip.important{background:#fff6df;color:#8c6717}.ann-card h2{margin:0;color:#142b4a;font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.3}.ann-copy{margin-top:14px;color:#526176;font-size:.95rem;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.ann-translation{margin-top:22px;padding-top:18px;border-top:1px solid #e8edf3}.ann-translation h3{margin:0;color:#29425d;font-size:1.05rem}.ann-details{display:grid;gap:7px;margin-top:18px;padding-top:15px;border-top:1px solid #edf1f5;color:#718198;font-size:.82rem}.ann-status{margin-bottom:16px;padding:11px 13px;border-radius:9px;background:#fff7e4;color:#765918;font-size:.8rem;line-height:1.5}.ann-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.ann-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 12px;border:1px solid #d8e2ee;border-radius:9px;background:#fff;color:#183653;text-decoration:none;font-weight:750;font-size:.82rem}
+</style>
+<main class="ann-preview-page">
+    <header class="ann-preview-head"><div><h1>Announcement preview</h1><p>Staff preview · this page is not public unless the notice is approved and within its schedule.</p></div><a class="ann-btn" href="{% url 'announcements' %}">← Back to register</a></header>
+    <div class="ann-status"><strong>Status:</strong> {{ announcement.effective_status }} · Prepared by {{ announcement.created_by|default:"—" }}{% if announcement.approved_by %} · Reviewed by {{ announcement.approved_by }}{% endif %}</div>
+    <article class="ann-card">
+        <div class="ann-meta"><span class="ann-chip">{{ announcement.get_category_display }}</span><span class="ann-chip {% if announcement.priority == 'URGENT' %}urgent{% elif announcement.priority == 'IMPORTANT' %}important{% endif %}">{{ announcement.get_priority_display }}</span>{% if announcement.is_pinned %}<span class="ann-chip">📌 Pinned</span>{% endif %}</div>
+        <h2>{{ announcement.display_title }}</h2>
+        <div class="ann-copy">{{ announcement.display_body }}</div>
+        {% if announcement.title_bisaya or announcement.body_bisaya %}<section class="ann-translation"><h3>{% if language == 'bisaya' and announcement.title_bisaya %}{{ announcement.title_bisaya }}{% else %}Bisaya version{% endif %}</h3><div class="ann-copy">{{ announcement.body_bisaya|default:"No Bisaya message has been added." }}</div></section>{% endif %}
+        <div class="ann-details">
+            {% if announcement.venue %}<span>📍 {{ announcement.venue }}</span>{% endif %}
+            {% if announcement.contact_person or announcement.contact_number %}<span>☎ {% if announcement.contact_person %}{{ announcement.contact_person }}{% endif %}{% if announcement.contact_number %} · {{ announcement.contact_number }}{% endif %}</span>{% endif %}
+            {% if announcement.publish_from %}<span>Starts {{ announcement.publish_from|date:"M d, Y · g:i A" }}</span>{% endif %}
+            {% if announcement.publish_until %}<span>Automatically hides {{ announcement.publish_until|date:"M d, Y · g:i A" }}</span>{% endif %}
+            {% if announcement.attachment %}<a href="{% url 'announcement_attachment' announcement.pk %}">Download attached file</a>{% endif %}
+        </div>
+    </article>
+    <div class="ann-actions"><a class="ann-btn" href="{% url 'announcement_preview' announcement.pk %}?lang=en">English preview</a><a class="ann-btn" href="{% url 'announcement_preview' announcement.pk %}?lang=bisaya">Bisaya preview</a><a class="ann-btn" href="{% url 'announcement_edit' announcement.pk %}">Edit</a></div>
+</main>
+{% endblock %}

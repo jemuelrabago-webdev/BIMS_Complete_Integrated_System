@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Verify Barangay ID</title>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;min-height:100vh;padding:28px 16px;background:#f2f5f9;color:#24364b;font-family:Arial,"Segoe UI",sans-serif}
+        .verify-page{width:min(100%,520px);margin:0 auto}
+        .verify-card{overflow:hidden;border:1px solid #dfe7f0;border-radius:18px;background:#fff;box-shadow:0 14px 40px rgba(20,43,74,.09)}
+        .verify-accent{height:6px;background:linear-gradient(90deg,#142b4a,#2864a5,#d6ad5c)}
+        .verify-body{padding:27px 28px 25px}
+        .verify-brand{display:flex;align-items:center;gap:12px;padding-bottom:19px;border-bottom:1px solid #e8edf3}
+        .verify-seal{width:46px;height:46px;object-fit:contain;border:1px solid #e0e7ef;border-radius:50%;background:#fff}
+        .verify-seal-fallback{display:grid;width:46px;height:46px;place-items:center;border:1px solid #dce5ef;border-radius:50%;background:#edf3f9;color:#173451;font-size:18px;font-weight:800}
+        .verify-barangay{color:#142b4a;font-size:14px;font-weight:800;text-transform:uppercase}
+        .verify-location{margin-top:4px;color:#718096;font-size:11px;line-height:1.5}
+        .verify-kicker{margin:22px 0 8px;color:#99752f;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+        h1{margin:0;color:#142b4a;font-size:25px;line-height:1.2}
+        .verify-status{display:inline-flex;align-items:center;gap:8px;margin-top:17px;padding:9px 12px;border-radius:999px;background:#e8f6ed;color:#16723b;font-size:12px;font-weight:800}
+        .verify-status:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+        .verify-status.expired,.verify-status.revoked,.verify-status.superseded,.verify-status.invalid{background:#fff2e6;color:#9c4d1a}
+        .verify-details{display:grid;gap:13px;margin-top:22px;padding:18px;border:1px solid #e5ebf2;border-radius:12px;background:#f9fbfd}
+        .verify-field-label{display:block;margin-bottom:4px;color:#7b8b9f;font-size:9px;font-weight:800;letter-spacing:.55px;text-transform:uppercase}
+        .verify-field-value{color:#24364b;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+        .verify-note{margin:17px 0 0;color:#718096;font-size:11px;line-height:1.6}
+        .verify-footer{padding:14px 28px;border-top:1px solid #e8edf3;color:#8290a1;font-size:10px;line-height:1.5}
+        @media(max-width:440px){.verify-body{padding:22px 19px}.verify-footer{padding:13px 19px}h1{font-size:22px}}
+    </style>
+</head>
+<body>
+    <main class="verify-page">
+        <section class="verify-card" aria-labelledby="verifyTitle">
+            <div class="verify-accent"></div>
+            <div class="verify-body">
+                <header class="verify-brand">
+                    {% if barangay_settings and barangay_settings.barangay_seal %}
+                        <img class="verify-seal" src="{{ barangay_settings.barangay_seal.url }}" alt="Barangay seal">
+                    {% else %}
+                        <div class="verify-seal-fallback" aria-hidden="true">B</div>
+                    {% endif %}
+                    <div>
+                        <div class="verify-barangay">{{ barangay_settings.barangay_name|default:"Barangay" }}</div>
+                        <div class="verify-location">{{ barangay_settings.municipality }}{% if barangay_settings.province %}, {{ barangay_settings.province }}{% endif %}</div>
+                    </div>
+                </header>
+
+                <div class="verify-kicker">Barangay ID verification</div>
+                <h1 id="verifyTitle">ID status</h1>
+                <div class="verify-status {{ verification_status }}" role="status">{{ verification_status_label }}</div>
+
+                {% if id_application %}
+                    <div class="verify-details">
+                        <div><span class="verify-field-label">Name on ID</span><div class="verify-field-value">{{ id_application.resident.first_name }} {{ id_application.resident.middle_name }} {{ id_application.resident.last_name }} {{ id_application.resident.suffix }}</div></div>
+                        <div><span class="verify-field-label">ID number</span><div class="verify-field-value">{{ id_application.id_number|default:"Not issued" }}</div></div>
+                    </div>
+                    <p class="verify-note">This page verifies the card’s status. It does not display the holder’s birth date, address, or contact details.</p>
+                {% else %}
+                    <p class="verify-note">We could not verify this ID using the supplied QR code. Contact the Barangay Secretary for assistance.</p>
+                {% endif %}
+            </div>
+            <footer class="verify-footer">{{ barangay_settings.barangay_name|default:"Barangay Information Management System" }} · ID verification</footer>
+        </section>
+    </main>
+</body>
+</html>

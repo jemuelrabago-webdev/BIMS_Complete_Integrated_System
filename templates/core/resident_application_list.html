@@ -1,0 +1,949 @@
+{% extends "base.html" %}
+
+{% block title %}Resident Account Verification | BIMS{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================================
+   BIMS — RESIDENT ACCOUNT VERIFICATION
+   PREMIUM NAVY BLUE & GOLD
+========================================================= */
+
+.application-page {
+    --app-navy: #142b4a;
+    --app-blue: #235ca8;
+    --app-gold: #c49a3d;
+    --app-text: #33465f;
+    --app-muted: #8491a3;
+    --app-border: #e5ebf2;
+    --app-bg: #f7f9fc;
+
+    animation: appFade .35s ease;
+}
+
+@keyframes appFade {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header */
+.application-page .application-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.application-page .application-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    background: #fff7e5;
+    border: 1px solid #f0dfb5;
+    border-radius: 30px;
+    color: #9b7628;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.application-page .application-eyebrow span {
+    width: 7px;
+    height: 7px;
+    background: var(--app-gold);
+    border-radius: 50%;
+}
+
+.application-page .application-heading h1 {
+    color: var(--app-navy);
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 800;
+    letter-spacing: -.7px;
+    margin: 0;
+}
+
+.application-page .application-heading p {
+    color: var(--app-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 8px 0 0;
+}
+
+.application-page .application-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.application-page .application-status.pending {
+    color: #9b7628;
+    background: #fff5dc;
+    border: 1px solid #f0dfb5;
+}
+
+.application-page .application-status.approved {
+    color: #21804e;
+    background: #e8f7ef;
+    border: 1px solid #c9ead7;
+}
+
+.application-page .application-status.rejected {
+    color: #b84646;
+    background: #ffeded;
+    border: 1px solid #f3d0d0;
+}
+
+.application-page .application-status.linked {
+    color: #214a78;
+    background: #edf3fa;
+    border: 1px solid #d6e3f1;
+}
+
+/* Statistics */
+.application-page .application-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.application-page .application-stat-card {
+    position: relative;
+    overflow: hidden;
+    padding: 21px;
+    background: #fff;
+    border: 1px solid var(--app-border);
+    border-radius: 15px;
+    box-shadow: 0 4px 14px rgba(20,43,74,.035);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.application-page .application-stat-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--app-gold);
+    opacity: .75;
+}
+
+.application-page .application-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(20,43,74,.08);
+}
+
+.application-page .application-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.application-page .application-stat-label {
+    color: #7b8798;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.application-page .application-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    background: #edf3fa;
+    color: #214a78;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.application-page .application-stat-icon.gold {
+    background: #fff4dc;
+    color: #a17c28;
+}
+
+.application-page .application-stat-icon.green {
+    background: #e8f7ef;
+    color: #238456;
+}
+
+.application-page .application-stat-icon.red {
+    background: #ffeded;
+    color: #c44d4d;
+}
+
+.application-page .application-stat-icon.purple {
+    background: #f1eafd;
+    color: #7951b4;
+}
+
+.application-page .application-stat-number {
+    color: var(--app-navy);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.2;
+}
+
+.application-page .application-stat-description {
+    color: #97a1af;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+/* Cards */
+.application-page .application-filter-card,
+.application-page .application-table-card {
+    background: #fff;
+    border: 1px solid var(--app-border);
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 14px rgba(20,43,74,.035);
+}
+
+.application-page .application-filter-header,
+.application-page .application-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px 24px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.application-page .application-filter-header {
+    justify-content: flex-start;
+    background: #fcfdff;
+}
+
+.application-page .application-filter-header h2,
+.application-page .application-table-header h2 {
+    color: var(--app-navy);
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.application-page .application-filter-header p,
+.application-page .application-table-header p {
+    color: #8a96a6;
+    font-size: 12px;
+    margin: 5px 0 0;
+    line-height: 1.6;
+}
+
+.application-page .application-filter-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #edf3fa;
+    color: #214a78;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.application-page .application-filter-body {
+    padding: 24px;
+}
+
+.application-page .application-filter-body label {
+    display: block;
+    color: #65758a;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.application-page .application-filter-body input,
+.application-page .application-filter-body select {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #dce4ed;
+    border-radius: 9px;
+    background-color: #fbfcfe;
+    color: #33465f;
+    font-size: 13px;
+    padding: 10px 13px;
+    transition: border .2s, box-shadow .2s;
+}
+
+.application-page .application-filter-body input:focus,
+.application-page .application-filter-body select:focus {
+    border-color: #285582;
+    box-shadow: 0 0 0 3px rgba(35,91,151,.09);
+    outline: none;
+    background: #fff;
+}
+
+/* Buttons */
+.application-page .application-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    min-height: 39px;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all .2s ease;
+    white-space: nowrap;
+}
+
+.application-page .application-btn-primary {
+    background: var(--app-navy);
+    color: #fff !important;
+}
+
+.application-page .application-btn-primary:hover {
+    background: #234b78;
+    transform: translateY(-1px);
+}
+
+.application-page .application-btn-outline {
+    background: #fff;
+    color: #526174 !important;
+    border-color: #dce4ed;
+}
+
+.application-page .application-btn-outline:hover {
+    background: #f5f8fb;
+    border-color: #cbd6e2;
+}
+
+.application-page .application-btn-approve {
+    background: #238451;
+    color: #fff !important;
+}
+
+.application-page .application-btn-approve:hover {
+    background: #17683e;
+}
+
+.application-page .application-btn-reject {
+    background: #fff;
+    color: #c44949 !important;
+    border-color: #f0cccc;
+}
+
+.application-page .application-btn-reject:hover {
+    background: #fff0f0;
+}
+
+.application-page .application-btn-verify {
+    background: #214a78;
+    color: #fff !important;
+}
+
+.application-page .application-btn-verify:hover {
+    background: var(--app-navy);
+}
+
+/* Registry */
+.application-page .application-record-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #edf3fa;
+    color: #214a78;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.application-page .application-table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.application-page .application-table {
+    width: 100%;
+    min-width: 1150px;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+}
+
+.application-page .application-table thead th {
+    background: #f6f8fb;
+    color: #65758a;
+    padding: 15px 17px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    border-bottom: 1px solid var(--app-border);
+    white-space: nowrap;
+}
+
+.application-page .application-table tbody td {
+    padding: 16px 17px;
+    font-size: 12px;
+    color: #526174;
+    border-bottom: 1px solid #f0f3f7;
+    vertical-align: middle;
+}
+
+.application-page .application-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.application-page .application-table tbody tr:hover {
+    background: #f9fbfe;
+}
+
+.application-page .application-applicant-name {
+    color: #1c3656;
+    font-weight: 800;
+    font-size: 12px;
+    min-width: 130px;
+}
+
+.application-page .application-username {
+    display: inline-block;
+    background: #f2f5f9;
+    color: #68788c;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.application-page .application-address {
+    max-width: 220px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.application-page .application-date {
+    white-space: nowrap;
+    color: #778598;
+    font-size: 11px;
+}
+
+.application-page .application-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 180px;
+}
+
+.application-page .application-actions form {
+    margin: 0;
+}
+
+/* Empty state */
+.application-page .application-empty {
+    text-align: center;
+    padding: 26px 20px !important;
+}
+
+.application-page .application-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    background: #f1f5f9;
+    font-size: 28px;
+    margin: 0 auto 16px;
+}
+
+.application-page .application-empty h3 {
+    color: #33465f;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.application-page .application-empty p {
+    color: #8a96a6;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* Messages */
+.application-page .alert {
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .application-page .application-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .application-page .application-heading {
+        align-items: flex-start;
+    }
+
+    .application-page .application-filter-header,
+    .application-page .application-filter-body,
+    .application-page .application-table-header {
+        padding: 17px;
+    }
+
+    .application-page .application-filter-buttons {
+        display: flex;
+        width: 100%;
+    }
+
+    .application-page .application-filter-buttons .application-btn {
+        flex: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    .application-page .application-stats {
+        gap: 11px;
+    }
+
+    .application-page .application-stat-card {
+        padding: 14px;
+    }
+
+    .application-page .application-stat-label {
+        font-size: 11px;
+    }
+
+    .application-page .application-stat-number {
+        font-size: 26px;
+    }
+
+    .application-page .application-stat-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        font-size: 15px;
+    }
+
+    .application-page .application-heading h1 {
+        font-size: 22px;
+    }
+}
+</style>
+
+<div class="application-page">
+
+    <!-- PAGE HEADER -->
+    <div class="application-heading">
+        <div>
+            <div class="application-eyebrow">
+                <span></span> RESIDENT SERVICES
+            </div>
+
+            <h1>Resident Account Verification</h1>
+
+            <p>
+                Review public registrations, verify resident identities,
+                and manage account activation.
+            </p>
+        </div>
+
+        <span class="application-status pending">
+            ⏳ {{ counts.pending }} Pending Applications
+        </span>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="application-stats">
+
+        <div class="application-stat-card">
+            <div class="application-stat-top">
+                <span class="application-stat-label">Pending Applications</span>
+                <div class="application-stat-icon gold">⏳</div>
+            </div>
+
+            <div class="application-stat-number">
+                {{ counts.pending }}
+            </div>
+
+            <div class="application-stat-description">
+                Awaiting staff review
+            </div>
+        </div>
+
+        <div class="application-stat-card">
+            <div class="application-stat-top">
+                <span class="application-stat-label">Approved</span>
+                <div class="application-stat-icon green">✓</div>
+            </div>
+
+            <div class="application-stat-number">
+                {{ counts.approved }}
+            </div>
+
+            <div class="application-stat-description">
+                Successfully approved accounts
+            </div>
+        </div>
+
+        <div class="application-stat-card">
+            <div class="application-stat-top">
+                <span class="application-stat-label">Rejected</span>
+                <div class="application-stat-icon red">✕</div>
+            </div>
+
+            <div class="application-stat-number">
+                {{ counts.rejected }}
+            </div>
+
+            <div class="application-stat-description">
+                Declined registrations
+            </div>
+        </div>
+
+        <div class="application-stat-card">
+            <div class="application-stat-top">
+                <span class="application-stat-label">Approved but Unlinked</span>
+                <div class="application-stat-icon purple">🔗</div>
+            </div>
+
+            <div class="application-stat-number">
+                {{ counts.unlinked }}
+            </div>
+
+            <div class="application-stat-description">
+                Require resident record verification
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <div class="application-filter-card">
+
+        <div class="application-filter-header">
+            <div class="application-filter-icon">🔍</div>
+
+            <div>
+                <h2>Search &amp; Filter Applications</h2>
+                <p>Find registrations by applicant information or application status.</p>
+            </div>
+        </div>
+
+        <div class="application-filter-body">
+
+            <form method="get" class="row g-3 align-items-end">
+
+                <div class="col-12 col-lg-6">
+                    <label for="application-search" class="form-label">
+                        Search Applications
+                    </label>
+
+                    <input
+                        id="application-search"
+                        type="search"
+                        name="q"
+                        value="{{ search }}"
+                        class="form-control"
+                        placeholder="Name, username, contact number, or address"
+                    >
+                </div>
+
+                <div class="col-12 col-lg-3">
+                    <label for="application-status" class="form-label">
+                        Application Status
+                    </label>
+
+                    <select
+                        id="application-status"
+                        name="status"
+                        class="form-select"
+                    >
+                        <option value="PENDING"
+                            {% if selected_status == "PENDING" %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="APPROVED"
+                            {% if selected_status == "APPROVED" %}selected{% endif %}>
+                            Approved
+                        </option>
+
+                        <option value="REJECTED"
+                            {% if selected_status == "REJECTED" %}selected{% endif %}>
+                            Rejected
+                        </option>
+
+                        <option value="ALL"
+                            {% if selected_status == "ALL" %}selected{% endif %}>
+                            All Applications
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-lg-3 application-filter-buttons d-flex gap-2">
+
+                    <button type="submit"
+                            class="application-btn application-btn-primary">
+                        🔍 Search
+                    </button>
+
+                    <a href="{% url 'resident_application_list' %}"
+                       class="application-btn application-btn-outline">
+                        ↻ Reset
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- SYSTEM MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- APPLICATION RECORDS -->
+    <div class="application-table-card">
+
+        <div class="application-table-header">
+            <div>
+                <h2>Registration Records</h2>
+                <p>Review and manage resident account applications.</p>
+            </div>
+
+            <span class="application-record-count">
+                📋 Application Registry
+            </span>
+        </div>
+
+        {% if applications %}
+
+        <div class="application-table-wrapper">
+
+            <table class="application-table">
+
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Username</th>
+                        <th>Date of Birth</th>
+                        <th>Contact Number</th>
+                        <th>Address</th>
+                        <th>Date Submitted</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for application in applications %}
+
+                    <tr>
+
+                        <!-- Applicant -->
+                        <td>
+                            <div class="application-applicant-name">
+                                {{ application.user.first_name }}
+                                {{ application.user.last_name }}
+                            </div>
+                        </td>
+
+                        <!-- Username -->
+                        <td>
+                            <span class="application-username">
+                                {{ application.user.username }}
+                            </span>
+                        </td>
+
+                        <!-- Birth Date -->
+                        <td>
+                            {{ application.birth_date|date:"M d, Y" }}
+                        </td>
+
+                        <!-- Contact -->
+                        <td>
+                            {{ application.contact_number }}
+                        </td>
+
+                        <!-- Address -->
+                        <td>
+                            <div class="application-address">
+                                {{ application.address }}
+                            </div>
+                        </td>
+
+                        <!-- Submission Date -->
+                        <td>
+                            <span class="application-date">
+                                {{ application.created_at|date:"M d, Y h:i A" }}
+                            </span>
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+                            {% if application.status == "PENDING" %}
+                                <span class="application-status pending">
+                                    ⏳ {{ application.get_status_display }}
+                                </span>
+
+                            {% elif application.status == "APPROVED" %}
+                                <span class="application-status approved">
+                                    ✓ {{ application.get_status_display }}
+                                </span>
+
+                            {% elif application.status == "REJECTED" %}
+                                <span class="application-status rejected">
+                                    ✕ {{ application.get_status_display }}
+                                </span>
+
+                            {% else %}
+                                <span class="application-status pending">
+                                    {{ application.get_status_display }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Actions -->
+                        <td>
+                            <div class="application-actions">
+
+                                {% if application.status == "PENDING" %}
+
+                                    <!-- APPROVE -->
+                                    <form method="post"
+                                          action="{% url 'review_resident_application' application.id %}"
+                                          onsubmit="return confirm('Approve this resident account and allow login?');">
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="action"
+                                               value="approve">
+
+                                        <button type="submit"
+                                                class="application-btn application-btn-approve">
+                                            ✓ Approve
+                                        </button>
+
+                                    </form>
+
+                                    <!-- REJECT -->
+                                    <form method="post"
+                                          action="{% url 'review_resident_application' application.id %}"
+                                          onsubmit="return confirm('Reject this resident registration?');">
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="action"
+                                               value="reject">
+
+                                        <button type="submit"
+                                                class="application-btn application-btn-reject">
+                                            ✕ Reject
+                                        </button>
+
+                                    </form>
+
+                                {% elif application.status == "APPROVED" and not application.resident_id %}
+
+                                    <!-- VERIFY -->
+                                    <a href="{% url 'resident_application_verify' application.id %}"
+                                       class="application-btn application-btn-verify">
+                                        🔍 Verify / Link Resident
+                                    </a>
+
+                                {% elif application.resident_id %}
+
+                                    <span class="application-status linked">
+                                        ✓ Resident Linked
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="text-muted small">
+                                        No actions available
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <!-- EMPTY STATE -->
+        <div class="application-empty">
+
+            <div class="application-empty-icon">
+                📋
+            </div>
+
+            <h3>No Applications Found</h3>
+
+            <p>
+                No applications match the selected status or search criteria.
+                <br>
+                Try changing your search filters.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

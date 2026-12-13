@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Barangay ID Issuance{% endblock %}
+
+{% block content %}
+<style>
+    .bid-staff{max-width:1320px;margin:0 auto;padding:8px 0 36px;color:#26384b}
+    .bid-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid #e5ebf2}
+    .bid-eyebrow{margin-bottom:7px;color:#99752f;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+    .bid-heading h1{margin:0;color:#142b4a;font-size:clamp(24px,3vw,31px);font-weight:800}
+    .bid-heading p{margin:7px 0 0;color:#74849a;font-size:13px;line-height:1.6}
+    .bid-filter{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px;padding:14px;border:1px solid #e1e8f0;border-radius:12px;background:#fff}
+    .bid-filter input,.bid-filter select{min-height:39px;padding:8px 10px;border:1px solid #d7e1eb;border-radius:8px;background:#fff;color:#334b63;font-size:12px}
+    .bid-filter input{flex:1;min-width:190px}
+    .bid-button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #d6e0ea;border-radius:8px;background:#fff;color:#173451;text-decoration:none;font-size:11px;font-weight:750;cursor:pointer}
+    .bid-button.primary{border-color:#173451;background:#173451;color:#fff}
+    .bid-button.approve{border-color:#1d7a4b;background:#1d7a4b;color:#fff}
+    .bid-button.reject{border-color:#e6c7c4;background:#fff8f7;color:#9e3028}
+    .bid-table-card{overflow:hidden;border:1px solid #e1e8f0;border-radius:13px;background:#fff;box-shadow:0 5px 18px rgba(20,43,74,.04)}
+    .bid-table-scroll{overflow-x:auto}
+    .bid-table{width:100%;border-collapse:collapse;min-width:1000px}
+    .bid-table th{padding:12px 13px;background:#142b4a;color:#fff;text-align:left;font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+    .bid-table td{padding:14px 13px;border-bottom:1px solid #edf1f5;vertical-align:top;font-size:12px}
+    .bid-main{color:#253b52;font-weight:750}
+    .bid-muted{margin-top:4px;color:#7b8b9f;font-size:10.5px;line-height:1.5;overflow-wrap:anywhere}
+    .bid-status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#edf3f8;color:#375a7a;font-size:10px;font-weight:800;white-space:nowrap}
+    .bid-status.review{background:#fff4df;color:#946515}
+    .bid-status.approved{background:#e8f6ed;color:#16723b}
+    .bid-status.rejected,.bid-status.revoked{background:#feeceb;color:#ad3027}
+    .bid-actions{display:grid;gap:8px;min-width:195px}
+    .bid-actions form{display:grid;gap:6px}
+    .bid-actions input{width:100%;min-height:33px;padding:7px 8px;border:1px solid #d7e1eb;border-radius:7px;font-size:11px}
+    .bid-actions .bid-inline{display:flex;flex-wrap:wrap;gap:6px}
+    .bid-empty{padding:24px 20px;color:#73849a;text-align:center;font-size:13px}
+    .bid-policy-note{margin-top:15px;color:#74849a;font-size:11px;line-height:1.6}
+    @media(max-width:700px){.bid-heading{flex-direction:column}}
+</style>
+
+<main class="bid-staff">
+    <header class="bid-heading">
+        <div>
+            <div class="bid-eyebrow">Resident Services</div>
+            <h1>Barangay ID Issuance</h1>
+            <p>Review resident requests, record independent approval, and issue printable IDs.</p>
+        </div>
+        {% if can_prepare %}
+            <a class="bid-button primary" href="{% url 'walkin_service_request_new' %}">Walk-in Service Desk</a>
+        {% endif %}
+    </header>
+
+    <form class="bid-filter" method="get" action="{% url 'barangay_ids' %}">
+        <input type="search" name="q" value="{{ search_query }}" placeholder="Search resident, request number or ID number" aria-label="Search ID applications">
+        <select name="status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            {% for value,label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="bid-button primary" type="submit">Search</button>
+        <a class="bid-button" href="{% url 'barangay_ids' %}">Clear</a>
+    </form>
+
+    <section class="bid-table-card" aria-label="Barangay ID requests">
+        <div class="bid-table-scroll">
+            {% if id_applications %}
+            <table class="bid-table">
+                <thead><tr><th>Resident / Intake</th><th>Request</th><th>Status</th><th>Review / Card Details</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for item in id_applications %}
+                    <tr>
+                        <td>
+                            <div class="bid-main">{{ item.resident.first_name }} {{ item.resident.middle_name }} {{ item.resident.last_name }} {{ item.resident.suffix }}</div>
+                            <div class="bid-muted">{{ item.get_request_channel_display }}{% if item.account_application %} · {{ item.account_application.user.get_username }}{% endif %}</div>
+                            <div class="bid-muted">{{ item.resident.sitio_purok|default:"Address not recorded" }}</div>
+                            <div class="bid-muted">Resident status: {{ item.resident.get_status_display }}</div>
+                        </td>
+                        <td>
+                            <div class="bid-main">{{ item.get_request_type_display }}</div>
+                            <div class="bid-muted">{{ item.application_number }}</div>
+                            {% if item.reason %}<div class="bid-muted">{{ item.reason }}</div>{% endif %}
+                            {% if item.previous_id %}<div class="bid-muted">Previous ID: {{ item.previous_id.id_number|default:item.previous_id.application_number }}</div>{% endif %}
+                        </td>
+                        <td>
+                            <span class="bid-status {% if item.status == 'IN_REVIEW' %}review{% elif item.status == 'APPROVED' or item.status == 'ISSUED' %}approved{% elif item.status == 'REJECTED' or item.status == 'REVOKED' %}rejected{% endif %}">{{ item.effective_status }}</span>
+                            {% if item.review_note %}<div class="bid-muted">{{ item.review_note }}</div>{% endif %}
+                            {% if item.revocation_reason %}<div class="bid-muted">Revoked: {{ item.revocation_reason }}</div>{% endif %}
+                        </td>
+                        <td>
+                            {% if item.id_number %}<div class="bid-main">{{ item.id_number }}</div>{% endif %}
+                            {% if item.prepared_by %}<div class="bid-muted">Reviewed by Secretary: {{ item.prepared_by.get_username }} · {{ item.prepared_at|date:"M j, Y g:i A" }}</div>{% endif %}
+                            {% if item.reviewed_by %}<div class="bid-muted">Decision by: {{ item.reviewed_by.get_username }} · {{ item.reviewed_at|date:"M j, Y g:i A" }}</div>{% endif %}
+                            {% if item.issued_by %}<div class="bid-muted">Issued by: {{ item.issued_by.get_username }} · {{ item.issued_at|date:"M j, Y" }}</div>{% endif %}
+                            {% if item.valid_until %}<div class="bid-muted">Valid until {{ item.valid_until|date:"M j, Y" }}</div>{% endif %}
+                        </td>
+                        <td>
+                            <div class="bid-actions">
+                                {% if item.status == "SUBMITTED" and can_prepare and item.resident.status == "ACTIVE" %}
+                                    <form method="post" action="{% url 'barangay_id_start_review' item.pk %}">{% csrf_token %}<button class="bid-button primary" type="submit">Review &amp; Prepare</button></form>
+                                {% elif item.status == "SUBMITTED" and can_prepare %}
+                                    <span class="bid-muted">Verify the resident record before review.</span>
+                                {% elif item.status == "IN_REVIEW" and can_review and item.resident.status == "ACTIVE" %}
+                                    <form method="post" action="{% url 'barangay_id_decide' item.pk %}">
+                                        {% csrf_token %}
+                                        <input type="text" name="review_note" maxlength="2000" placeholder="Reason required if rejecting">
+                                        <div class="bid-inline">
+                                            <button class="bid-button approve" name="decision" value="APPROVE" type="submit">Approve</button>
+                                            <button class="bid-button reject" name="decision" value="REJECT" type="submit">Reject</button>
+                                        </div>
+                                    </form>
+                                {% elif item.status == "IN_REVIEW" and can_review %}
+                                    <span class="bid-muted">Resident verification is required before approval.</span>
+                                {% elif item.status == "APPROVED" and can_issue and item.resident.status == "ACTIVE" %}
+                                    <form method="post" action="{% url 'barangay_id_issue' item.pk %}">
+                                        {% csrf_token %}
+                                        <label class="bid-muted" for="valid-{{ item.pk }}">Valid until (optional)</label>
+                                        <input id="valid-{{ item.pk }}" type="date" name="valid_until">
+                                        <button class="bid-button approve" type="submit">Issue ID</button>
+                                    </form>
+                                {% elif item.status == "APPROVED" and can_issue %}
+                                    <span class="bid-muted">Verify the resident record before issuing.</span>
+                                {% elif item.status == "ISSUED" %}
+                                    {% if item.effective_status != "Expired" %}<a class="bid-button" href="{% url 'barangay_id_print' item.pk %}">Print ID Card</a>{% else %}<span class="bid-muted">Expired - renewal required</span>{% endif %}
+                                    {% if can_revoke and item.is_current %}
+                                    <form method="post" action="{% url 'barangay_id_revoke' item.pk %}">
+                                        {% csrf_token %}
+                                        <input type="text" name="reason" maxlength="500" placeholder="Reason for revocation" required>
+                                        <button class="bid-button reject" type="submit">Revoke ID</button>
+                                    </form>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="bid-muted">No action available</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <div class="bid-empty">No Barangay ID requests match these filters.</div>
+            {% endif %}
+        </div>
+    </section>
+    <p class="bid-policy-note">The system does not set an ID fee or expiry period. Follow the barangay’s approved policy when issuing a card.</p>
+</main>
+{% endblock %}

@@ -1,0 +1,682 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Case Report - {{ case.case_number }}</title>
+
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 18mm 15mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            color: #222;
+            background: #fff;
+            margin: 0;
+        }
+
+        .report {
+            width: 100%;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            text-align: center;
+            border-bottom: 3px double #1f2937;
+            padding: 0 0 14px;
+            margin-bottom: 22px;
+        }
+
+        .header img {
+            display: block;
+            flex: 0 0 95px;
+            width: 95px;
+            height: 95px;
+            object-fit: contain;
+        }
+
+        .header-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .header-text h2 {
+            font-size: 20pt;
+            font-weight: 800;
+            margin: 0 0 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #172b45;
+        }
+
+        .header-text p {
+            margin: 2px 0;
+            font-size: 10pt;
+        }
+
+        .header-text p:last-child {
+            margin-top: 7px;
+            font-size: 9pt;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* =====================================
+           OFFICIAL BARANGAY HEADER
+           CENTERED
+        ===================================== */
+
+        .official-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            width: 100%;
+            margin: 0 auto 20px;
+            padding: 0;
+
+            text-align: center;
+
+            position: relative;
+        }
+
+        .seal-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            width: 100%;
+            margin: 0 auto 10px;
+            padding: 0;
+        }
+
+        .barangay-seal {
+            display: block;
+
+            width: 90px;
+            height: 90px;
+
+            object-fit: contain;
+
+            margin: 0 auto;
+        }
+
+        .republic {
+            display: block;
+
+            width: 100%;
+            text-align: center;
+
+            font-size: 14px;
+            letter-spacing: 1px;
+
+            margin: 0 auto 3px;
+        }
+
+        .province,
+        .municipality,
+        .barangay {
+            display: block;
+
+            width: 100%;
+            text-align: center;
+
+            font-size: 14px;
+            font-weight: bold;
+
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+
+            margin: 3px auto;
+        }
+
+        .office {
+            display: block;
+
+            width: 100%;
+            text-align: center;
+
+            font-size: 13px;
+            font-style: italic;
+
+            margin: 6px auto 0;
+        }
+
+        .header-divider {
+            width: 75%;
+            height: 2px;
+
+            background: var(--gold);
+
+            margin: 12px auto 0;
+        }
+
+        @media screen and (max-width: 600px) {
+            .header {
+                gap: 10px;
+            }
+            .header img {
+                flex-basis: 68px;
+                width: 68px;
+                height: 68px;
+            }
+            .header-text h2 {
+                font-size: 15pt;
+            }
+        }
+
+        .report-title {
+            text-align: center;
+            margin: 22px 0;
+        }
+
+        .report-title h1 {
+            font-size: 18pt;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .report-title p {
+            margin-top: 6px;
+            font-size: 11pt;
+        }
+
+        .section {
+            margin-top: 20px;
+            page-break-inside: avoid;
+        }
+
+        .section h3 {
+            font-size: 12pt;
+            text-transform: uppercase;
+            background: #e9edf2;
+            border-left: 4px solid #26374a;
+            padding: 7px 10px;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+
+        th, td {
+            border: 1px solid #888;
+            padding: 7px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f2f2f2;
+            font-weight: bold;
+        }
+
+        .info-table th {
+            width: 28%;
+        }
+
+        .notes {
+            border: 1px solid #888;
+            padding: 12px;
+            min-height: 60px;
+            line-height: 1.5;
+            white-space: normal;
+        }
+
+        .confidential {
+            border: 2px solid #8b0000;
+            padding: 10px;
+            margin-top: 15px;
+        }
+
+        .confidential h3 {
+            color: #8b0000;
+            background: #fff;
+            border: none;
+            padding: 0;
+        }
+
+        .signature-section {
+            margin-top: 55px;
+            display: flex;
+            justify-content: space-between;
+            gap: 35px;
+            page-break-inside: avoid;
+        }
+
+        .signature {
+            width: 48%;
+            text-align: center;
+        }
+
+        .signature .line {
+            border-top: 1px solid #222;
+            padding-top: 6px;
+            margin-top: 45px;
+        }
+
+        .footer {
+            margin-top: 35px;
+            border-top: 1px solid #aaa;
+            padding-top: 8px;
+            text-align: center;
+            font-size: 9pt;
+        }
+
+        .print-button {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .print-button button {
+            padding: 10px 20px;
+            background: #26374a;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 11pt;
+            border-radius: 4px;
+        }
+
+        @media print {
+            .print-button {
+                display: none !important;
+            }
+
+            body {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+
+        /* Enhanced official letterhead / heading */
+        .header {
+            position: relative;
+            min-height: 105px;
+            padding: 8px 0 16px;
+            gap: 22px;
+            border-bottom: 4px double #1e3a5f;
+        }
+        .header img {
+            width: 88px;
+            height: 88px;
+        }
+        .header-text h2 {
+            color: #163653;
+            font-size: 17pt;
+            font-weight: 700;
+            letter-spacing: .6px;
+        }
+        .header-text p {
+            color: #374151;
+            font-size: 10.5pt;
+        }
+        .header-text p:last-child {
+            margin-top: 8px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            color: #9a6a16;
+        }
+        .report-title {
+            margin: 26px 0 24px;
+        }
+        .report-title h1 {
+            color: #163653;
+            font-size: 20pt;
+            letter-spacing: 1.5px;
+        }
+        .report-title p {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 16px;
+            border: 1px solid #c9a44c;
+            background: #fbf7e9;
+            color: #26374a;
+            border-radius: 3px;
+        }
+        .report-title .print-note {
+            display: block;
+            margin: 8px 0 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: #555;
+            font-size: 9pt;
+            font-weight: normal;
+            letter-spacing: 0;
+        }
+        @media print {
+            .header, .report-title { break-inside: avoid; }
+        }
+\n    </style>
+</head>
+
+<body>
+
+<div class="report">
+
+    <div class="print-button">
+        <button onclick="window.print()">🖨 Print Case Report</button>
+    </div>
+
+        <!-- =====================================
+             OFFICIAL BARANGAY HEADER
+        ===================================== -->
+
+
+<div class="official-header">
+
+    <!-- DYNAMIC BARANGAY SEAL -->
+    <div class="seal-container">
+        {% if barangay_settings and barangay_settings.barangay_seal %}
+            <img
+                src="{{ barangay_settings.barangay_seal.url }}"
+                alt="Official Barangay Seal"
+                class="barangay-seal"
+            >
+        {% endif %}
+    </div>
+
+    <!-- DYNAMIC GOVERNMENT HEADER -->
+    <div class="republic">
+        REPUBLIC OF THE PHILIPPINES
+    </div>
+
+    <div class="province">
+        PROVINCE OF
+        {{ barangay_settings.province|default:"LANAO DEL NORTE"|upper }}
+    </div>
+
+    <div class="municipality">
+        MUNICIPALITY OF
+        {{ barangay_settings.municipality|default:"BAROY"|upper }}
+    </div>
+
+    <div class="barangay">
+        BARANGAY
+        {{ barangay_settings.barangay_name|default:"LINDONGAN"|upper }}
+    </div>
+
+    <div class="office">
+        OFFICE OF THE PUNONG BARANGAY
+    </div>
+
+    <div class="header-divider"></div>
+
+</div>
+
+    <!-- REPORT TITLE -->
+    <div class="report-title">
+        <h1>Katarungang Pambarangay Case File Summary</h1>
+        <p><strong>Case No.:</strong> {{ case.case_number }}</p>
+        <p class="print-note">Internal case management copy. Use the prescribed KP forms for official notices and certifications.</p>
+    </div>
+
+    <!-- CASE INFORMATION -->
+    <div class="section">
+        <h3>1. Case Information</h3>
+
+        <table class="info-table">
+            <tr>
+                <th>Case Number</th>
+                <td>{{ case.case_number }}</td>
+            </tr>
+            <tr>
+                <th>Dispute / complaint type</th>
+                <td>{{ case.case_type }}</td>
+            </tr>
+            <tr>
+                <th>Complaint summary</th>
+                <td>{{ case.complaint_summary|default:"No complaint summary recorded."|linebreaksbr }}</td>
+            </tr>
+            <tr>
+                <th>Incident Date</th>
+                <td>{{ case.incident_date|date:"F d, Y"|default:"Not specified" }}</td>
+            </tr>
+            <tr>
+                <th>Case Status</th>
+                <td>{{ case.get_status_display }}</td>
+            </tr>
+            <tr>
+                <th>Date Filed</th>
+                <td>{{ case.created_at|date:"F d, Y - h:i A" }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- PARTIES -->
+    <div class="section">
+        <h3>2. Parties Involved</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Party Type</th>
+                    <th>Full Name</th>
+                    <th>Contact Number</th>
+                    <th>Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for party in parties %}
+                <tr>
+                    <td>{{ party.get_party_type_display }}</td>
+                    <td>{{ party.full_name }}</td>
+                    <td>{{ party.contact_number|default:"—" }}</td>
+                    <td>{{ party.address|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No parties registered.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- CASE ASSIGNMENTS -->
+    <div class="section">
+        <h3>3. Case Assignments & History</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Personnel</th>
+                    <th>Role</th>
+                    <th>Date Assigned</th>
+                    <th>Assigned By</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                <tr>
+                    <td>{{ assignment.assigned_to.get_full_name|default:assignment.assigned_to.username }}</td>
+                    <td>{{ assignment.assignment_role }}</td>
+                    <td>{{ assignment.assigned_at|date:"F d, Y - h:i A" }}</td>
+                    <td>{{ assignment.assigned_by|default:"—" }}</td>
+                    <td>
+                        {% if assignment.is_active %}
+                            Active
+                        {% else %}
+                            Inactive
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No assignments recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- HEARINGS -->
+    <div class="section">
+        <h3>4. Hearing Records</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Hearing Type</th>
+                    <th>Date & Time</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hearing in hearings %}
+                <tr>
+                    <td>{{ hearing.get_hearing_type_display }}</td>
+                    <td>{{ hearing.scheduled_at|date:"F d, Y - h:i A" }}</td>
+                    <td>{{ hearing.location|default:"—" }}</td>
+                    <td>{{ hearing.get_status_display }}</td>
+                    <td>{{ hearing.notes|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No hearings recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PROCEEDINGS -->
+    <div class="section">
+        <h3>5. Proceedings & Minutes</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Title</th>
+                    <th>Hearing</th>
+                    <th>Action Taken</th>
+                    <th>Recorded By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for proceeding in proceedings %}
+                <tr>
+                    <td>{{ proceeding.proceeding_date|date:"F d, Y - h:i A" }}</td>
+                    <td>{{ proceeding.title }}</td>
+                    <td>{{ proceeding.hearing|default:"—" }}</td>
+                    <td>{{ proceeding.action_taken|default:"—" }}</td>
+                    <td>{{ proceeding.recorded_by|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No proceedings recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- SETTLEMENTS -->
+    <div class="section">
+        <h3>6. Settlement Records</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Outcome</th>
+                    <th>Settlement Date</th>
+                    <th>Compliance Deadline</th>
+                    <th>Prepared By</th>
+                    <th>Agreement</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for settlement in settlements %}
+                <tr>
+                    <td>{{ settlement.get_outcome_display }}</td>
+                    <td>{{ settlement.settlement_date|date:"F d, Y"|default:"—" }}</td>
+                    <td>{{ settlement.compliance_deadline|date:"F d, Y"|default:"—" }}</td>
+                    <td>{{ settlement.prepared_by|default:"—" }}</td>
+                    <td>{{ settlement.agreement_details|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No settlement records available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- CONFIDENTIAL NOTES -->
+    {% if can_view_confidential_notes %}
+    <div class="section confidential">
+        <h3>7. CONFIDENTIAL CASE NOTES</h3>
+        <p><strong>RESTRICTED — AUTHORIZED PERSONNEL ONLY</strong></p>
+
+        {% if case.confidential_notes %}
+            <div class="notes">
+                {{ case.confidential_notes|linebreaks }}
+            </div>
+        {% else %}
+            <p>No confidential notes recorded.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- SIGNATURES -->
+    <div class="signature-section">
+        <div class="signature">
+            <div class="line">
+                Prepared by
+                <br><strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                <br>Authorized Personnel
+            </div>
+        </div>
+
+        <div class="signature">
+            <div class="line">
+                Certified correct by
+                <br><strong>Punong Barangay</strong>
+                <br>Barangay Chairperson
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <p>
+            This document is an official record of the Barangay Case Management System.
+        </p>
+        <p>
+            Printed on {% now "F d, Y - h:i A" %} |
+            Case No.: {{ case.case_number }}
+        </p>
+    </div>
+
+</div>
+
+<script>
+    window.addEventListener("load", function () {
+        window.print();
+    }, { once: true });
+</script>
+
+</body>
+</html>
