@@ -390,7 +390,6 @@ class FinancialTransaction(TimeStampedModel):
         unique=True,
         blank=True,
         editable=False,
-        db_index=True,
     )
 
     # =====================================================
@@ -1602,7 +1601,6 @@ class CashManagement(TimeStampedModel):
         unique=True,
         blank=True,
         editable=False,
-        db_index=True,
     )
 
     transaction_type = models.CharField(
