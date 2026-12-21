@@ -84,7 +84,6 @@ class Migration(migrations.Migration):
                 max_length=30,
                 blank=True,
                 editable=False,
-                db_index=True,
                 unique=True,
             ),
         ),
