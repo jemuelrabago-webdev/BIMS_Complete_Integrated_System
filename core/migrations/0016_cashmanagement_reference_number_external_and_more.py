@@ -72,18 +72,6 @@ class Migration(migrations.Migration):
                 max_length=30,
                 blank=True,
                 editable=False,
-                db_index=True,
-                unique=False,
-            ),
-        ),
-
-        migrations.AlterField(
-            model_name="cashmanagement",
-            name="reference_number",
-            field=models.CharField(
-                max_length=30,
-                blank=True,
-                editable=False,
                 unique=True,
             ),
         ),
