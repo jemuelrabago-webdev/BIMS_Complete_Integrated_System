@@ -6,7 +6,9 @@ A Django-based barangay information management system developed for organizing r
 
 ## Project showcase
 
-The LINDONGAN login interface is the selected visual preview for this project. The screenshot will be added to the repository under `docs/screenshots/lindongan-login.png` so it can be displayed here once the image is uploaded.
+The LINDONGAN login interface is the selected visual preview for this project.
+
+![LINDONGAN BIMS login interface](lindongan-login-public.webp)
 
 ## Technology stack
 
