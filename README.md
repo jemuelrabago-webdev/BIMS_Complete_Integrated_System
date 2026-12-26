@@ -1,4 +1,32 @@
-# BIMS — Integrated Development Build
+# LINDONGAN — Barangay Information Management System (BIMS)
+
+A Django-based barangay information management system developed for organizing resident records, barangay services, certificates, incidents, treasury workflows, and administrative records.
+
+> **Project status:** Integrated development build. This repository documents the implemented application modules and current limitations. It is not certified for production or official government use.
+
+## Project showcase
+
+The LINDONGAN login interface is the selected visual preview for this project. The screenshot will be added to the repository under `docs/screenshots/lindongan-login.png` so it can be displayed here once the image is uploaded.
+
+## Technology stack
+
+- **Backend:** Python, Django
+- **Database:** SQLite for development; PostgreSQL configuration supported
+- **Frontend:** HTML, CSS, JavaScript, Bootstrap (where used in the application)
+- **Tools and deployment workflow:** Git, GitHub, environment-based configuration
+
+## Main modules
+
+- Resident registry and household records
+- Certificate request and issuance workflow
+- Barangay ID request, approval, issuance, and QR verification
+- Blotter, incidents, and barangay case records
+- Treasury workflows with maker-checker approval
+- Restricted health profiles for authorized BHW users
+- Asset inventory and public announcements
+- Public ticket intake, audit events, and records/archive foundations
+
+---
 
 ## Usability update in this package
 
